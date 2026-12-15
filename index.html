@@ -52,6 +52,13 @@
     .price-normal { text-decoration: line-through; color: #9ca3af; font-size: 15px; }
     .price-final { font-size: 32px; font-weight: 800; color: var(--green); margin-top: 2px; }
 
+    .tier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .tier-card { background: #1b1d22; border: 1px solid #2c3038; border-radius: 8px; padding: 10px; }
+    .tier-card.highlight { background: #261710; border-color: var(--eiger-orange); }
+    .tier-title { font-size: 11px; color: #9ca3af; font-weight: 600; text-transform: uppercase; }
+    .tier-card.highlight .tier-title { color: #fdba74; }
+    .tier-price { font-size: 20px; font-weight: 800; color: var(--green); margin-top: 4px; }
+
     .note-box {
       display: none; background: #2a180d; border: 1px solid var(--eiger-orange);
       padding: 12px; border-radius: 8px; margin-top: 14px;
@@ -95,7 +102,21 @@
 
     <div class="price-box">
       <div id="resNormal" class="price-normal">Rp 0</div>
-      <div id="resFinal" class="price-final">Rp 0</div>
+      
+      <div id="singlePriceBox">
+        <div id="resFinal" class="price-final">Rp 0</div>
+      </div>
+
+      <div id="tierPriceBox" class="tier-grid" style="display:none;">
+        <div class="tier-card">
+          <div class="tier-title">Beli 1 (Disc 30%)</div>
+          <div id="resTier1" class="tier-price">Rp 0</div>
+        </div>
+        <div class="tier-card highlight">
+          <div class="tier-title">Beli 2 (Disc 50%)</div>
+          <div id="resTier2" class="tier-price">Rp 0</div>
+        </div>
+      </div>
     </div>
 
     <div id="resNoteBox" class="note-box"></div>
@@ -114,8 +135,8 @@
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbyke_ZEctB_Fa4eyQdJAcjTvr5aAwlxWtn-I8JcFI34Gwr5cWmWZXwC92yPqJo1ofEd/exec";
-  const sessionCache = {}; // Simpan hasil scan di sesi ini agar kalau scan ulang artikel sama langsung 0 detik
+  const API_URL = "https://script.google.com/macros/s/AKfycbwz4RvwT8SbuOh3Vx5IN1GDYM-VbA4Mbv-tZWAkw5Dqnp_iwzEiFCcR-KwF0IO1yZPt/exec";
+  const sessionCache = {};
 
   const input = document.getElementById("barcodeInput");
   const card = document.getElementById("resultCard");
@@ -123,7 +144,6 @@
   const loadBox = document.getElementById("loadingBox");
   const noteBox = document.getElementById("resNoteBox");
 
-  // Trigger pencarian HANYA saat Enter ditekan (otomatis oleh Honeywell)
   input.addEventListener("keypress", function(e) {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -133,13 +153,11 @@
     }
   });
 
-  // Kunci fokus kursor ke kolom scan
   document.addEventListener("click", (e) => {
     if (e.target.tagName !== "INPUT") input.focus();
   });
 
   async function fetchArticle(code) {
-    // Jika artikel baru saja di-scan sebelumnya, tampilkan langsung dari memori tanpa tunggu jaringan
     if (sessionCache[code]) {
       renderItem(sessionCache[code]);
       return;
@@ -196,9 +214,26 @@
     document.getElementById("resName").textContent = item.name;
     document.getElementById("resArticle").textContent = `Article: ${item.article}  |  Generic: ${item.genericCode || "-"}`;
 
-    const isPromo = item.promoStatus !== "HARGA NORMAL";
-    document.getElementById("resNormal").textContent = isPromo ? formatRupiah(item.normalPrice) : "";
-    document.getElementById("resFinal").textContent = formatRupiah(item.finalPrice);
+    const brutto = Number(item.normalPrice || 0);
+    const singleBox = document.getElementById("singlePriceBox");
+    const tierBox = document.getElementById("tierPriceBox");
+
+    if (item.promoStatus === "DISCOUNT BERTINGKAT") {
+      document.getElementById("resNormal").textContent = "Harga Brutto: " + formatRupiah(brutto);
+      singleBox.style.display = "none";
+      tierBox.style.display = "grid";
+
+      const net30 = Number(item.tier1Price) || Math.round(brutto * 0.7);
+      const net50 = Number(item.tier2Price) || Math.round(brutto * 0.5);
+      document.getElementById("resTier1").textContent = formatRupiah(net30);
+      document.getElementById("resTier2").textContent = formatRupiah(net50);
+    } else {
+      const isPromo = item.promoStatus !== "HARGA NORMAL";
+      document.getElementById("resNormal").textContent = isPromo ? "Harga Brutto: " + formatRupiah(brutto) : "";
+      tierBox.style.display = "none";
+      singleBox.style.display = "block";
+      document.getElementById("resFinal").textContent = formatRupiah(item.finalPrice);
+    }
 
     document.getElementById("resDisc").textContent = formatDiscount(item.discount);
     
