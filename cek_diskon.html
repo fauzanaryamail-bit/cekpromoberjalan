@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cek Promo & Stok - Eiger Sumatera</title>
+  <style>
+    :root {
+      --eiger-orange: #ff5a00;
+      --bg-dark: #111215;
+      --card-dark: #1b1d22;
+      --border-dark: #2c3038;
+      --green: #4ade80;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg-dark); color: #f3f4f6; margin: 0; padding: 16px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 540px; }
+    
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--eiger-orange); padding-bottom: 12px; }
+    .header h2 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
+    .btn-sync { background: #262930; color: #fff; border: 1px solid #3f4451; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-sync:active { transform: scale(0.97); }
+    
+    .status-bar { display: flex; justify-content: space-between; font-size: 12px; color: #9ca3af; margin-top: 8px; }
+    
+    .scan-box { margin: 18px 0; }
+    .scan-box input {
+      width: 100%; padding: 16px; font-size: 20px; font-weight: 600;
+      border-radius: 10px; border: 2px solid var(--eiger-orange);
+      background: var(--card-dark); color: #fff; text-align: center;
+      outline: none; letter-spacing: 1px;
+    }
+    .scan-box input::placeholder { font-size: 15px; font-weight: 400; color: #6b7280; letter-spacing: 0; }
+
+    .card {
+      background: var(--card-dark); border-radius: 14px; padding: 20px;
+      border: 1px solid var(--border-dark); border-left: 6px solid var(--eiger-orange);
+      display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .badge-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .promo-tag { background: var(--eiger-orange); color: #fff; font-weight: 700; padding: 4px 10px; border-radius: 6px; font-size: 12px; text-transform: uppercase; }
+    .promo-normal { background: #374151; color: #d1d5db; }
+    .cat-tag { font-size: 12px; color: #9ca3af; background: #262930; padding: 4px 8px; border-radius: 6px; }
+
+    .art-name { margin: 6px 0; font-size: 20px; font-weight: 700; line-height: 1.3; color: #fff; }
+    .art-code { color: #9ca3af; font-size: 13px; margin-bottom: 16px; }
+
+    .price-box { background: #131418; padding: 14px; border-radius: 10px; border: 1px solid #262930; }
+    .price-normal { text-decoration: line-through; color: #9ca3af; font-size: 15px; }
+    .price-final { font-size: 32px; font-weight: 800; color: var(--green); margin-top: 2px; }
+
+    .note-box {
+      display: none; background: #2a180d; border: 1px solid var(--eiger-orange);
+      padding: 12px; border-radius: 8px; margin-top: 14px;
+      font-size: 13.5px; color: #fed7aa; line-height: 1.5;
+    }
+
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .meta-item { background: #131418; padding: 12px; border-radius: 10px; border: 1px solid #262930; text-align: center; }
+    .meta-label { font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px; }
+    .meta-val { font-size: 18px; font-weight: 700; }
+
+    .error-box {
+      display: none; background: #2b1414; border: 1px solid var(--red);
+      color: #fecaca; padding: 16px; border-radius: 10px; text-align: center; font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h2>CEK PROMO & STOK TOKO</h2>
+    <button class="btn-sync" id="syncBtn" onclick="loadDatabase()">🔄 Sync Data</button>
+  </div>
+  <div class="status-bar">
+    <span id="statusText">Memuat data...</span>
+    <span id="syncTime">-</span>
+  </div>
+
+  <div class="scan-box">
+    <input type="text" id="barcodeInput" placeholder="Scan Barcode Honeywell / Ketik Article..." autofocus autocomplete="off">
+  </div>
+
+  <div id="errorBox" class="error-box"></div>
+
+  <div id="resultCard" class="card">
+    <div class="badge-row">
+      <span id="resPromo" class="promo-tag">PROMO</span>
+      <span id="resCat" class="cat-tag">-</span>
+    </div>
+    
+    <div id="resName" class="art-name">Nama Artikel</div>
+    <div id="resArticle" class="art-code">Article: -</div>
+
+    <div class="price-box">
+      <div id="resNormal" class="price-normal">Rp 0</div>
+      <div id="resFinal" class="price-final">Rp 0</div>
+    </div>
+
+    <div id="resNoteBox" class="note-box"></div>
+
+    <div class="meta-grid">
+      <div class="meta-item">
+        <span class="meta-label">Diskon Berlaku</span>
+        <span id="resDisc" class="meta-val" style="color: var(--eiger-orange);">0%</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Available Stock (All Bin)</span>
+        <span id="resStock" class="meta-val">0 pcs</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbyTKVinZi7nLLYhZfsMg8zp6wSYsz2f_PC6cESdIn5M5RQAYjMGxE437pWtbunDlP1H/exec";
+  let inventoryDB = {};
+
+  const input = document.getElementById("barcodeInput");
+  const statusText = document.getElementById("statusText");
+  const syncTime = document.getElementById("syncTime");
+  const syncBtn = document.getElementById("syncBtn");
+
+  // Muat cache lama dulu agar langsung siap pakai sambil fetch data terbaru
+  const cached = localStorage.getItem("eiger_promo_db");
+  if (cached) {
+    try {
+      const parsed = JSON.parse(cached);
+      inventoryDB = parsed.items || {};
+      statusText.textContent = `Cache aktif (${Object.keys(inventoryDB).length.toLocaleString("id-ID")} SKU)`;
+      syncTime.textContent = "Sync: " + (parsed.updatedAt || "-");
+    } catch (e) {}
+  }
+
+  async function loadDatabase() {
+    syncBtn.disabled = true;
+    syncBtn.textContent = "⏳ Memuat...";
+    statusText.textContent = "Mengambil data terbaru...";
+
+    try {
+      const res = await fetch(API_URL);
+      const json = await res.json();
+      if (json.status === "success") {
+        inventoryDB = json.items;
+        localStorage.setItem("eiger_promo_db", JSON.stringify(json));
+        const total = Object.keys(inventoryDB).length;
+        statusText.textContent = `Siap scan (${total.toLocaleString("id-ID")} SKU)`;
+        syncTime.textContent = "Sync: " + json.updatedAt;
+      }
+    } catch (err) {
+      statusText.textContent = "Offline / Gagal sync (pakai cache)";
+    } finally {
+      syncBtn.disabled = false;
+      syncBtn.textContent = "🔄 Sync Data";
+      input.focus();
+    }
+  }
+
+  // Tangkap input dari Honeywell Scanner (Enter)
+  input.addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const code = input.value.trim().toUpperCase();
+      if (code) searchArticle(code);
+      input.value = "";
+    }
+  });
+
+  // Kunci fokus kursor ke kolom scan agar Honeywell siap tembak kapan saja
+  document.addEventListener("click", (e) => {
+    if (e.target.tagName !== "BUTTON" && e.target.tagName !== "INPUT") {
+      input.focus();
+    }
+  });
+
+  function formatRupiah(num) {
+    return "Rp " + Number(num || 0).toLocaleString("id-ID");
+  }
+
+  function formatDiscount(val) {
+    if (val === null || val === undefined || val === "") return "0%";
+    const num = Number(val);
+    if (!isNaN(num)) {
+      return num > 0 && num < 1 ? Math.round(num * 100) + "%" : num + "%";
+    }
+    return String(val);
+  }
+
+  function searchArticle(code) {
+    const card = document.getElementById("resultCard");
+    const errBox = document.getElementById("errorBox");
+    const noteBox = document.getElementById("resNoteBox");
+
+    const item = inventoryDB[code];
+
+    if (!item) {
+      card.style.display = "none";
+      errBox.innerHTML = `Article / Barcode <strong>${code}</strong> tidak ditemukan di Master Article.`;
+      errBox.style.display = "block";
+      return;
+    }
+
+    errBox.style.display = "none";
+
+    // Badge Status Promo
+    const promoEl = document.getElementById("resPromo");
+    promoEl.textContent = item.promoStatus;
+    promoEl.className = item.promoStatus === "HARGA NORMAL" ? "promo-tag promo-normal" : "promo-tag";
+
+    document.getElementById("resCat").textContent = item.category || "-";
+    document.getElementById("resName").textContent = item.name;
+    document.getElementById("resArticle").textContent = `Article: ${code}  |  Generic: ${item.genericCode || "-"}`;
+
+    // Harga
+    const isPromo = item.promoStatus !== "HARGA NORMAL";
+    document.getElementById("resNormal").textContent = isPromo ? formatRupiah(item.normalPrice) : "";
+    document.getElementById("resFinal").textContent = formatRupiah(item.finalPrice);
+
+    // Diskon & Stok
+    document.getElementById("resDisc").textContent = formatDiscount(item.discount);
+    
+    const stockEl = document.getElementById("resStock");
+    const qty = Number(item.stock || 0);
+    stockEl.textContent = qty.toLocaleString("id-ID") + " pcs";
+    stockEl.style.color = qty > 0 ? "var(--green)" : "var(--red)";
+
+    // Keterangan Promo Bertingkat / Catatan
+    if (item.note && item.note !== "-") {
+      noteBox.innerHTML = `💡 <strong>Info Mekanisme Promo:</strong><br>${item.note}`;
+      noteBox.style.display = "block";
+    } else {
+      noteBox.style.display = "none";
+    }
+
+    card.style.display = "block";
+  }
+
+  // Otomatis sinkronisasi saat halaman pertama kali dibuka
+  loadDatabase();
+</script>
+</body>
+</html>
