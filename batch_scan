@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batch Scan Promo - Eiger Sumatera</title>
+  <style>
+    :root {
+      --eiger-orange: #ff5a00;
+      --bg-dark: #111215;
+      --card-dark: #1b1d22;
+      --border-dark: #2c3038;
+      --green: #4ade80;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg-dark); color: #f3f4f6; margin: 0; padding: 16px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 560px; }
+
+    /* Menu Navigasi Antar Halaman */
+    .nav-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; background: #18191e; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark); }
+    .nav-link { text-align: center; padding: 10px; border-radius: 7px; text-decoration: none; font-size: 13px; font-weight: 700; color: #9ca3af; transition: 0.2s; }
+    .nav-link.active { background: var(--eiger-orange); color: #fff; }
+    .nav-link:not(.active):hover { color: #fff; background: #24262e; }
+    
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--eiger-orange); padding-bottom: 12px; }
+    .header h2 { margin: 0; font-size: 18px; }
+    .btn-clear { background: #2b1414; color: var(--red); border: 1px solid #5c2323; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-clear:active { transform: scale(0.96); }
+
+    .scan-box { margin: 14px 0 12px; }
+    .scan-box input {
+      width: 100%; padding: 15px; font-size: 19px; font-weight: 600;
+      border-radius: 10px; border: 2px solid var(--eiger-orange);
+      background: var(--card-dark); color: #fff; text-align: center;
+      outline: none; letter-spacing: 1px;
+    }
+    .scan-box input::placeholder { font-size: 14px; font-weight: 400; color: #6b7280; letter-spacing: 0; }
+
+    /* Tab Filter Pemisah Diskon vs Tidak */
+    .filter-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .filter-btn {
+      background: var(--card-dark); border: 1px solid var(--border-dark); color: #9ca3af;
+      padding: 10px 6px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .filter-btn.active { border-color: var(--eiger-orange); background: #261710; color: #fff; }
+    .filter-btn.promo.active { border-color: var(--green); background: #132a1c; color: var(--green); }
+    .filter-count { display: block; font-size: 18px; margin-top: 2px; }
+
+    .tier-banner {
+      display: none; background: #261710; border: 1px solid var(--eiger-orange);
+      color: #fed7aa; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; margin-bottom: 12px;
+    }
+
+    /* Daftar Hasil Scan */
+    .scan-list { display: flex; flex-direction: column; gap: 10px; }
+    
+    .item-card {
+      background: var(--card-dark); border-radius: 10px; padding: 14px;
+      border: 1px solid var(--border-dark); border-left: 6px solid #4b5563;
+    }
+    .item-card.is-promo { border-left-color: var(--green); background: #18201c; }
+    .item-card.is-tier { border-left-color: var(--eiger-orange); background: #211915; }
+    .item-card.is-notfound { border-left-color: var(--red); background: #241616; }
+
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 5px; text-transform: uppercase; }
+    .badge-promo { background: var(--green); color: #052e16; }
+    .badge-tier { background: var(--eiger-orange); color: #fff; }
+    .badge-normal { background: #374151; color: #d1d5db; }
+    .badge-loading { background: #423315; color: #fbbf24; }
+    .badge-err { background: var(--red); color: #450a0a; }
+
+    .btn-del { background: none; border: none; color: #6b7280; font-size: 16px; cursor: pointer; padding: 0 4px; }
+    .btn-del:hover { color: var(--red); }
+
+    .item-name { font-size: 15px; font-weight: 700; color: #fff; margin: 6px 0 2px; }
+    .item-sub { font-size: 12px; color: #9ca3af; }
+
+    .item-bottom { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.07); }
+    .price-old { text-decoration: line-through; color: #9ca3af; font-size: 12px; }
+    .price-now { font-size: 20px; font-weight: 800; color: var(--green); }
+    .item-card.is-normal .price-now { color: #e5e7eb; font-size: 17px; }
+    .stock-pill { font-size: 12px; font-weight: 700; background: rgba(0,0,0,0.3); padding: 4px 8px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Menu Navigasi -->
+  <nav class="nav-tabs">
+    <a href="cek_diskon.html" class="nav-link">🔍 Cek Satuan (Detail)</a>
+    <a href="batch_scan.html" class="nav-link active">📦 Cek Banyak (Batch)</a>
+  </nav>
+
+  <div class="header">
+    <h2>CEK BANYAK (BATCH SCAN)</h2>
+    <button class="btn-clear" onclick="clearAll()">🗑️ Reset List</button>
+  </div>
+
+  <div class="scan-box">
+    <input type="text" id="barcodeInput" placeholder="Tembak Honeywell berturut-turut di sini..." autofocus autocomplete="off">
+  </div>
+
+  <!-- Tab Filter Pemisah Diskon vs Tidak -->
+  <div class="filter-bar">
+    <button class="filter-btn active" id="tab-all" onclick="setFilter('all')">
+      SEMUA SCAN
+      <span class="filter-count" id="cnt-all">0</span>
+    </button>
+    <button class="filter-btn promo" id="tab-promo" onclick="setFilter('promo')">
+      🔥 ADA DISKON
+      <span class="filter-count" id="cnt-promo">0</span>
+    </button>
+    <button class="filter-btn" id="tab-normal" onclick="setFilter('normal')">
+      ⚪ TIDAK DISKON
+      <span class="filter-count" id="cnt-normal">0</span>
+    </button>
+  </div>
+
+  <div id="tierBanner" class="tier-banner"></div>
+
+  <div id="scanList" class="scan-list"></div>
+</div>
+
+<script>
+  const API_URL = "PASTE_WEB_APP_URL_KAMU_DI_SINI";
+  const dbCache = {};
+  let scannedItems = [];
+  let currentFilter = "all";
+  let pendingQueue = new Set();
+  let fetchTimer = null;
+
+  const input = document.getElementById("barcodeInput");
+
+  input.addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const code = input.value.trim().toUpperCase();
+      input.value = "";
+      if (code) handleScan(code);
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (e.target.tagName !== "BUTTON" && e.target.tagName !== "INPUT" && e.target.tagName !== "A") {
+      input.focus();
+    }
+  });
+
+  function handleScan(code) {
+    const entryId = Date.now() + "_" + Math.random().toString(36).substr(2, 5);
+    
+    scannedItems.unshift({
+      id: entryId,
+      code: code,
+      status: dbCache[code] ? "ready" : "loading",
+      data: dbCache[code] || null
+    });
+
+    renderList();
+
+    if (!dbCache[code]) {
+      pendingQueue.add(code);
+      clearTimeout(fetchTimer);
+      fetchTimer = setTimeout(processQueue, 150);
+    }
+  }
+
+  async function processQueue() {
+    if (pendingQueue.size === 0) return;
+    const codesToFetch = Array.from(pendingQueue);
+    pendingQueue.clear();
+
+    try {
+      const res = await fetch(`${API_URL}?codes=${encodeURIComponent(codesToFetch.join(","))}`);
+      const json = await res.json();
+      const results = json.items || {};
+
+      codesToFetch.forEach(code => {
+        if (results[code]) {
+          dbCache[code] = results[code];
+        } else {
+          dbCache[code] = { notFound: true };
+        }
+      });
+
+      scannedItems.forEach(entry => {
+        if (entry.status === "loading" && dbCache[entry.code]) {
+          entry.status = dbCache[entry.code].notFound ? "not_found" : "ready";
+          entry.data = dbCache[entry.code];
+        }
+      });
+
+      renderList();
+    } catch (err) {
+      codesToFetch.forEach(code => {
+        scannedItems.forEach(entry => {
+          if (entry.code === code && entry.status === "loading") {
+            entry.status = "error";
+          }
+        });
+      });
+      renderList();
+    }
+  }
+
+  function setFilter(filter) {
+    currentFilter = filter;
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + filter).classList.add("active");
+    renderList();
+  }
+
+  function removeItem(id) {
+    scannedItems = scannedItems.filter(item => item.id !== id);
+    renderList();
+  }
+
+  function clearAll() {
+    scannedItems = [];
+    renderList();
+    input.focus();
+  }
+
+  function formatRupiah(num) {
+    return "Rp " + Number(num || 0).toLocaleString("id-ID");
+  }
+
+  function formatDiscount(val) {
+    if (!val) return "0%";
+    const num = Number(val);
+    if (!isNaN(num)) return num > 0 && num < 1 ? Math.round(num * 100) + "%" : num + "%";
+    return String(val);
+  }
+
+  function renderList() {
+    const listEl = document.getElementById("scanList");
+    const tierBanner = document.getElementById("tierBanner");
+
+    let cntPromo = 0;
+    let cntNormal = 0;
+    let tierCount = 0;
+
+    scannedItems.forEach(entry => {
+      if (entry.status === "ready") {
+        const isPromo = entry.data.promoStatus !== "HARGA NORMAL";
+        if (isPromo) cntPromo++; else cntNormal++;
+        if (entry.data.promoStatus === "DISCOUNT BERTINGKAT") tierCount++;
+      }
+    });
+
+    document.getElementById("cnt-all").textContent = scannedItems.length;
+    document.getElementById("cnt-promo").textContent = cntPromo;
+    document.getElementById("cnt-normal").textContent = cntNormal;
+
+    if (tierCount >= 2) {
+      tierBanner.innerHTML = `🎉 <strong>Promo Bertingkat Aktif (${tierCount} item):</strong> Otomatis memakai harga <strong>Diskon 50%</strong>!`;
+      tierBanner.style.display = "block";
+    } else if (tierCount === 1) {
+      tierBanner.innerHTML = `💡 Ada <strong>1 item Discount Bertingkat</strong> (Disc 30%). Tambah 1 item bertingkat lagi untuk dapat <strong>Disc 50%</strong>!`;
+      tierBanner.style.display = "block";
+    } else {
+      tierBanner.style.display = "none";
+    }
+
+    const filtered = scannedItems.filter(entry => {
+      if (currentFilter === "all") return true;
+      if (entry.status !== "ready") return currentFilter === "normal";
+      const isPromo = entry.data.promoStatus !== "HARGA NORMAL";
+      return currentFilter === "promo" ? isPromo : !isPromo;
+    });
+
+    listEl.innerHTML = filtered.map(entry => {
+      if (entry.status === "loading") {
+        return `
+          <div class="item-card">
+            <div class="item-top">
+              <span class="badge badge-loading">⏳ Mengecek ${entry.code}...</span>
+              <button class="btn-del" onclick="removeItem('${entry.id}')">✕</button>
+            </div>
+          </div>`;
+      }
+
+      if (entry.status === "not_found" || entry.status === "error") {
+        return `
+          <div class="item-card is-notfound">
+            <div class="item-top">
+              <span class="badge badge-err">${entry.status === "error" ? "Gagal Koneksi" : "Tidak Ditemukan"}</span>
+              <button class="btn-del" onclick="removeItem('${entry.id}')">✕</button>
+            </div>
+            <div class="item-name">${entry.code}</div>
+            <div class="item-sub">Article tidak terdaftar di Master Article</div>
+          </div>`;
+      }
+
+      const d = entry.data;
+      const isTier = d.promoStatus === "DISCOUNT BERTINGKAT";
+      const isPromo = d.promoStatus !== "HARGA NORMAL";
+      
+      let cardClass = "is-normal";
+      let badgeClass = "badge-normal";
+      let badgeText = "HARGA NORMAL";
+      let displayPrice = d.normalPrice;
+      let oldPriceHtml = "";
+
+      if (isTier) {
+        cardClass = "is-tier";
+        badgeClass = "badge-tier";
+        if (tierCount >= 2) {
+          badgeText = "BERTINGKAT • DISC 50%";
+          displayPrice = Number(d.tier2Price) || Math.round(d.normalPrice * 0.5);
+        } else {
+          badgeText = "BERTINGKAT • DISC 30% (1 ITEM)";
+          displayPrice = Number(d.tier1Price) || Math.round(d.normalPrice * 0.7);
+        }
+        oldPriceHtml = `<div class="price-old">Brutto: ${formatRupiah(d.normalPrice)}</div>`;
+      } else if (isPromo) {
+        cardClass = "is-promo";
+        badgeClass = "badge-promo";
+        badgeText = `${d.promoStatus} (${formatDiscount(d.discount)})`;
+        displayPrice = d.finalPrice;
+        oldPriceHtml = `<div class="price-old">Brutto: ${formatRupiah(d.normalPrice)}</div>`;
+      }
+
+      const stockColor = d.stock > 0 ? "var(--green)" : "var(--red)";
+
+      return `
+        <div class="item-card ${cardClass}">
+          <div class="item-top">
+            <span class="badge ${badgeClass}">${badgeText}</span>
+            <button class="btn-del" onclick="removeItem('${entry.id}')">✕</button>
+          </div>
+          <div class="item-name">${d.name}</div>
+          <div class="item-sub">Article: <strong>${d.article}</strong> • ${d.category || "-"}</div>
+          <div class="item-bottom">
+            <div>
+              ${oldPriceHtml}
+              <div class="price-now">${formatRupiah(displayPrice)}</div>
+            </div>
+            <div class="stock-pill" style="color:${stockColor};">Stok: ${d.stock} pcs</div>
+          </div>
+        </div>`;
+    }).join("");
+  }
+</script>
+</body>
+</html>
