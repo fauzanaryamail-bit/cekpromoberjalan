@@ -85,9 +85,9 @@
 <body>
 
 <div class="container">
-  <!-- Menu Navigasi -->
+  <!-- Menu Navigasi (Sudah Diarah ke index.html & batch_scan.html) -->
   <nav class="nav-tabs">
-    <a href="cek_diskon.html" class="nav-link active">🔍 Cek Satuan (Detail)</a>
+    <a href="index.html" class="nav-link active">🔍 Cek Satuan (Detail)</a>
     <a href="batch_scan.html" class="nav-link">📦 Cek Banyak (Batch)</a>
   </nav>
 
@@ -185,7 +185,6 @@
       const json = await res.json();
       loadBox.style.display = "none";
 
-      // Mendukung format response single (json.item) maupun batch (json.items[code])
       const found = json.item || (json.items && json.items[code]);
 
       if (json.status === "success" && found) {
