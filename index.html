@@ -15,7 +15,13 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg-dark); color: #f3f4f6; margin: 0; padding: 16px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 540px; }
+    .container { width: 100%; max-width: 560px; }
+
+    /* Menu Navigasi Antar Halaman */
+    .nav-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; background: #18191e; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark); }
+    .nav-link { text-align: center; padding: 10px; border-radius: 7px; text-decoration: none; font-size: 13px; font-weight: 700; color: #9ca3af; transition: 0.2s; }
+    .nav-link.active { background: var(--eiger-orange); color: #fff; }
+    .nav-link:not(.active):hover { color: #fff; background: #24262e; }
     
     .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--eiger-orange); padding-bottom: 12px; }
     .header h2 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
@@ -79,6 +85,12 @@
 <body>
 
 <div class="container">
+  <!-- Menu Navigasi -->
+  <nav class="nav-tabs">
+    <a href="cek_diskon.html" class="nav-link active">🔍 Cek Satuan (Detail)</a>
+    <a href="batch_scan.html" class="nav-link">📦 Cek Banyak (Batch)</a>
+  </nav>
+
   <div class="header">
     <h2>CEK PROMO & STOK TOKO</h2>
     <span class="badge-ready">⚡ Siap Scan</span>
@@ -135,7 +147,7 @@
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbwz4RvwT8SbuOh3Vx5IN1GDYM-VbA4Mbv-tZWAkw5Dqnp_iwzEiFCcR-KwF0IO1yZPt/exec";
+  const API_URL = "https://script.google.com/macros/s/AKfycbzIqMCx8__6GVAR603qYS4F9F2X2uYvxdTJr3q-djdiHfMfMVIMc3kt2eRXZ_9TPPNJ/exec";
   const sessionCache = {};
 
   const input = document.getElementById("barcodeInput");
@@ -154,7 +166,7 @@
   });
 
   document.addEventListener("click", (e) => {
-    if (e.target.tagName !== "INPUT") input.focus();
+    if (e.target.tagName !== "INPUT" && e.target.tagName !== "A") input.focus();
   });
 
   async function fetchArticle(code) {
@@ -173,9 +185,12 @@
       const json = await res.json();
       loadBox.style.display = "none";
 
-      if (json.status === "success" && json.item) {
-        sessionCache[code] = json.item;
-        renderItem(json.item);
+      // Mendukung format response single (json.item) maupun batch (json.items[code])
+      const found = json.item || (json.items && json.items[code]);
+
+      if (json.status === "success" && found) {
+        sessionCache[code] = found;
+        renderItem(found);
       } else {
         errBox.innerHTML = `Article / Barcode <strong>${code}</strong> tidak ditemukan di Master Article.`;
         errBox.style.display = "block";
