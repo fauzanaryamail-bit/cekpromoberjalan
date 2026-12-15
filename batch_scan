@@ -124,7 +124,7 @@
 </div>
 
 <script>
-  const API_URL = "PASTE_WEB_APP_URL_KAMU_DI_SINI";
+  const API_URL = "https://script.google.com/macros/s/AKfycbzIqMCx8__6GVAR603qYS4F9F2X2uYvxdTJr3q-djdiHfMfMVIMc3kt2eRXZ_9TPPNJ/exec";
   const dbCache = {};
   let scannedItems = [];
   let currentFilter = "all";
