@@ -19,10 +19,7 @@
     
     .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--eiger-orange); padding-bottom: 12px; }
     .header h2 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
-    .btn-sync { background: #262930; color: #fff; border: 1px solid #3f4451; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .btn-sync:active { transform: scale(0.97); }
-    
-    .status-bar { display: flex; justify-content: space-between; font-size: 12px; color: #9ca3af; margin-top: 8px; }
+    .badge-ready { background: #142e1e; color: var(--green); border: 1px solid #225436; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; }
     
     .scan-box { margin: 18px 0; }
     .scan-box input {
@@ -32,6 +29,11 @@
       outline: none; letter-spacing: 1px;
     }
     .scan-box input::placeholder { font-size: 15px; font-weight: 400; color: #6b7280; letter-spacing: 0; }
+
+    .loading-box {
+      display: none; background: #1b1d22; border: 1px solid #3f4451;
+      color: #fbbf24; padding: 16px; border-radius: 10px; text-align: center; font-size: 15px; font-weight: 600;
+    }
 
     .card {
       background: var(--card-dark); border-radius: 14px; padding: 20px;
@@ -72,17 +74,14 @@
 <div class="container">
   <div class="header">
     <h2>CEK PROMO & STOK TOKO</h2>
-    <button class="btn-sync" id="syncBtn" onclick="loadDatabase()">🔄 Sync Data</button>
-  </div>
-  <div class="status-bar">
-    <span id="statusText">Memuat data...</span>
-    <span id="syncTime">-</span>
+    <span class="badge-ready">⚡ Siap Scan</span>
   </div>
 
   <div class="scan-box">
-    <input type="text" id="barcodeInput" placeholder="Scan Barcode Honeywell / Ketik Article..." autofocus autocomplete="off">
+    <input type="text" id="barcodeInput" placeholder="Scan Barcode Honeywell / Ketik Article + Enter..." autofocus autocomplete="off">
   </div>
 
+  <div id="loadingBox" class="loading-box">⏳ Mencari data article...</div>
   <div id="errorBox" class="error-box"></div>
 
   <div id="resultCard" class="card">
@@ -115,65 +114,62 @@
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbyTKVinZi7nLLYhZfsMg8zp6wSYsz2f_PC6cESdIn5M5RQAYjMGxE437pWtbunDlP1H/exec";
-  let inventoryDB = {};
+  const API_URL = "https://script.google.com/macros/s/AKfycbyke_ZEctB_Fa4eyQdJAcjTvr5aAwlxWtn-I8JcFI34Gwr5cWmWZXwC92yPqJo1ofEd/exec";
+  const sessionCache = {}; // Simpan hasil scan di sesi ini agar kalau scan ulang artikel sama langsung 0 detik
 
   const input = document.getElementById("barcodeInput");
-  const statusText = document.getElementById("statusText");
-  const syncTime = document.getElementById("syncTime");
-  const syncBtn = document.getElementById("syncBtn");
+  const card = document.getElementById("resultCard");
+  const errBox = document.getElementById("errorBox");
+  const loadBox = document.getElementById("loadingBox");
+  const noteBox = document.getElementById("resNoteBox");
 
-  // Muat cache lama dulu agar langsung siap pakai sambil fetch data terbaru
-  const cached = localStorage.getItem("eiger_promo_db");
-  if (cached) {
-    try {
-      const parsed = JSON.parse(cached);
-      inventoryDB = parsed.items || {};
-      statusText.textContent = `Cache aktif (${Object.keys(inventoryDB).length.toLocaleString("id-ID")} SKU)`;
-      syncTime.textContent = "Sync: " + (parsed.updatedAt || "-");
-    } catch (e) {}
-  }
-
-  async function loadDatabase() {
-    syncBtn.disabled = true;
-    syncBtn.textContent = "⏳ Memuat...";
-    statusText.textContent = "Mengambil data terbaru...";
-
-    try {
-      const res = await fetch(API_URL);
-      const json = await res.json();
-      if (json.status === "success") {
-        inventoryDB = json.items;
-        localStorage.setItem("eiger_promo_db", JSON.stringify(json));
-        const total = Object.keys(inventoryDB).length;
-        statusText.textContent = `Siap scan (${total.toLocaleString("id-ID")} SKU)`;
-        syncTime.textContent = "Sync: " + json.updatedAt;
-      }
-    } catch (err) {
-      statusText.textContent = "Offline / Gagal sync (pakai cache)";
-    } finally {
-      syncBtn.disabled = false;
-      syncBtn.textContent = "🔄 Sync Data";
-      input.focus();
-    }
-  }
-
-  // Tangkap input dari Honeywell Scanner (Enter)
+  // Trigger pencarian HANYA saat Enter ditekan (otomatis oleh Honeywell)
   input.addEventListener("keypress", function(e) {
     if (e.key === "Enter") {
       e.preventDefault();
       const code = input.value.trim().toUpperCase();
-      if (code) searchArticle(code);
       input.value = "";
+      if (code) fetchArticle(code);
     }
   });
 
-  // Kunci fokus kursor ke kolom scan agar Honeywell siap tembak kapan saja
+  // Kunci fokus kursor ke kolom scan
   document.addEventListener("click", (e) => {
-    if (e.target.tagName !== "BUTTON" && e.target.tagName !== "INPUT") {
+    if (e.target.tagName !== "INPUT") input.focus();
+  });
+
+  async function fetchArticle(code) {
+    // Jika artikel baru saja di-scan sebelumnya, tampilkan langsung dari memori tanpa tunggu jaringan
+    if (sessionCache[code]) {
+      renderItem(sessionCache[code]);
+      return;
+    }
+
+    card.style.display = "none";
+    errBox.style.display = "none";
+    loadBox.textContent = `⏳ Mencari data ${code}...`;
+    loadBox.style.display = "block";
+
+    try {
+      const res = await fetch(`${API_URL}?code=${encodeURIComponent(code)}`);
+      const json = await res.json();
+      loadBox.style.display = "none";
+
+      if (json.status === "success" && json.item) {
+        sessionCache[code] = json.item;
+        renderItem(json.item);
+      } else {
+        errBox.innerHTML = `Article / Barcode <strong>${code}</strong> tidak ditemukan di Master Article.`;
+        errBox.style.display = "block";
+      }
+    } catch (err) {
+      loadBox.style.display = "none";
+      errBox.innerHTML = `Gagal terhubung ke server Google Sheets. Periksa koneksi internet.`;
+      errBox.style.display = "block";
+    } finally {
       input.focus();
     }
-  });
+  }
 
   function formatRupiah(num) {
     return "Rp " + Number(num || 0).toLocaleString("id-ID");
@@ -188,37 +184,22 @@
     return String(val);
   }
 
-  function searchArticle(code) {
-    const card = document.getElementById("resultCard");
-    const errBox = document.getElementById("errorBox");
-    const noteBox = document.getElementById("resNoteBox");
-
-    const item = inventoryDB[code];
-
-    if (!item) {
-      card.style.display = "none";
-      errBox.innerHTML = `Article / Barcode <strong>${code}</strong> tidak ditemukan di Master Article.`;
-      errBox.style.display = "block";
-      return;
-    }
-
+  function renderItem(item) {
     errBox.style.display = "none";
+    loadBox.style.display = "none";
 
-    // Badge Status Promo
     const promoEl = document.getElementById("resPromo");
     promoEl.textContent = item.promoStatus;
     promoEl.className = item.promoStatus === "HARGA NORMAL" ? "promo-tag promo-normal" : "promo-tag";
 
     document.getElementById("resCat").textContent = item.category || "-";
     document.getElementById("resName").textContent = item.name;
-    document.getElementById("resArticle").textContent = `Article: ${code}  |  Generic: ${item.genericCode || "-"}`;
+    document.getElementById("resArticle").textContent = `Article: ${item.article}  |  Generic: ${item.genericCode || "-"}`;
 
-    // Harga
     const isPromo = item.promoStatus !== "HARGA NORMAL";
     document.getElementById("resNormal").textContent = isPromo ? formatRupiah(item.normalPrice) : "";
     document.getElementById("resFinal").textContent = formatRupiah(item.finalPrice);
 
-    // Diskon & Stok
     document.getElementById("resDisc").textContent = formatDiscount(item.discount);
     
     const stockEl = document.getElementById("resStock");
@@ -226,7 +207,6 @@
     stockEl.textContent = qty.toLocaleString("id-ID") + " pcs";
     stockEl.style.color = qty > 0 ? "var(--green)" : "var(--red)";
 
-    // Keterangan Promo Bertingkat / Catatan
     if (item.note && item.note !== "-") {
       noteBox.innerHTML = `💡 <strong>Info Mekanisme Promo:</strong><br>${item.note}`;
       noteBox.style.display = "block";
@@ -236,9 +216,6 @@
 
     card.style.display = "block";
   }
-
-  // Otomatis sinkronisasi saat halaman pertama kali dibuka
-  loadDatabase();
 </script>
 </body>
 </html>
