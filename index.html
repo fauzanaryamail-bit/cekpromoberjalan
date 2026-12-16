@@ -17,15 +17,15 @@
     body { background: var(--bg-dark); color: #f3f4f6; margin: 0; padding: 16px; display: flex; justify-content: center; }
     .container { width: 100%; max-width: 560px; }
 
-    /* Menu Navigasi Antar Halaman */
     .nav-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; background: #18191e; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark); }
     .nav-link { text-align: center; padding: 10px; border-radius: 7px; text-decoration: none; font-size: 13px; font-weight: 700; color: #9ca3af; transition: 0.2s; }
     .nav-link.active { background: var(--eiger-orange); color: #fff; }
     .nav-link:not(.active):hover { color: #fff; background: #24262e; }
     
-    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--eiger-orange); padding-bottom: 12px; }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--eiger-orange); padding-bottom: 12px; gap: 8px; }
     .header h2 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
-    .badge-ready { background: #142e1e; color: var(--green); border: 1px solid #225436; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+    .sync-btn { background: #1f242d; color: #d1d5db; border: 1px solid #374151; padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .sync-btn.ready { background: #142e1e; color: var(--green); border-color: #225436; }
     
     .scan-box { margin: 18px 0; }
     .scan-box input {
@@ -35,11 +35,6 @@
       outline: none; letter-spacing: 1px;
     }
     .scan-box input::placeholder { font-size: 15px; font-weight: 400; color: #6b7280; letter-spacing: 0; }
-
-    .loading-box {
-      display: none; background: #1b1d22; border: 1px solid #3f4451;
-      color: #fbbf24; padding: 16px; border-radius: 10px; text-align: center; font-size: 15px; font-weight: 600;
-    }
 
     .card {
       background: var(--card-dark); border-radius: 14px; padding: 20px;
@@ -85,7 +80,6 @@
 <body>
 
 <div class="container">
-  <!-- Menu Navigasi (Sudah Diarah ke index.html & batch_scan.html) -->
   <nav class="nav-tabs">
     <a href="index.html" class="nav-link active">🔍 Cek Satuan (Detail)</a>
     <a href="batch_scan.html" class="nav-link">📦 Cek Banyak (Batch)</a>
@@ -93,14 +87,13 @@
 
   <div class="header">
     <h2>CEK PROMO & STOK TOKO</h2>
-    <span class="badge-ready">⚡ Siap Scan</span>
+    <button id="syncBtn" class="sync-btn" onclick="syncDatabase(true)">⏳ Memuat...</button>
   </div>
 
   <div class="scan-box">
     <input type="text" id="barcodeInput" placeholder="Scan Barcode Honeywell / Ketik Article + Enter..." autofocus autocomplete="off">
   </div>
 
-  <div id="loadingBox" class="loading-box">⏳ Mencari data article...</div>
   <div id="errorBox" class="error-box"></div>
 
   <div id="resultCard" class="card">
@@ -114,11 +107,9 @@
 
     <div class="price-box">
       <div id="resNormal" class="price-normal">Rp 0</div>
-      
       <div id="singlePriceBox">
         <div id="resFinal" class="price-final">Rp 0</div>
       </div>
-
       <div id="tierPriceBox" class="tier-grid" style="display:none;">
         <div class="tier-card">
           <div class="tier-title">Beli 1 (Disc 30%)</div>
@@ -147,59 +138,112 @@
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbzIqMCx8__6GVAR603qYS4F9F2X2uYvxdTJr3q-djdiHfMfMVIMc3kt2eRXZ_9TPPNJ/exec";
-  const sessionCache = {};
+  const API_URL = "https://script.google.com/macros/s/AKfycbzd4mVYeCUbVUeU3XK9k144oA_niPA4-sCOJRso7DdHfdjogT3LvAgAfYkCfIPZx8cP/exec";
+  const STORAGE_KEY = "EIGER_PROMO_DB_V1";
+  const articleMap = new Map(); // Pencarian O(1) — 0,001 detik untuk 38.000+ item
 
   const input = document.getElementById("barcodeInput");
+  const syncBtn = document.getElementById("syncBtn");
   const card = document.getElementById("resultCard");
   const errBox = document.getElementById("errorBox");
-  const loadBox = document.getElementById("loadingBox");
   const noteBox = document.getElementById("resNoteBox");
+
+  function buildIndex(rows) {
+    articleMap.clear();
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      articleMap.set(r[0], {
+        article: r[0],
+        genericCode: r[1],
+        name: r[2],
+        category: r[3],
+        normalPrice: r[4],
+        promoStatus: r[5],
+        discount: r[6],
+        finalPrice: r[7],
+        tier1Price: r[8],
+        tier2Price: r[9],
+        stock: r[10],
+        note: r[11]
+      });
+    }
+  }
+
+  // Muat langsung dari memori browser saat halaman dibuka (0 detik!)
+  function loadLocalCache() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.data)) {
+          buildIndex(parsed.data);
+          syncBtn.textContent = `⚡ ${articleMap.size.toLocaleString("id-ID")} Art (${parsed.updatedAt || "OK"})`;
+          syncBtn.classList.add("ready");
+          return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  async function syncDatabase(manual = false) {
+    if (manual || articleMap.size === 0) {
+      syncBtn.textContent = "⏳ Sinkronisasi...";
+      syncBtn.classList.remove("ready");
+    }
+    try {
+      const url = manual ? `${API_URL}?refresh=1` : API_URL;
+      const res = await fetch(url);
+      const json = await res.json();
+      if (json.status === "success" && Array.isArray(json.data)) {
+        buildIndex(json.data);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ updatedAt: json.updatedAt, data: json.data }));
+        } catch (e) {}
+        syncBtn.textContent = `⚡ ${articleMap.size.toLocaleString("id-ID")} Art (${json.updatedAt || "Sync"})`;
+        syncBtn.classList.add("ready");
+      }
+    } catch (err) {
+      if (articleMap.size === 0) {
+        syncBtn.textContent = "❌ Gagal Sync (Klik Ulang)";
+      }
+    }
+  }
+
+  // Jalankan: buka cache lokal dulu, lalu update di background
+  loadLocalCache();
+  syncDatabase(false);
 
   input.addEventListener("keypress", function(e) {
     if (e.key === "Enter") {
       e.preventDefault();
       const code = input.value.trim().toUpperCase();
       input.value = "";
-      if (code) fetchArticle(code);
+      if (code) searchLocal(code);
     }
   });
 
   document.addEventListener("click", (e) => {
-    if (e.target.tagName !== "INPUT" && e.target.tagName !== "A") input.focus();
+    if (e.target.tagName !== "INPUT" && e.target.tagName !== "A" && e.target.tagName !== "BUTTON") {
+      input.focus();
+    }
   });
 
-  async function fetchArticle(code) {
-    if (sessionCache[code]) {
-      renderItem(sessionCache[code]);
+  function searchLocal(code) {
+    if (articleMap.size === 0) {
+      card.style.display = "none";
+      errBox.innerHTML = "Database sedang diunduh pertama kali, tunggu 2 detik lalu scan ulang.";
+      errBox.style.display = "block";
       return;
     }
 
-    card.style.display = "none";
-    errBox.style.display = "none";
-    loadBox.textContent = `⏳ Mencari data ${code}...`;
-    loadBox.style.display = "block";
-
-    try {
-      const res = await fetch(`${API_URL}?code=${encodeURIComponent(code)}`);
-      const json = await res.json();
-      loadBox.style.display = "none";
-
-      const found = json.item || (json.items && json.items[code]);
-
-      if (json.status === "success" && found) {
-        sessionCache[code] = found;
-        renderItem(found);
-      } else {
-        errBox.innerHTML = `Article / Barcode <strong>${code}</strong> tidak ditemukan di Master Article.`;
-        errBox.style.display = "block";
-      }
-    } catch (err) {
-      loadBox.style.display = "none";
-      errBox.innerHTML = `Gagal terhubung ke server Google Sheets. Periksa koneksi internet.`;
+    const found = articleMap.get(code);
+    if (found) {
+      renderItem(found);
+    } else {
+      card.style.display = "none";
+      errBox.innerHTML = `Article / Barcode <strong>${code}</strong> tidak ditemukan di Master Article.`;
       errBox.style.display = "block";
-    } finally {
-      input.focus();
     }
   }
 
@@ -210,15 +254,12 @@
   function formatDiscount(val) {
     if (val === null || val === undefined || val === "") return "0%";
     const num = Number(val);
-    if (!isNaN(num)) {
-      return num > 0 && num < 1 ? Math.round(num * 100) + "%" : num + "%";
-    }
+    if (!isNaN(num)) return num > 0 && num < 1 ? Math.round(num * 100) + "%" : num + "%";
     return String(val);
   }
 
   function renderItem(item) {
     errBox.style.display = "none";
-    loadBox.style.display = "none";
 
     const promoEl = document.getElementById("resPromo");
     promoEl.textContent = item.promoStatus;
