@@ -17,14 +17,13 @@
     body { background: var(--bg-dark); color: #f3f4f6; margin: 0; padding: 16px; display: flex; justify-content: center; }
     .container { width: 100%; max-width: 560px; }
 
-    /* Menu Navigasi Antar Halaman (Sudah Diarah ke index.html & batch_scan.html) */
     .nav-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; background: #18191e; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark); }
     .nav-link { text-align: center; padding: 10px; border-radius: 7px; text-decoration: none; font-size: 13px; font-weight: 700; color: #9ca3af; transition: 0.2s; }
     .nav-link.active { background: var(--eiger-orange); color: #fff; }
     .nav-link:not(.active):hover { color: #fff; background: #24262e; }
     
-    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--eiger-orange); padding-bottom: 12px; }
-    .header h2 { margin: 0; font-size: 18px; }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--eiger-orange); padding-bottom: 12px; gap: 8px; }
+    .header h2 { margin: 0; font-size: 17px; }
     .btn-clear { background: #2b1414; color: var(--red); border: 1px solid #5c2323; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .btn-clear:active { transform: scale(0.96); }
 
@@ -37,7 +36,6 @@
     }
     .scan-box input::placeholder { font-size: 14px; font-weight: 400; color: #6b7280; letter-spacing: 0; }
 
-    /* Tab Filter Pemisah Diskon vs Tidak */
     .filter-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     .filter-btn {
       background: var(--card-dark); border: 1px solid var(--border-dark); color: #9ca3af;
@@ -52,7 +50,6 @@
       color: #fed7aa; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; margin-bottom: 12px;
     }
 
-    /* Daftar Hasil Scan */
     .scan-list { display: flex; flex-direction: column; gap: 10px; }
     
     .item-card {
@@ -68,7 +65,6 @@
     .badge-promo { background: var(--green); color: #052e16; }
     .badge-tier { background: var(--eiger-orange); color: #fff; }
     .badge-normal { background: #374151; color: #d1d5db; }
-    .badge-loading { background: #423315; color: #fbbf24; }
     .badge-err { background: var(--red); color: #450a0a; }
 
     .btn-del { background: none; border: none; color: #6b7280; font-size: 16px; cursor: pointer; padding: 0 4px; }
@@ -87,14 +83,13 @@
 <body>
 
 <div class="container">
-  <!-- Menu Navigasi -->
   <nav class="nav-tabs">
     <a href="index.html" class="nav-link">🔍 Cek Satuan (Detail)</a>
     <a href="batch_scan.html" class="nav-link active">📦 Cek Banyak (Batch)</a>
   </nav>
 
   <div class="header">
-    <h2>CEK BANYAK (BATCH SCAN)</h2>
+    <h2 id="pageTitle">CEK BANYAK (BATCH SCAN)</h2>
     <button class="btn-clear" onclick="clearAll()">🗑️ Reset List</button>
   </div>
 
@@ -102,7 +97,6 @@
     <input type="text" id="barcodeInput" placeholder="Tembak Honeywell berturut-turut di sini..." autofocus autocomplete="off">
   </div>
 
-  <!-- Tab Filter Pemisah Diskon vs Tidak -->
   <div class="filter-bar">
     <button class="filter-btn active" id="tab-all" onclick="setFilter('all')">
       SEMUA SCAN
@@ -119,19 +113,68 @@
   </div>
 
   <div id="tierBanner" class="tier-banner"></div>
-
   <div id="scanList" class="scan-list"></div>
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbzIqMCx8__6GVAR603qYS4F9F2X2uYvxdTJr3q-djdiHfMfMVIMc3kt2eRXZ_9TPPNJ/exec";
-  const dbCache = {};
+  const API_URL = "https://script.google.com/macros/s/AKfycbzd4mVYeCUbVUeU3XK9k144oA_niPA4-sCOJRso7DdHfdjogT3LvAgAfYkCfIPZx8cP/exec";
+  const STORAGE_KEY = "EIGER_PROMO_DB_V1";
+  const articleMap = new Map();
   let scannedItems = [];
   let currentFilter = "all";
-  let pendingQueue = new Set();
-  let fetchTimer = null;
 
   const input = document.getElementById("barcodeInput");
+
+  function buildIndex(rows) {
+    articleMap.clear();
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      articleMap.set(r[0], {
+        article: r[0],
+        genericCode: r[1],
+        name: r[2],
+        category: r[3],
+        normalPrice: r[4],
+        promoStatus: r[5],
+        discount: r[6],
+        finalPrice: r[7],
+        tier1Price: r[8],
+        tier2Price: r[9],
+        stock: r[10],
+        note: r[11]
+      });
+    }
+  }
+
+  function loadLocalCache() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.data)) {
+          buildIndex(parsed.data);
+          return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  async function syncDatabase() {
+    try {
+      const res = await fetch(API_URL);
+      const json = await res.json();
+      if (json.status === "success" && Array.isArray(json.data)) {
+        buildIndex(json.data);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ updatedAt: json.updatedAt, data: json.data }));
+        } catch (e) {}
+      }
+    } catch (err) {}
+  }
+
+  loadLocalCache();
+  syncDatabase();
 
   input.addEventListener("keypress", function(e) {
     if (e.key === "Enter") {
@@ -148,61 +191,19 @@
     }
   });
 
+  // Pencarian instan 0 detik langsung dari memori lokal
   function handleScan(code) {
     const entryId = Date.now() + "_" + Math.random().toString(36).substr(2, 5);
-    
+    const found = articleMap.get(code);
+
     scannedItems.unshift({
       id: entryId,
       code: code,
-      status: dbCache[code] ? "ready" : "loading",
-      data: dbCache[code] || null
+      found: Boolean(found),
+      data: found || null
     });
 
     renderList();
-
-    if (!dbCache[code]) {
-      pendingQueue.add(code);
-      clearTimeout(fetchTimer);
-      fetchTimer = setTimeout(processQueue, 150);
-    }
-  }
-
-  async function processQueue() {
-    if (pendingQueue.size === 0) return;
-    const codesToFetch = Array.from(pendingQueue);
-    pendingQueue.clear();
-
-    try {
-      const res = await fetch(`${API_URL}?codes=${encodeURIComponent(codesToFetch.join(","))}`);
-      const json = await res.json();
-      const results = json.items || {};
-
-      codesToFetch.forEach(code => {
-        if (results[code]) {
-          dbCache[code] = results[code];
-        } else {
-          dbCache[code] = { notFound: true };
-        }
-      });
-
-      scannedItems.forEach(entry => {
-        if (entry.status === "loading" && dbCache[entry.code]) {
-          entry.status = dbCache[entry.code].notFound ? "not_found" : "ready";
-          entry.data = dbCache[entry.code];
-        }
-      });
-
-      renderList();
-    } catch (err) {
-      codesToFetch.forEach(code => {
-        scannedItems.forEach(entry => {
-          if (entry.code === code && entry.status === "loading") {
-            entry.status = "error";
-          }
-        });
-      });
-      renderList();
-    }
   }
 
   function setFilter(filter) {
@@ -243,7 +244,7 @@
     let tierCount = 0;
 
     scannedItems.forEach(entry => {
-      if (entry.status === "ready") {
+      if (entry.found) {
         const isPromo = entry.data.promoStatus !== "HARGA NORMAL";
         if (isPromo) cntPromo++; else cntNormal++;
         if (entry.data.promoStatus === "DISCOUNT BERTINGKAT") tierCount++;
@@ -266,27 +267,17 @@
 
     const filtered = scannedItems.filter(entry => {
       if (currentFilter === "all") return true;
-      if (entry.status !== "ready") return currentFilter === "normal";
+      if (!entry.found) return currentFilter === "normal";
       const isPromo = entry.data.promoStatus !== "HARGA NORMAL";
       return currentFilter === "promo" ? isPromo : !isPromo;
     });
 
     listEl.innerHTML = filtered.map(entry => {
-      if (entry.status === "loading") {
-        return `
-          <div class="item-card">
-            <div class="item-top">
-              <span class="badge badge-loading">⏳ Mengecek ${entry.code}...</span>
-              <button class="btn-del" onclick="removeItem('${entry.id}')">✕</button>
-            </div>
-          </div>`;
-      }
-
-      if (entry.status === "not_found" || entry.status === "error") {
+      if (!entry.found) {
         return `
           <div class="item-card is-notfound">
             <div class="item-top">
-              <span class="badge badge-err">${entry.status === "error" ? "Gagal Koneksi" : "Tidak Ditemukan"}</span>
+              <span class="badge badge-err">Tidak Ditemukan</span>
               <button class="btn-del" onclick="removeItem('${entry.id}')">✕</button>
             </div>
             <div class="item-name">${entry.code}</div>
