@@ -17,8 +17,8 @@
     body { background: var(--bg-dark); color: #f3f4f6; margin: 0; padding: 16px; display: flex; justify-content: center; }
     .container { width: 100%; max-width: 560px; }
 
-    .nav-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; background: #18191e; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark); }
-    .nav-link { text-align: center; padding: 10px; border-radius: 7px; text-decoration: none; font-size: 13px; font-weight: 700; color: #9ca3af; transition: 0.2s; }
+    .nav-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; background: #18191e; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark); }
+    .nav-link { text-align: center; padding: 10px 4px; border-radius: 7px; text-decoration: none; font-size: 12px; font-weight: 700; color: #9ca3af; transition: 0.2s; }
     .nav-link.active { background: var(--eiger-orange); color: #fff; }
     .nav-link:not(.active):hover { color: #fff; background: #24262e; }
     
@@ -81,9 +81,10 @@
 
 <div class="container">
   <nav class="nav-tabs">
-    <a href="index.html" class="nav-link active">🔍 Cek Satuan (Detail)</a>
-    <a href="batch_scan.html" class="nav-link">📦 Cek Banyak (Batch)</a>
-  </nav>
+  <a href="index.html" class="nav-link active">🔍 Cek Satuan</a>
+  <a href="batch_scan.html" class="nav-link">📦 Cek Banyak</a>
+  <a href="max_10.html" class="nav-link">🏷️ Max Disc 10%</a>
+</nav>
 
   <div class="header">
     <h2>CEK PROMO & STOK TOKO</h2>
