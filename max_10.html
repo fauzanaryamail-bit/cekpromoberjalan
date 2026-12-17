@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Promo Max Disc 10% - Eiger Sumatera</title>
+  <style>
+    :root {
+      --eiger-orange: #ff5a00;
+      --bg-dark: #111215;
+      --card-dark: #1b1d22;
+      --border-dark: #2c3038;
+      --green: #4ade80;
+      --red: #f87171;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg-dark); color: #f3f4f6; margin: 0; padding: 16px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 560px; }
+
+    /* Menu Navigasi 3 Tab */
+    .nav-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; background: #18191e; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark); }
+    .nav-link { text-align: center; padding: 10px 4px; border-radius: 7px; text-decoration: none; font-size: 12px; font-weight: 700; color: #9ca3af; transition: 0.2s; }
+    .nav-link.active { background: var(--eiger-orange); color: #fff; }
+    .nav-link:not(.active):hover { color: #fff; background: #24262e; }
+    
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--blue); padding-bottom: 12px; gap: 8px; }
+    .header h2 { margin: 0; font-size: 17px; color: #fff; }
+    .count-badge { background: #0c2d48; color: var(--blue); border: 1px solid #1e4e79; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+
+    .scan-box { margin: 14px 0 12px; }
+    .scan-box input {
+      width: 100%; padding: 15px; font-size: 17px; font-weight: 600;
+      border-radius: 10px; border: 2px solid var(--blue);
+      background: var(--card-dark); color: #fff; text-align: center;
+      outline: none;
+    }
+    .scan-box input::placeholder { font-size: 13.5px; font-weight: 400; color: #6b7280; }
+
+    .alert-box {
+      display: none; padding: 14px; border-radius: 10px; margin-bottom: 12px;
+      font-size: 14px; text-align: center; font-weight: 600;
+    }
+    .alert-not-max10 { background: #2b1414; border: 1px solid var(--red); color: #fecaca; }
+
+    .item-list { display: flex; flex-direction: column; gap: 10px; }
+    .item-card {
+      background: var(--card-dark); border-radius: 10px; padding: 14px;
+      border: 1px solid var(--border-dark); border-left: 6px solid var(--blue);
+    }
+    .item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .badge-max10 { background: var(--blue); color: #082f49; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 5px; }
+    .cat-text { font-size: 11.5px; color: #9ca3af; }
+    .item-name { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+    .item-sub { font-size: 12px; color: #9ca3af; }
+
+    .item-bottom { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.07); }
+    .price-old { text-decoration: line-through; color: #9ca3af; font-size: 12px; }
+    .price-now { font-size: 20px; font-weight: 800; color: var(--green); }
+    .stock-pill { font-size: 12px; font-weight: 700; background: rgba(0,0,0,0.3); padding: 4px 8px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Menu Navigasi 3 Pilihan -->
+  <nav class="nav-tabs">
+    <a href="index.html" class="nav-link">🔍 Cek Satuan</a>
+    <a href="batch_scan.html" class="nav-link">📦 Cek Banyak</a>
+    <a href="max_10.html" class="nav-link active">🏷️ Max Disc 10%</a>
+  </nav>
+
+  <div class="header">
+    <h2>DAFTAR & CEK MAX DISC 10%</h2>
+    <span id="totalBadge" class="count-badge">0 Artikel</span>
+  </div>
+
+  <div class="scan-box">
+    <input type="text" id="searchInput" placeholder="Scan Barcode / Ketik Article atau Nama Barang..." autofocus autocomplete="off">
+  </div>
+
+  <div id="alertBox" class="alert-box alert-not-max10"></div>
+  <div id="itemList" class="item-list"></div>
+</div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbzd4mVYeCUbVUeU3XK9k144oA_niPA4-sCOJRso7DdHfdjogT3LvAgAfYkCfIPZx8cP/exec";
+  const STORAGE_KEY = "EIGER_PROMO_DB_V2";
+  let allArticles = [];
+  let max10List = [];
+
+  const searchInput = document.getElementById("searchInput");
+  const alertBox = document.getElementById("alertBox");
+  const itemListEl = document.getElementById("itemList");
+
+  function parseRow(r) {
+    if (r[5] === "N") {
+      return {
+        article: r[0], genericCode: r[1], name: r[2], category: r[3],
+        normalPrice: r[4], promoStatus: "HARGA NORMAL", finalPrice: r[4], stock: r[6]
+      };
+    }
+    return {
+      article: r[0], genericCode: r[1], name: r[2], category: r[3],
+      normalPrice: r[4], promoStatus: r[5], finalPrice: r[7], stock: r[10]
+    };
+  }
+
+  function processRows(rows) {
+    allArticles = rows.map(parseRow);
+    max10List = allArticles.filter(item => item.promoStatus === "PROMO MAX 10%");
+    document.getElementById("totalBadge").textContent = `${max10List.length.toLocaleString("id-ID")} Artikel`;
+    renderItems(max10List.slice(0, 50)); // Tampilkan 50 teratas dulu agar ringan
+  }
+
+  function loadLocalCache() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.data)) {
+          processRows(parsed.data);
+          return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  async function syncDatabase() {
+    try {
+      const res = await fetch(`${API_URL}?mode=all`);
+      const json = await res.json();
+      if (json.status === "success" && Array.isArray(json.data)) {
+        processRows(json.data);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ updatedAt: json.updatedAt, data: json.data }));
+        } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
+  loadLocalCache();
+  syncDatabase();
+
+  // Filter realtime saat mengetik atau scan Honeywell (+ Enter)
+  searchInput.addEventListener("input", () => filterItems(false));
+  searchInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      filterItems(true);
+      searchInput.select();
+    }
+  });
+
+  function filterItems(isEnter) {
+    const q = searchInput.value.trim().toUpperCase();
+    alertBox.style.display = "none";
+
+    if (!q) {
+      renderItems(max10List.slice(0, 50));
+      return;
+    }
+
+    const matchedMax10 = max10List.filter(item =>
+      item.article.includes(q) ||
+      item.genericCode.toUpperCase().includes(q) ||
+      item.name.toUpperCase().includes(q)
+    );
+
+    if (matchedMax10.length > 0) {
+      renderItems(matchedMax10.slice(0, 50));
+    } else {
+      itemListEl.innerHTML = "";
+      // Cek apakah kode tersebut ada di master tetapi bukan promo max 10%
+      const exactOther = allArticles.find(item => item.article === q);
+      if (exactOther) {
+        alertBox.innerHTML = `❌ <strong>${exactOther.article}</strong> (${exactOther.name})<br>TIDAK masuk Promo Max 10% — Status saat ini: <strong>${exactOther.promoStatus}</strong>`;
+      } else {
+        alertBox.innerHTML = `Artikel <strong>"${q}"</strong> tidak ditemukan di daftar Promo Max 10%.`;
+      }
+      alertBox.style.display = "block";
+    }
+  }
+
+  function formatRupiah(num) {
+    return "Rp " + Number(num || 0).toLocaleString("id-ID");
+  }
+
+  function renderItems(items) {
+    itemListEl.innerHTML = items.map(d => {
+      const net10 = Number(d.finalPrice) || Math.round(d.normalPrice * 0.9);
+      const stockColor = d.stock > 0 ? "var(--green)" : "var(--red)";
+      return `
+        <div class="item-card">
+          <div class="item-top">
+            <span class="badge-max10">PROMO MAX 10%</span>
+            <span class="cat-text">${d.category || "-"}</span>
+          </div>
+          <div class="item-name">${d.name}</div>
+          <div class="item-sub">Article: <strong>${d.article}</strong> • Generic: ${d.genericCode || "-"}</div>
+          <div class="item-bottom">
+            <div>
+              <div class="price-old">Brutto: ${formatRupiah(d.normalPrice)}</div>
+              <div class="price-now">${formatRupiah(net10)}</div>
+            </div>
+            <div class="stock-pill" style="color:${stockColor};">Stok: ${d.stock} pcs</div>
+          </div>
+        </div>`;
+    }).join("");
+  }
+</script>
+</body>
+</html>
