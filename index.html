@@ -12,6 +12,7 @@
       --border-dark: #2c3038;
       --green: #4ade80;
       --red: #f87171;
+      --blue: #38bdf8;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg-dark); color: #f3f4f6; margin: 0; padding: 16px; display: flex; justify-content: center; }
@@ -44,6 +45,7 @@
     .badge-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .promo-tag { background: var(--eiger-orange); color: #fff; font-weight: 700; padding: 4px 10px; border-radius: 6px; font-size: 12px; text-transform: uppercase; }
     .promo-normal { background: #374151; color: #d1d5db; }
+    .promo-max10 { background: var(--blue); color: #082f49; }
     .cat-tag { font-size: 12px; color: #9ca3af; background: #262930; padding: 4px 8px; border-radius: 6px; }
 
     .art-name { margin: 6px 0; font-size: 20px; font-weight: 700; line-height: 1.3; color: #fff; }
@@ -81,18 +83,18 @@
 
 <div class="container">
   <nav class="nav-tabs">
-  <a href="index.html" class="nav-link active">🔍 Cek Satuan</a>
-  <a href="batch_scan.html" class="nav-link">📦 Cek Banyak</a>
-  <a href="max_10.html" class="nav-link">🏷️ Max Disc 10%</a>
-</nav>
+    <a href="index.html" class="nav-link active">🔍 Cek Satuan</a>
+    <a href="batch_scan.html" class="nav-link">📦 Cek Banyak</a>
+    <a href="max_10.html" class="nav-link">🏷️ Max Disc 10%</a>
+  </nav>
 
   <div class="header">
     <h2>CEK PROMO & STOK TOKO</h2>
-    <button id="syncBtn" class="sync-btn" onclick="syncDatabase(true)">⏳ Memuat...</button>
+    <button id="syncBtn" class="sync-btn" onclick="syncAllArticles(true)">⏳ Memuat...</button>
   </div>
 
   <div class="scan-box">
-    <input type="text" id="barcodeInput" placeholder="Scan Barcode Honeywell / Ketik Article + Enter..." autofocus autocomplete="off">
+    <input type="search" id="barcodeInput" name="barcode_scan_field" placeholder="Scan Barcode Honeywell / Ketik Article + Enter..." autofocus autocomplete="one-time-code" data-lpignore="true" data-form-type="other">
   </div>
 
   <div id="errorBox" class="error-box"></div>
@@ -139,9 +141,9 @@
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbwdjzI3yv8Xh-zKov-3wvI6oQHBqOkYBmURnIP-FiHzfDaOXIZQttzeSFOmIn_TTZcz/exec";
-  const STORAGE_KEY = "EIGER_PROMO_DB_V1";
-  const articleMap = new Map(); // Pencarian O(1) — 0,001 detik untuk 38.000+ item
+  const API_URL = "https://script.google.com/macros/s/AKfycbxEHvZ2vmUJQ8Is2Y-1_veyApYrJGv-0NBNhfVmxJEdWmmZeLEqRvwhfcZbf24JiFY/exec";
+  const STORAGE_KEY = "EIGER_PROMO_ALL_V3";
+  const articleMap = new Map();
 
   const input = document.getElementById("barcodeInput");
   const syncBtn = document.getElementById("syncBtn");
@@ -149,37 +151,58 @@
   const errBox = document.getElementById("errorBox");
   const noteBox = document.getElementById("resNoteBox");
 
-  function buildIndex(rows) {
-    articleMap.clear();
-    for (let i = 0; i < rows.length; i++) {
-      const r = rows[i];
-      articleMap.set(r[0], {
+  function parseCompactRow(r) {
+    if (r[5] === "N") {
+      return {
         article: r[0],
         genericCode: r[1],
         name: r[2],
         category: r[3],
-        normalPrice: r[4],
-        promoStatus: r[5],
-        discount: r[6],
-        finalPrice: r[7],
-        tier1Price: r[8],
-        tier2Price: r[9],
-        stock: r[10],
-        note: r[11]
-      });
+        normalPrice: Number(r[4]) || 0,
+        promoStatus: "HARGA NORMAL",
+        discount: "0%",
+        finalPrice: Number(r[4]) || 0,
+        tier1Price: 0,
+        tier2Price: 0,
+        stock: Number(r[6]) || 0,
+        note: "-"
+      };
+    }
+    return {
+      article: r[0],
+      genericCode: r[1],
+      name: r[2],
+      category: r[3],
+      normalPrice: Number(r[4]) || 0,
+      promoStatus: String(r[5] || "HARGA NORMAL").toUpperCase(),
+      discount: r[6] || "0%",
+      finalPrice: Number(r[7]) || 0,
+      tier1Price: Number(r[8]) || 0,
+      tier2Price: Number(r[9]) || 0,
+      stock: Number(r[10]) || 0,
+      note: r[11] || "-"
+    };
+  }
+
+  function buildIndex(rows) {
+    articleMap.clear();
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (r && r[0]) {
+        articleMap.set(String(r[0]).trim().toUpperCase(), parseCompactRow(r));
+      }
     }
   }
 
-  // Muat langsung dari memori browser saat halaman dibuka (0 detik!)
   function loadLocalCache() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && Array.isArray(parsed.data)) {
+        if (parsed && Array.isArray(parsed.data) && parsed.data.length > 0) {
           buildIndex(parsed.data);
           syncBtn.textContent = `⚡ ${articleMap.size.toLocaleString("id-ID")} Art (${parsed.updatedAt || "OK"})`;
-          syncBtn.classList.add("ready");
+          syncBtn.className = "sync-btn ready";
           return true;
         }
       }
@@ -187,10 +210,10 @@
     return false;
   }
 
-  async function syncDatabase(manual = false) {
+  async function syncAllArticles(manual = false) {
     if (manual || articleMap.size === 0) {
       syncBtn.textContent = "⏳ Sinkronisasi...";
-      syncBtn.classList.remove("ready");
+      syncBtn.className = "sync-btn";
     }
     try {
       const url = manual ? `${API_URL}?refresh=1` : API_URL;
@@ -199,10 +222,13 @@
       if (json.status === "success" && Array.isArray(json.data)) {
         buildIndex(json.data);
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ updatedAt: json.updatedAt, data: json.data }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            updatedAt: json.updatedAt,
+            data: json.data
+          }));
         } catch (e) {}
         syncBtn.textContent = `⚡ ${articleMap.size.toLocaleString("id-ID")} Art (${json.updatedAt || "Sync"})`;
-        syncBtn.classList.add("ready");
+        syncBtn.className = "sync-btn ready";
       }
     } catch (err) {
       if (articleMap.size === 0) {
@@ -211,9 +237,8 @@
     }
   }
 
-  // Jalankan: buka cache lokal dulu, lalu update di background
   loadLocalCache();
-  syncDatabase(false);
+  syncAllArticles(false);
 
   input.addEventListener("keypress", function(e) {
     if (e.key === "Enter") {
@@ -233,7 +258,7 @@
   function searchLocal(code) {
     if (articleMap.size === 0) {
       card.style.display = "none";
-      errBox.innerHTML = "Database sedang diunduh pertama kali, tunggu 2 detik lalu scan ulang.";
+      errBox.innerHTML = "Database Master Article sedang dimuat, tunggu beberapa detik lalu scan ulang.";
       errBox.style.display = "block";
       return;
     }
@@ -264,7 +289,13 @@
 
     const promoEl = document.getElementById("resPromo");
     promoEl.textContent = item.promoStatus;
-    promoEl.className = item.promoStatus === "HARGA NORMAL" ? "promo-tag promo-normal" : "promo-tag";
+    if (item.promoStatus === "HARGA NORMAL") {
+      promoEl.className = "promo-tag promo-normal";
+    } else if (item.promoStatus === "PROMO MAX 10%") {
+      promoEl.className = "promo-tag promo-max10";
+    } else {
+      promoEl.className = "promo-tag";
+    }
 
     document.getElementById("resCat").textContent = item.category || "-";
     document.getElementById("resName").textContent = item.name;
@@ -288,7 +319,17 @@
       document.getElementById("resNormal").textContent = isPromo ? "Harga Brutto: " + formatRupiah(brutto) : "";
       tierBox.style.display = "none";
       singleBox.style.display = "block";
-      document.getElementById("resFinal").textContent = formatRupiah(item.finalPrice);
+
+      // Proteksi agar harga akhir tidak pernah tampil Rp 0 jika Brutto > 0
+      let finalVal = Number(item.finalPrice) || 0;
+      if (finalVal <= 0 && brutto > 0) {
+        if (item.promoStatus === "PROMO MAX 10%") {
+          finalVal = Math.round(brutto * 0.9);
+        } else {
+          finalVal = brutto;
+        }
+      }
+      document.getElementById("resFinal").textContent = formatRupiah(finalVal);
     }
 
     document.getElementById("resDisc").textContent = formatDiscount(item.discount);
