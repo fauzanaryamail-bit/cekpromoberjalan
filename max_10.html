@@ -3,71 +3,119 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Promo Max Disc 10% (Per Generic) - Eiger Sumatera</title>
+  <title>Daftar Artikel Max Disc 10% - Eiger Sumatera</title>
   <style>
     :root {
       --eiger-orange: #ff5a00;
       --bg-dark: #111215;
       --card-dark: #1b1d22;
       --border-dark: #2c3038;
-      --green: #4ade80;
-      --red: #f87171;
-      --blue: #38bdf8;
+      --navy-header: #0b2d4d;
+      --crimson-accent: #b81d4a;
+      --row-even: #f5eff2;
+      --row-odd: #ffffff;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg-dark); color: #f3f4f6; margin: 0; padding: 16px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 560px; }
+    .container { width: 100%; max-width: 1180px; }
 
     /* Menu Navigasi 3 Tab */
-    .nav-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; background: #18191e; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark); }
+    .nav-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      max-width: 560px; margin: 0 auto 16px;
+      background: #18191e; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark);
+    }
     .nav-link { text-align: center; padding: 10px 4px; border-radius: 7px; text-decoration: none; font-size: 12px; font-weight: 700; color: #9ca3af; transition: 0.2s; }
     .nav-link.active { background: var(--eiger-orange); color: #fff; }
     .nav-link:not(.active):hover { color: #fff; background: #24262e; }
-    
-    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--blue); padding-bottom: 12px; gap: 8px; }
-    .header h2 { margin: 0; font-size: 16.5px; color: #fff; }
-    .badge-group { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-    .count-badge { background: #0c2d48; color: var(--blue); border: 1px solid #1e4e79; padding: 5px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 700; }
 
-    .scan-box { margin: 14px 0 12px; }
-    .scan-box input {
-      width: 100%; padding: 15px; font-size: 16px; font-weight: 600;
-      border-radius: 10px; border: 2px solid var(--blue);
-      background: var(--card-dark); color: #fff; text-align: center;
-      outline: none;
+    /* Kotak Pencarian / Scan Cepat */
+    .search-bar-wrap { max-width: 560px; margin: 0 auto 16px; }
+    .search-bar-wrap input {
+      width: 100%; padding: 12px 16px; font-size: 14.5px; font-weight: 600;
+      border-radius: 9px; border: 2px solid #1e4e79;
+      background: var(--card-dark); color: #fff; text-align: center; outline: none;
     }
-    .scan-box input::placeholder { font-size: 13.5px; font-weight: 400; color: #6b7280; }
+    .search-bar-wrap input::placeholder { font-weight: 400; color: #6b7280; }
 
-    .alert-box {
-      display: none; padding: 14px; border-radius: 10px; margin-bottom: 12px;
-      font-size: 14px; text-align: center; font-weight: 600;
+    /* Panel Putih Utama Serupa Referensi */
+    .sheet-board {
+      background: #ffffff;
+      color: #1f2937;
+      border-radius: 12px;
+      padding: 22px 24px 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
     }
-    .alert-not-max10 { background: #2b1414; border: 1px solid var(--red); color: #fecaca; }
 
-    .item-list { display: flex; flex-direction: column; gap: 10px; }
-    .item-card {
-      background: var(--card-dark); border-radius: 10px; padding: 14px;
-      border: 1px solid var(--border-dark); border-left: 6px solid var(--blue);
+    .board-header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 3px solid var(--crimson-accent);
+      margin-bottom: 14px;
     }
-    .item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
-    .badge-gen { background: var(--blue); color: #082f49; font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 5px; letter-spacing: 0.3px; }
-    .cat-text { font-size: 11.5px; color: #9ca3af; background: #262930; padding: 3px 8px; border-radius: 5px; }
-    
-    .item-name { font-size: 15.5px; font-weight: 700; color: #fff; margin: 4px 0; }
-    
-    /* Daftar Varian Size / Article di dalam Generic */
-    .variant-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-    .v-pill {
-      font-size: 11px; background: #131418; border: 1px solid #2c3038;
-      color: #d1d5db; padding: 3px 7px; border-radius: 5px;
+    .board-title {
+      margin: 0; font-size: 16px; font-weight: 800;
+      color: var(--crimson-accent); text-transform: uppercase; letter-spacing: 0.3px;
     }
-    .v-pill.has-stock { border-color: #225436; color: #bbf7d0; }
-    .v-pill.match-highlight { border-color: var(--eiger-orange); background: #2b180e; color: #fff; font-weight: 700; }
+    .board-count {
+      background: #fce7f3; color: var(--crimson-accent);
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px;
+    }
 
-    .item-bottom { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.07); }
-    .price-old { text-decoration: line-through; color: #9ca3af; font-size: 12px; }
-    .price-now { font-size: 20px; font-weight: 800; color: var(--green); }
-    .stock-pill { font-size: 12px; font-weight: 700; background: rgba(0,0,0,0.35); padding: 4px 9px; border-radius: 6px; }
+    /* Grid 4 Kolom Tabel Berdampingan */
+    .multi-col-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .multi-col-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .multi-col-grid { grid-template-columns: 1fr; }
+      .sheet-board { padding: 14px; }
+    }
+
+    .mini-table {
+      width: 100%; border-collapse: collapse; font-size: 12px;
+      border: 1px solid #e5e7eb;
+    }
+    .mini-table thead th {
+      background: var(--navy-header); color: #ffffff;
+      font-weight: 700; text-align: left; padding: 8px 10px;
+      font-size: 11.5px; letter-spacing: 0.4px;
+    }
+    .mini-table thead th:first-child { width: 38px; text-align: center; }
+    .mini-table tbody tr:nth-child(odd) { background: var(--row-odd); }
+    .mini-table tbody tr:nth-child(even) { background: var(--row-even); }
+    .mini-table tbody td {
+      padding: 6.5px 10px; border-bottom: 1px solid #ede9eb;
+      color: #374151; font-weight: 500;
+    }
+    .mini-table tbody td:first-child {
+      text-align: center; color: #6b7280; font-weight: 600;
+    }
+    .mini-table tbody tr.highlight-row td {
+      background: #fef08a !important; color: #111827; font-weight: 800;
+    }
+
+    /* Kotak Tips Kasir di Bagian Bawah */
+    .tips-box {
+      margin-top: 16px;
+      background: #f3eff1;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--crimson-accent);
+      line-height: 1.5;
+    }
+    .tips-box strong { font-weight: 800; }
+
+    .empty-msg {
+      text-align: center; padding: 24px; color: #6b7280; font-size: 14px; font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -79,103 +127,66 @@
     <a href="max_10.html" class="nav-link active">🏷️ Max Disc 10%</a>
   </nav>
 
-  <div class="header">
-    <h2>LIST & CEK MAX DISC 10%</h2>
-    <div class="badge-group">
-      <span id="genBadge" class="count-badge">0 Generic</span>
-      <span id="artBadge" class="count-badge">0 Art</span>
+  <div class="search-bar-wrap">
+    <input type="search" id="searchInput" name="filter_max10_list" placeholder="Cari nama artikel atau tembak barcode Honeywell untuk cek..." autocomplete="one-time-code" data-lpignore="true" data-form-type="other">
+  </div>
+
+  <div class="sheet-board">
+    <div class="board-header">
+      <h1 class="board-title">DAFTAR ARTIKEL KHUSUS MAX DISC 10%</h1>
+      <span id="countBadge" class="board-count">Memuat daftar...</span>
+    </div>
+
+    <div id="gridContainer" class="multi-col-grid"></div>
+    <div id="emptyMsg" class="empty-msg" style="display:none;"></div>
+
+    <div class="tips-box">
+      💡 <strong>TIPS KASIR:</strong> Produk di daftar ini hanya mendapat <strong>disc 10%</strong> (bukan 15% atau promo reguler lainnya) saat periode promo berlangsung.
     </div>
   </div>
-
-  <div class="scan-box">
-    <input type="search" id="searchInput" name="search_max10_field" placeholder="Scan Barcode / Ketik Generic, Article, atau Nama..." autofocus autocomplete="one-time-code" data-lpignore="true" data-form-type="other">
-  </div>
-
-  <div id="alertBox" class="alert-box alert-not-max10"></div>
-  <div id="itemList" class="item-list"></div>
 </div>
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbxEHvZ2vmUJQ8Is2Y-1_veyApYrJGv-0NBNhfVmxJEdWmmZeLEqRvwhfcZbf24JiFY/exec";
   const STORAGE_KEY = "EIGER_PROMO_ALL_V3";
-  let allArticles = [];
-  let genericGroups = [];
+  let uniqueArticles = []; // { baseName, codes: Set }
 
   const searchInput = document.getElementById("searchInput");
-  const alertBox = document.getElementById("alertBox");
-  const itemListEl = document.getElementById("itemList");
+  const gridContainer = document.getElementById("gridContainer");
+  const emptyMsg = document.getElementById("emptyMsg");
+  const countBadge = document.getElementById("countBadge");
 
-  function parseRow(r) {
-    if (r[5] === "N") {
-      return {
-        article: String(r[0] || "").trim().toUpperCase(),
-        genericCode: String(r[1] || "").trim().toUpperCase(),
-        name: r[2] || "",
-        category: r[3] || "-",
-        normalPrice: Number(r[4]) || 0,
-        promoStatus: "HARGA NORMAL",
-        finalPrice: Number(r[4]) || 0,
-        stock: Number(r[6]) || 0
-      };
-    }
-    return {
-      article: String(r[0] || "").trim().toUpperCase(),
-      genericCode: String(r[1] || "").trim().toUpperCase(),
-      name: r[2] || "",
-      category: r[3] || "-",
-      normalPrice: Number(r[4]) || 0,
-      promoStatus: String(r[5] || "HARGA NORMAL").toUpperCase(),
-      finalPrice: Number(r[7]) || 0,
-      stock: Number(r[10]) || 0
-    };
-  }
-
-  // Bersihkan nama artikel agar nama model utama tampil rapi di judul kartu generic
-  function getBaseModelName(fullName, genericCode) {
-    if (!fullName) return genericCode;
-    // Ambil bagian sebelum koma pertama jika formatnya "NAMA PRODUK, WARNA, SIZE"
-    const parts = String(fullName).split(",");
-    return parts[0].trim();
+  function getBaseName(fullName) {
+    if (!fullName) return "-";
+    // Ambil nama artikel sebelum koma pertama (buang warna & size agar ringkas seperti tabel)
+    return String(fullName).split(",")[0].trim().toUpperCase();
   }
 
   function processRows(rows) {
-    allArticles = rows.map(parseRow);
-    const max10Items = allArticles.filter(item => item.promoStatus === "PROMO MAX 10%");
+    const mapByName = new Map();
 
-    // Kelompokkan berdasarkan Generic Code
-    const groupMap = new Map();
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (!r || !r[0]) continue;
+      const status = r[5] === "N" ? "HARGA NORMAL" : String(r[5] || "").toUpperCase();
+      if (status !== "PROMO MAX 10%") continue;
 
-    max10Items.forEach(item => {
-      const genKey = item.genericCode || item.article;
-      if (!groupMap.has(genKey)) {
-        const net10 = item.finalPrice > 0 ? item.finalPrice : Math.round(item.normalPrice * 0.9);
-        groupMap.set(genKey, {
-          genericCode: genKey,
-          baseName: getBaseModelName(item.name, genKey),
-          category: item.category,
-          normalPrice: item.normalPrice,
-          netPrice: net10,
-          totalStock: 0,
-          variants: []
-        });
+      const artCode = String(r[0]).trim().toUpperCase();
+      const genCode = String(r[1] || "").trim().toUpperCase();
+      const baseName = getBaseName(r[2]);
+
+      if (!mapByName.has(baseName)) {
+        mapByName.set(baseName, { baseName: baseName, codes: new Set() });
       }
+      const entry = mapByName.get(baseName);
+      entry.codes.add(artCode);
+      if (genCode) entry.codes.add(genCode);
+    }
 
-      const grp = groupMap.get(genKey);
-      grp.totalStock += item.stock;
-      grp.variants.push({
-        article: item.article,
-        fullName: item.name,
-        stock: item.stock
-      });
-    });
-
-    // Urutkan generic yang punya stok paling banyak di atas
-    genericGroups = Array.from(groupMap.values()).sort((a, b) => b.totalStock - a.totalStock);
-
-    document.getElementById("genBadge").textContent = `${genericGroups.length.toLocaleString("id-ID")} Generic`;
-    document.getElementById("artBadge").textContent = `${max10Items.length.toLocaleString("id-ID")} Art`;
-
-    renderGroups(genericGroups, "");
+    // Urutkan abjad A-Z atau biarkan sesuai urutan sheet (di sini dipertahankan urutan kemunculan)
+    uniqueArticles = Array.from(mapByName.values());
+    countBadge.textContent = `${uniqueArticles.length} Model Artikel`;
+    renderFourColumnTables(uniqueArticles, "");
   }
 
   function loadLocalCache() {
@@ -208,79 +219,79 @@
   loadLocalCache();
   syncDatabase();
 
-  searchInput.addEventListener("input", () => filterGroups());
+  searchInput.addEventListener("input", () => handleSearch());
   searchInput.addEventListener("keypress", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      filterGroups();
+      handleSearch();
       searchInput.select();
     }
   });
 
-  function filterGroups() {
+  function handleSearch() {
     const q = searchInput.value.trim().toUpperCase();
-    alertBox.style.display = "none";
-
     if (!q) {
-      renderGroups(genericGroups, "");
+      emptyMsg.style.display = "none";
+      gridContainer.style.display = "grid";
+      renderFourColumnTables(uniqueArticles, "");
       return;
     }
 
-    const matched = genericGroups.filter(grp =>
-      grp.genericCode.includes(q) ||
-      grp.baseName.toUpperCase().includes(q) ||
-      grp.category.toUpperCase().includes(q) ||
-      grp.variants.some(v => v.article.includes(q) || v.fullName.toUpperCase().includes(q))
+    const filtered = uniqueArticles.filter(item =>
+      item.baseName.includes(q) ||
+      Array.from(item.codes).some(c => c.includes(q))
     );
 
-    if (matched.length > 0) {
-      renderGroups(matched, q);
+    if (filtered.length === 0) {
+      gridContainer.style.display = "none";
+      emptyMsg.innerHTML = `❌ "<strong>${q}</strong>" tidak termasuk dalam daftar artikel Max Disc 10%.`;
+      emptyMsg.style.display = "block";
     } else {
-      itemListEl.innerHTML = "";
-      const exactOther = allArticles.find(item => item.article === q || item.genericCode === q);
-      if (exactOther) {
-        alertBox.innerHTML = `❌ <strong>${exactOther.genericCode || exactOther.article}</strong> (${exactOther.name})<br>TIDAK masuk Promo Max 10% — Status saat ini: <strong>${exactOther.promoStatus}</strong>`;
-      } else {
-        alertBox.innerHTML = `Generic / Artikel <strong>"${q}"</strong> tidak ditemukan di daftar Promo Max 10%.`;
-      }
-      alertBox.style.display = "block";
+      emptyMsg.style.display = "none";
+      gridContainer.style.display = "grid";
+      renderFourColumnTables(filtered, q);
     }
   }
 
-  function formatRupiah(num) {
-    return "Rp " + Number(num || 0).toLocaleString("id-ID");
-  }
+  function renderFourColumnTables(list, query) {
+    if (list.length === 0) {
+      gridContainer.innerHTML = "";
+      return;
+    }
 
-  function renderGroups(groups, query) {
-    itemListEl.innerHTML = groups.map(grp => {
-      const stockColor = grp.totalStock > 0 ? "var(--green)" : "var(--red)";
+    // Bagi daftar menjadi maksimal 4 kolom tabel berdampingan secara merata
+    const numCols = list.length <= 10 ? 1 : (list.length <= 24 ? 2 : 4);
+    const perCol = Math.ceil(list.length / numCols);
+    let html = "";
 
-      // Ambil label warna/size singkat dari masing-masing article varian
-      const variantHtml = grp.variants.map(v => {
-        const parts = String(v.fullName).split(",");
-        const shortLabel = parts.length > 1 ? parts.slice(1).join(",").trim() : v.article;
-        const isMatch = query && (v.article.includes(query) || v.fullName.toUpperCase().includes(query));
-        const pillClass = isMatch ? "v-pill match-highlight" : (v.stock > 0 ? "v-pill has-stock" : "v-pill");
-        return `<span class="${pillClass}" title="${v.article}">${shortLabel} (${v.stock})</span>`;
+    for (let c = 0; c < numCols; c++) {
+      const start = c * perCol;
+      const slice = list.slice(start, start + perCol);
+      if (slice.length === 0) continue;
+
+      const rowsHtml = slice.map((item, idx) => {
+        const no = start + idx + 1;
+        const isMatch = query.length > 0;
+        return `
+          <tr class="${isMatch ? 'highlight-row' : ''}">
+            <td>${no}</td>
+            <td>${item.baseName}</td>
+          </tr>`;
       }).join("");
 
-      return `
-        <div class="item-card">
-          <div class="item-top">
-            <span class="badge-gen">GENERIC: ${grp.genericCode} (${grp.variants.length} SKU)</span>
-            <span class="cat-text">${grp.category}</span>
-          </div>
-          <div class="item-name">${grp.baseName}</div>
-          <div class="variant-pills">${variantHtml}</div>
-          <div class="item-bottom">
-            <div>
-              <div class="price-old">Brutto: ${formatRupiah(grp.normalPrice)}</div>
-              <div class="price-now">${formatRupiah(grp.netPrice)}</div>
-            </div>
-            <div class="stock-pill" style="color:${stockColor};">Total Stok: ${grp.totalStock.toLocaleString("id-ID")} pcs</div>
-          </div>
-        </div>`;
-    }).join("");
+      html += `
+        <table class="mini-table">
+          <thead>
+            <tr>
+              <th>NO</th>
+              <th>NAMA ARTIKEL</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>`;
+    }
+
+    gridContainer.innerHTML = html;
   }
 </script>
 </body>
