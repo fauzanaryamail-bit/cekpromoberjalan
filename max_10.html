@@ -61,6 +61,7 @@
     .board-count {
       background: #fce7f3; color: var(--crimson-accent);
       font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px;
+      cursor: pointer; border: none;
     }
 
     /* Grid 4 Kolom Tabel Berdampingan */
@@ -101,7 +102,6 @@
       background: #fef08a !important; color: #111827; font-weight: 800;
     }
 
-    /* Kotak Tips Kasir di Bagian Bawah */
     .tips-box {
       margin-top: 16px;
       background: #f3eff1;
@@ -134,7 +134,7 @@
   <div class="sheet-board">
     <div class="board-header">
       <h1 class="board-title">DAFTAR ARTIKEL KHUSUS MAX DISC 10%</h1>
-      <span id="countBadge" class="board-count">Memuat daftar...</span>
+      <button id="countBadge" class="board-count" onclick="syncFastMax10(true)" title="Klik untuk segarkan daftar">⚡ Siap</button>
     </div>
 
     <div id="gridContainer" class="multi-col-grid"></div>
@@ -147,77 +147,101 @@
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbxEHvZ2vmUJQ8Is2Y-1_veyApYrJGv-0NBNhfVmxJEdWmmZeLEqRvwhfcZbf24JiFY/exec";
-  const STORAGE_KEY = "EIGER_PROMO_ALL_V3";
-  let uniqueArticles = []; // { baseName, codes: Set }
+  const API_URL = "https://script.google.com/macros/s/AKfycbzDkHtVDwTE2nO7j5JIfW5oTUlDdJuKKxP46oS3hZOcmu21mou46q4y7tQiALshE9-Q/exec";
+  const MAX10_CACHE_KEY = "EIGER_MAX10_INSTANT_V1";
+  const MAIN_DB_KEY = "EIGER_PROMO_ALL_V3";
+  let uniqueArticles = [];
 
   const searchInput = document.getElementById("searchInput");
   const gridContainer = document.getElementById("gridContainer");
   const emptyMsg = document.getElementById("emptyMsg");
   const countBadge = document.getElementById("countBadge");
 
-  function getBaseName(fullName) {
-    if (!fullName) return "-";
-    // Ambil nama artikel sebelum koma pertama (buang warna & size agar ringkas seperti tabel)
-    return String(fullName).split(",")[0].trim().toUpperCase();
-  }
-
-  function processRows(rows) {
+  // Proses format ringkas mode=max10 ([art, gen, baseName])
+  function buildFromCompactMax10(rows) {
     const mapByName = new Map();
-
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
-      if (!r || !r[0]) continue;
-      const status = r[5] === "N" ? "HARGA NORMAL" : String(r[5] || "").toUpperCase();
-      if (status !== "PROMO MAX 10%") continue;
-
-      const artCode = String(r[0]).trim().toUpperCase();
-      const genCode = String(r[1] || "").trim().toUpperCase();
-      const baseName = getBaseName(r[2]);
-
+      if (!r || !r[2]) continue;
+      const baseName = String(r[2]).trim().toUpperCase();
       if (!mapByName.has(baseName)) {
         mapByName.set(baseName, { baseName: baseName, codes: new Set() });
       }
       const entry = mapByName.get(baseName);
-      entry.codes.add(artCode);
-      if (genCode) entry.codes.add(genCode);
+      if (r[0]) entry.codes.add(String(r[0]).trim().toUpperCase());
+      if (r[1]) entry.codes.add(String(r[1]).trim().toUpperCase());
     }
-
-    // Urutkan abjad A-Z atau biarkan sesuai urutan sheet (di sini dipertahankan urutan kemunculan)
     uniqueArticles = Array.from(mapByName.values());
     countBadge.textContent = `${uniqueArticles.length} Model Artikel`;
     renderFourColumnTables(uniqueArticles, "");
   }
 
-  function loadLocalCache() {
+  // Fallback jika sudah ada cache penuh dari index.html
+  function buildFromMainCache(rows) {
+    const compact = [];
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (!r || !r[0]) continue;
+      const status = r[5] === "N" ? "HARGA NORMAL" : String(r[5] || "").toUpperCase();
+      if (status !== "PROMO MAX 10%") continue;
+      compact.push([
+        String(r[0]).trim().toUpperCase(),
+        String(r[1] || "").trim().toUpperCase(),
+        String(r[2] || "").split(",")[0].trim().toUpperCase()
+      ]);
+    }
+    if (compact.length > 0) {
+      try { localStorage.setItem(MAX10_CACHE_KEY, JSON.stringify(compact)); } catch (e) {}
+      buildFromCompactMax10(compact);
+      return true;
+    }
+    return false;
+  }
+
+  // 1. Render INSTAN 0 detik dari cache lokal sebelum jaringan jalan
+  function initInstantRender() {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && Array.isArray(parsed.data)) {
-          processRows(parsed.data);
+      const fastSaved = localStorage.getItem(MAX10_CACHE_KEY);
+      if (fastSaved) {
+        const parsed = JSON.parse(fastSaved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          buildFromCompactMax10(parsed);
           return true;
+        }
+      }
+      const mainSaved = localStorage.getItem(MAIN_DB_KEY);
+      if (mainSaved) {
+        const parsedMain = JSON.parse(mainSaved);
+        if (parsedMain && Array.isArray(parsedMain.data)) {
+          return buildFromMainCache(parsedMain.data);
         }
       }
     } catch (e) {}
     return false;
   }
 
-  async function syncDatabase() {
+  // 2. Tarik daftar ringan (?mode=max10) di latar belakang (< 0.5 detik)
+  async function syncFastMax10(manual = false) {
+    if (manual || uniqueArticles.length === 0) {
+      countBadge.textContent = "⏳ Memuat...";
+    }
     try {
-      const res = await fetch(API_URL);
+      const refreshParam = manual ? "&refresh=1" : "";
+      const res = await fetch(`${API_URL}?mode=max10${refreshParam}`);
       const json = await res.json();
       if (json.status === "success" && Array.isArray(json.data)) {
-        processRows(json.data);
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ updatedAt: json.updatedAt, data: json.data }));
-        } catch (e) {}
+        try { localStorage.setItem(MAX10_CACHE_KEY, JSON.stringify(json.data)); } catch (e) {}
+        buildFromCompactMax10(json.data);
       }
-    } catch (e) {}
+    } catch (e) {
+      if (uniqueArticles.length === 0) {
+        countBadge.textContent = "Klik untuk Muat Ulang";
+      }
+    }
   }
 
-  loadLocalCache();
-  syncDatabase();
+  initInstantRender();
+  syncFastMax10(false);
 
   searchInput.addEventListener("input", () => handleSearch());
   searchInput.addEventListener("keypress", (e) => {
@@ -259,7 +283,6 @@
       return;
     }
 
-    // Bagi daftar menjadi maksimal 4 kolom tabel berdampingan secara merata
     const numCols = list.length <= 10 ? 1 : (list.length <= 24 ? 2 : 4);
     const perCol = Math.ceil(list.length / numCols);
     let html = "";
