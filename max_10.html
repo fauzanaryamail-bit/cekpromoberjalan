@@ -3,118 +3,169 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Daftar Artikel Max Disc 10% - Eiger Sumatera</title>
+  <title>Katalog Max Disc 10% (Sort MC 2) - Eiger Sumatera</title>
   <style>
     :root {
       --eiger-orange: #ff5a00;
-      --bg-dark: #111215;
-      --card-dark: #1b1d22;
-      --border-dark: #2c3038;
-      --navy-header: #0b2d4d;
-      --crimson-accent: #b81d4a;
-      --row-even: #f5eff2;
-      --row-odd: #ffffff;
+      --bg-dark: #0e1013;
+      --card-dark: #171a20;
+      --card-hover: #1e222a;
+      --border-dark: #282d37;
+      --green: #4ade80;
+      --red: #f87171;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg-dark); color: #f3f4f6; margin: 0; padding: 16px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 1180px; }
+    .container { width: 100%; max-width: 1120px; }
 
-    /* Menu Navigasi 3 Tab */
+    /* Navigasi 3 Tab */
     .nav-tabs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
       max-width: 560px; margin: 0 auto 16px;
-      background: #18191e; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark);
+      background: #16181d; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark);
     }
     .nav-link { text-align: center; padding: 10px 4px; border-radius: 7px; text-decoration: none; font-size: 12px; font-weight: 700; color: #9ca3af; transition: 0.2s; }
     .nav-link.active { background: var(--eiger-orange); color: #fff; }
-    .nav-link:not(.active):hover { color: #fff; background: #24262e; }
+    .nav-link:not(.active):hover { color: #fff; background: #22262f; }
 
-    /* Kotak Pencarian / Scan Cepat */
-    .search-bar-wrap { max-width: 560px; margin: 0 auto 16px; }
-    .search-bar-wrap input {
-      width: 100%; padding: 12px 16px; font-size: 14.5px; font-weight: 600;
-      border-radius: 9px; border: 2px solid #1e4e79;
-      background: var(--card-dark); color: #fff; text-align: center; outline: none;
-    }
-    .search-bar-wrap input::placeholder { font-weight: 400; color: #6b7280; }
-
-    /* Panel Putih Utama Serupa Referensi */
-    .sheet-board {
-      background: #ffffff;
-      color: #1f2937;
-      border-radius: 12px;
-      padding: 22px 24px 24px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
-    }
-
-    .board-header {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 8px;
-      padding-bottom: 8px;
-      border-bottom: 3px solid var(--crimson-accent);
+    /* Header & Search */
+    .top-panel {
+      background: linear-gradient(135deg, #1b1f27 0%, #14171d 100%);
+      border: 1px solid var(--border-dark);
+      border-top: 3px solid var(--eiger-orange);
+      border-radius: 14px;
+      padding: 18px 20px;
       margin-bottom: 14px;
     }
-    .board-title {
-      margin: 0; font-size: 16px; font-weight: 800;
-      color: var(--crimson-accent); text-transform: uppercase; letter-spacing: 0.3px;
+    .header-row {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
     }
-    .board-count {
-      background: #fce7f3; color: var(--crimson-accent);
-      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px;
-      cursor: pointer; border: none;
-    }
+    .title-wrap h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0.3px; color: #fff; }
+    .title-wrap p { margin: 3px 0 0; font-size: 12px; color: #9ca3af; }
 
-    /* Grid 4 Kolom Tabel Berdampingan */
-    .multi-col-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      align-items: start;
+    .stats-row { display: flex; gap: 8px; align-items: center; }
+    .stat-pill {
+      background: #222731; border: 1px solid #323946; color: #e5e7eb;
+      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700;
     }
-    @media (max-width: 1024px) {
-      .multi-col-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 560px) {
-      .multi-col-grid { grid-template-columns: 1fr; }
-      .sheet-board { padding: 14px; }
-    }
+    .stat-pill.accent { background: rgba(255, 90, 0, 0.14); border-color: rgba(255, 90, 0, 0.45); color: #fdba74; cursor: pointer; }
 
-    .mini-table {
-      width: 100%; border-collapse: collapse; font-size: 12px;
-      border: 1px solid #e5e7eb;
+    .controls-row {
+      display: grid; grid-template-columns: 1fr auto; gap: 10px;
     }
-    .mini-table thead th {
-      background: var(--navy-header); color: #ffffff;
-      font-weight: 700; text-align: left; padding: 8px 10px;
-      font-size: 11.5px; letter-spacing: 0.4px;
-    }
-    .mini-table thead th:first-child { width: 38px; text-align: center; }
-    .mini-table tbody tr:nth-child(odd) { background: var(--row-odd); }
-    .mini-table tbody tr:nth-child(even) { background: var(--row-even); }
-    .mini-table tbody td {
-      padding: 6.5px 10px; border-bottom: 1px solid #ede9eb;
-      color: #374151; font-weight: 500;
-    }
-    .mini-table tbody td:first-child {
-      text-align: center; color: #6b7280; font-weight: 600;
-    }
-    .mini-table tbody tr.highlight-row td {
-      background: #fef08a !important; color: #111827; font-weight: 800;
-    }
+    @media (max-width: 640px) { .controls-row { grid-template-columns: 1fr; } }
 
-    .tips-box {
-      margin-top: 16px;
-      background: #f3eff1;
+    .search-input {
+      width: 100%; padding: 13px 16px; font-size: 15px; font-weight: 600;
+      border-radius: 10px; border: 2px solid var(--eiger-orange);
+      background: #0f1115; color: #fff; outline: none;
+    }
+    .search-input::placeholder { font-weight: 400; color: #6b7280; }
+
+    .toggle-stock-btn {
+      background: #1f242e; border: 1px solid #343b48; color: #d1d5db;
+      padding: 0 14px; min-height: 44px; border-radius: 10px;
+      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .toggle-stock-btn.active { background: #132d1e; border-color: #25603e; color: var(--green); }
+
+    /* Filter Chip MC 2 */
+    .cat-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      background: var(--card-dark); border: 1px solid var(--border-dark); color: #9ca3af;
+      padding: 6px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: 0.15s;
+    }
+    .cat-chip.active { background: var(--eiger-orange); border-color: var(--eiger-orange); color: #fff; }
+
+    .tips-banner {
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      color: #fde68a;
       border-radius: 10px;
-      padding: 12px 16px;
-      font-size: 13px;
-      color: var(--crimson-accent);
-      line-height: 1.5;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
     }
-    .tips-box strong { font-weight: 800; }
 
-    .empty-msg {
-      text-align: center; padding: 24px; color: #6b7280; font-size: 14px; font-weight: 600;
+    /* Seksi Kelompok per MC 2 */
+    .mc2-section { margin-bottom: 22px; }
+    .mc2-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 12px; margin-bottom: 10px;
+      background: #1a1e26; border-left: 4px solid var(--eiger-orange);
+      border-radius: 8px;
+    }
+    .mc2-title { font-size: 13.5px; font-weight: 800; color: #fdba74; letter-spacing: 0.5px; }
+    .mc2-badge { font-size: 11.5px; font-weight: 700; color: #9ca3af; }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 960px) { .catalog-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .catalog-grid { grid-template-columns: 1fr; } }
+
+    .gen-card {
+      background: var(--card-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .gen-card:hover { border-color: #4b5563; background: var(--card-hover); }
+    .gen-card.matched { border: 2px solid var(--eiger-orange); background: #221914; }
+
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 6px; margin-bottom: 8px;
+    }
+    .num-gen {
+      font-size: 11px; font-weight: 800; color: #fdba74;
+      background: rgba(255, 90, 0, 0.14); padding: 3px 8px; border-radius: 6px;
+    }
+    .cat-label {
+      font-size: 10.5px; font-weight: 700; color: #9ca3af;
+      background: #232832; padding: 3px 8px; border-radius: 6px;
+      max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    .model-title {
+      font-size: 15.5px; font-weight: 800; color: #ffffff;
+      line-height: 1.3; margin-bottom: 10px;
+    }
+
+    .sku-chips {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px;
+    }
+    .sku-chip {
+      font-size: 11px; padding: 3px 7px; border-radius: 5px;
+      background: #101216; border: 1px solid #262b35; color: #9ca3af;
+    }
+    .sku-chip.in-stock { border-color: #1f4d33; color: #86efac; }
+    .sku-chip.hit { background: var(--eiger-orange); border-color: var(--eiger-orange); color: #fff; font-weight: 700; }
+
+    .card-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .sku-count { font-size: 11.5px; font-weight: 600; color: #9ca3af; }
+    .stock-tag { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 6px; background: #101216; }
+
+    .empty-state {
+      text-align: center; padding: 32px 16px; background: var(--card-dark);
+      border: 1px solid var(--border-dark); border-radius: 12px;
+      color: #9ca3af; font-size: 14px; display: none;
     }
   </style>
 </head>
@@ -127,194 +178,245 @@
     <a href="max_10.html" class="nav-link active">🏷️ Max Disc 10%</a>
   </nav>
 
-  <div class="search-bar-wrap">
-    <input type="search" id="searchInput" name="filter_max10_list" placeholder="Cari nama artikel atau tembak barcode Honeywell untuk cek..." autocomplete="one-time-code" data-lpignore="true" data-form-type="other">
-  </div>
-
-  <div class="sheet-board">
-    <div class="board-header">
-      <h1 class="board-title">DAFTAR ARTIKEL KHUSUS MAX DISC 10%</h1>
-      <button id="countBadge" class="board-count" onclick="syncFastMax10(true)" title="Klik untuk segarkan daftar">⚡ Siap</button>
+  <div class="top-panel">
+    <div class="header-row">
+      <div class="title-wrap">
+        <h1>KATALOG GENERIC • MAX DISC 10%</h1>
+        <p>Diurutkan & dikelompokkan berdasarkan MC 2 (Lv2-Description)</p>
+      </div>
+      <div class="stats-row">
+        <span id="genCount" class="stat-pill">0 Generic</span>
+        <button id="syncBtn" class="stat-pill accent" onclick="syncMax10(true)">⚡ Sync</button>
+      </div>
     </div>
 
-    <div id="gridContainer" class="multi-col-grid"></div>
-    <div id="emptyMsg" class="empty-msg" style="display:none;"></div>
-
-    <div class="tips-box">
-      💡 <strong>TIPS KASIR:</strong> Produk di daftar ini hanya mendapat <strong>disc 10%</strong> (bukan 15% atau promo reguler lainnya) saat periode promo berlangsung.
+    <div class="controls-row">
+      <input type="search" id="searchInput" class="search-input" name="max10_catalog_search" placeholder="Scan Barcode Honeywell / Ketik Generic, MC 2, atau Nama..." autocomplete="one-time-code" data-lpignore="true" data-form-type="other">
+      <button id="stockFilterBtn" class="toggle-stock-btn" onclick="toggleReadyStock()">✅ Stok Ready Saja</button>
     </div>
   </div>
+
+  <div id="catBar" class="cat-bar"></div>
+
+  <div class="tips-banner">
+    <span>💡</span>
+    <span><strong>TIPS KASIR:</strong> Artikel pada katalog ini hanya mendapat <strong>disc 10%</strong> (tidak mengikuti diskon 15% atau promo reguler lainnya).</span>
+  </div>
+
+  <div id="emptyState" class="empty-state"></div>
+  <div id="sectionsContainer"></div>
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbz-ydyqSdMjRziaLqq3jLJiYJ6z8_RnTxAbYkHFSklscO0P58GRpoSgBBXmrKNtdVqj/exec";
-  const MAX10_CACHE_KEY = "EIGER_MAX10_INSTANT_V1";
-  const MAIN_DB_KEY = "EIGER_PROMO_ALL_V3";
-  let uniqueArticles = [];
+  const API_URL = "https://script.google.com/macros/s/AKfycbw-lZ1Y8igwikKnCRzAG_L5qoqdpErK_LHS69MgBgfIvTFvatRYHkbGyq9xwP1lEFsk/exec";
+  const CACHE_KEY = "EIGER_MAX10_16COL_V8";
+
+  let genericList = [];
+  let activeMc2 = "SEMUA";
+  let onlyReadyStock = false;
 
   const searchInput = document.getElementById("searchInput");
-  const gridContainer = document.getElementById("gridContainer");
-  const emptyMsg = document.getElementById("emptyMsg");
-  const countBadge = document.getElementById("countBadge");
+  const sectionsContainer = document.getElementById("sectionsContainer");
+  const emptyState = document.getElementById("emptyState");
+  const catBar = document.getElementById("catBar");
+  const genCount = document.getElementById("genCount");
+  const syncBtn = document.getElementById("syncBtn");
 
-  // Proses format ringkas mode=max10 ([art, gen, baseName])
-  function buildFromCompactMax10(rows) {
-    const mapByName = new Map();
-    for (let i = 0; i < rows.length; i++) {
-      const r = rows[i];
-      if (!r || !r[2]) continue;
-      const baseName = String(r[2]).trim().toUpperCase();
-      if (!mapByName.has(baseName)) {
-        mapByName.set(baseName, { baseName: baseName, codes: new Set() });
-      }
-      const entry = mapByName.get(baseName);
-      if (r[0]) entry.codes.add(String(r[0]).trim().toUpperCase());
-      if (r[1]) entry.codes.add(String(r[1]).trim().toUpperCase());
-    }
-    uniqueArticles = Array.from(mapByName.values());
-    countBadge.textContent = `${uniqueArticles.length} Model Artikel`;
-    renderFourColumnTables(uniqueArticles, "");
+  function getModelTitle(fullName, genCode) {
+    if (!fullName) return genCode;
+    return String(fullName).split(",")[0].trim().toUpperCase();
   }
 
-  // Fallback jika sudah ada cache penuh dari index.html
-  function buildFromMainCache(rows) {
-    const compact = [];
+  function buildCatalog(rows) {
+    const groupMap = new Map();
+
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
       if (!r || !r[0]) continue;
-      const status = r[5] === "N" ? "HARGA NORMAL" : String(r[5] || "").toUpperCase();
-      if (status !== "PROMO MAX 10%") continue;
-      compact.push([
-        String(r[0]).trim().toUpperCase(),
-        String(r[1] || "").trim().toUpperCase(),
-        String(r[2] || "").split(",")[0].trim().toUpperCase()
-      ]);
+      const art = String(r[0]).trim().toUpperCase();
+      const gen = String(r[1] || art.substring(0, 9)).trim().toUpperCase();
+      const fullName = String(r[2] || art).trim();
+      const lv3 = String(r[3] || "-").trim().toUpperCase();
+      const stock = Number(r[6]) || 0;
+      const mc2 = String(r[7] || "LAINNYA").trim().toUpperCase();
+
+      if (!groupMap.has(gen)) {
+        groupMap.set(gen, {
+          generic: gen,
+          title: getModelTitle(fullName, gen),
+          mc2: mc2,
+          lv3: lv3,
+          totalStock: 0,
+          variants: []
+        });
+      }
+
+      const grp = groupMap.get(gen);
+      grp.totalStock += stock;
+      grp.variants.push({
+        article: art,
+        fullName: fullName,
+        stock: stock
+      });
     }
-    if (compact.length > 0) {
-      try { localStorage.setItem(MAX10_CACHE_KEY, JSON.stringify(compact)); } catch (e) {}
-      buildFromCompactMax10(compact);
-      return true;
-    }
-    return false;
+
+    // Urutkan berdasarkan MC 2 (Lv2-Description) A-Z, lalu Nama Model A-Z
+    genericList = Array.from(groupMap.values()).sort((a, b) => {
+      const cmpMc2 = a.mc2.localeCompare(b.mc2);
+      return cmpMc2 !== 0 ? cmpMc2 : a.title.localeCompare(b.title);
+    });
+
+    genCount.textContent = `${genericList.length} Generic (${rows.length} SKU)`;
+    renderMc2Chips();
+    applyFilters();
   }
 
-  // 1. Render INSTAN 0 detik dari cache lokal sebelum jaringan jalan
-  function initInstantRender() {
+  function renderMc2Chips() {
+    const mc2s = ["SEMUA", ...new Set(genericList.map(g => g.mc2).filter(c => c && c !== "-"))];
+    catBar.innerHTML = mc2s.map(c => `
+      <button class="cat-chip ${c === activeMc2 ? 'active' : ''}" onclick="selectMc2('${c}')">${c}</button>
+    `).join("");
+  }
+
+  function selectMc2(mc2) {
+    activeMc2 = mc2;
+    renderMc2Chips();
+    applyFilters();
+  }
+
+  function toggleReadyStock() {
+    onlyReadyStock = !onlyReadyStock;
+    const btn = document.getElementById("stockFilterBtn");
+    btn.classList.toggle("active", onlyReadyStock);
+    applyFilters();
+  }
+
+  function loadCache() {
     try {
-      const fastSaved = localStorage.getItem(MAX10_CACHE_KEY);
-      if (fastSaved) {
-        const parsed = JSON.parse(fastSaved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          buildFromCompactMax10(parsed);
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.data) && parsed.data.length > 0) {
+          buildCatalog(parsed.data);
+          syncBtn.textContent = `⚡ ${parsed.updatedAt || "Siap"}`;
           return true;
-        }
-      }
-      const mainSaved = localStorage.getItem(MAIN_DB_KEY);
-      if (mainSaved) {
-        const parsedMain = JSON.parse(mainSaved);
-        if (parsedMain && Array.isArray(parsedMain.data)) {
-          return buildFromMainCache(parsedMain.data);
         }
       }
     } catch (e) {}
     return false;
   }
 
-  // 2. Tarik daftar ringan (?mode=max10) di latar belakang (< 0.5 detik)
-  async function syncFastMax10(manual = false) {
-    if (manual || uniqueArticles.length === 0) {
-      countBadge.textContent = "⏳ Memuat...";
+  async function syncMax10(manual = false) {
+    if (manual || genericList.length === 0) {
+      syncBtn.textContent = "⏳ Memuat...";
     }
     try {
-      const refreshParam = manual ? "&refresh=1" : "";
-      const res = await fetch(`${API_URL}?mode=max10${refreshParam}`);
+      const ref = manual ? "&refresh=1" : "";
+      const res = await fetch(`${API_URL}?mode=max10${ref}`);
       const json = await res.json();
       if (json.status === "success" && Array.isArray(json.data)) {
-        try { localStorage.setItem(MAX10_CACHE_KEY, JSON.stringify(json.data)); } catch (e) {}
-        buildFromCompactMax10(json.data);
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ updatedAt: json.updatedAt, data: json.data }));
+        } catch (e) {}
+        buildCatalog(json.data);
+        syncBtn.textContent = `⚡ ${json.updatedAt || "Sync"}`;
       }
-    } catch (e) {
-      if (uniqueArticles.length === 0) {
-        countBadge.textContent = "Klik untuk Muat Ulang";
-      }
+    } catch (err) {
+      syncBtn.textContent = "❌ Ulangi Sync";
     }
   }
 
-  initInstantRender();
-  syncFastMax10(false);
+  loadCache();
+  syncMax10(false);
 
-  searchInput.addEventListener("input", () => handleSearch());
+  searchInput.addEventListener("input", () => applyFilters());
   searchInput.addEventListener("keypress", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      handleSearch();
+      applyFilters();
       searchInput.select();
     }
   });
 
-  function handleSearch() {
+  function applyFilters() {
     const q = searchInput.value.trim().toUpperCase();
-    if (!q) {
-      emptyMsg.style.display = "none";
-      gridContainer.style.display = "grid";
-      renderFourColumnTables(uniqueArticles, "");
-      return;
-    }
 
-    const filtered = uniqueArticles.filter(item =>
-      item.baseName.includes(q) ||
-      Array.from(item.codes).some(c => c.includes(q))
-    );
+    const filtered = genericList.filter(grp => {
+      if (activeMc2 !== "SEMUA" && grp.mc2 !== activeMc2) return false;
+      if (onlyReadyStock && grp.totalStock <= 0) return false;
+      if (!q) return true;
+      return (
+        grp.generic.includes(q) ||
+        grp.title.includes(q) ||
+        grp.mc2.includes(q) ||
+        grp.lv3.includes(q) ||
+        grp.variants.some(v => v.article.includes(q) || v.fullName.toUpperCase().includes(q))
+      );
+    });
 
     if (filtered.length === 0) {
-      gridContainer.style.display = "none";
-      emptyMsg.innerHTML = `❌ "<strong>${q}</strong>" tidak termasuk dalam daftar artikel Max Disc 10%.`;
-      emptyMsg.style.display = "block";
-    } else {
-      emptyMsg.style.display = "none";
-      gridContainer.style.display = "grid";
-      renderFourColumnTables(filtered, q);
-    }
-  }
-
-  function renderFourColumnTables(list, query) {
-    if (list.length === 0) {
-      gridContainer.innerHTML = "";
+      sectionsContainer.innerHTML = "";
+      emptyState.innerHTML = q
+        ? `❌ Artikel / Generic "<strong>${q}</strong>" tidak masuk dalam daftar Max Disc 10%.`
+        : "Tidak ada artikel pada filter MC 2 / stok ini.";
+      emptyState.style.display = "block";
       return;
     }
 
-    const numCols = list.length <= 10 ? 1 : (list.length <= 24 ? 2 : 4);
-    const perCol = Math.ceil(list.length / numCols);
+    emptyState.style.display = "none";
+
+    // Kelompokkan tampilan per MC 2 secara berurutan
+    const byMc2 = new Map();
+    filtered.forEach(grp => {
+      if (!byMc2.has(grp.mc2)) byMc2.set(grp.mc2, []);
+      byMc2.get(grp.mc2).push(grp);
+    });
+
+    let globalCounter = 0;
+    const isQueryMatch = q.length > 0;
     let html = "";
 
-    for (let c = 0; c < numCols; c++) {
-      const start = c * perCol;
-      const slice = list.slice(start, start + perCol);
-      if (slice.length === 0) continue;
+    byMc2.forEach((items, mc2Name) => {
+      const cardsHtml = items.map(grp => {
+        globalCounter++;
+        const stockColor = grp.totalStock > 0 ? "var(--green)" : "var(--red)";
 
-      const rowsHtml = slice.map((item, idx) => {
-        const no = start + idx + 1;
-        const isMatch = query.length > 0;
+        const variantsHtml = grp.variants.map(v => {
+          const parts = v.fullName.split(",");
+          const shortVar = parts.length > 1 ? parts.slice(1).join(",").trim() : v.article.slice(-3);
+          const isHit = isQueryMatch && (v.article.includes(q) || v.fullName.toUpperCase().includes(q));
+          const cls = isHit ? "sku-chip hit" : (v.stock > 0 ? "sku-chip in-stock" : "sku-chip");
+          return `<span class="${cls}" title="${v.article}">${shortVar}: ${v.stock}</span>`;
+        }).join("");
+
         return `
-          <tr class="${isMatch ? 'highlight-row' : ''}">
-            <td>${no}</td>
-            <td>${item.baseName}</td>
-          </tr>`;
+          <div class="gen-card ${isQueryMatch ? 'matched' : ''}">
+            <div>
+              <div class="card-head">
+                <span class="num-gen">#${globalCounter} • ${grp.generic}</span>
+                <span class="cat-label" title="${grp.lv3}">${grp.lv3}</span>
+              </div>
+              <div class="model-title">${grp.title}</div>
+              <div class="sku-chips">${variantsHtml}</div>
+            </div>
+            <div class="card-foot">
+              <span class="sku-count">${grp.variants.length} Varian SKU</span>
+              <span class="stock-tag" style="color:${stockColor};">Stok: ${grp.totalStock} pcs</span>
+            </div>
+          </div>`;
       }).join("");
 
       html += `
-        <table class="mini-table">
-          <thead>
-            <tr>
-              <th>NO</th>
-              <th>NAMA ARTIKEL</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>`;
-    }
+        <section class="mc2-section">
+          <div class="mc2-header">
+            <span class="mc2-title">📂 MC 2: ${mc2Name}</span>
+            <span class="mc2-badge">${items.length} Generic</span>
+          </div>
+          <div class="catalog-grid">${cardsHtml}</div>
+        </section>`;
+    });
 
-    gridContainer.innerHTML = html;
+    sectionsContainer.innerHTML = html;
   }
 </script>
 </body>
