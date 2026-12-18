@@ -3,105 +3,170 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Batch Scan Promo - Eiger Sumatera</title>
+  <title>Katalog Max Disc 10% (Sort MC 2) - Eiger Sumatera</title>
   <style>
     :root {
       --eiger-orange: #ff5a00;
-      --bg-dark: #111215;
-      --card-dark: #1b1d22;
-      --border-dark: #2c3038;
+      --bg-dark: #0e1013;
+      --card-dark: #171a20;
+      --card-hover: #1e222a;
+      --border-dark: #282d37;
       --green: #4ade80;
       --red: #f87171;
-      --blue: #38bdf8;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg-dark); color: #f3f4f6; margin: 0; padding: 16px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 560px; }
+    .container { width: 100%; max-width: 1120px; }
 
-    /* Menu Navigasi 3 Tab */
-    .nav-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; background: #18191e; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark); }
+    /* Navigasi 3 Tab */
+    .nav-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      max-width: 560px; margin: 0 auto 16px;
+      background: #16181d; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark);
+    }
     .nav-link { text-align: center; padding: 10px 4px; border-radius: 7px; text-decoration: none; font-size: 12px; font-weight: 700; color: #9ca3af; transition: 0.2s; }
     .nav-link.active { background: var(--eiger-orange); color: #fff; }
-    .nav-link:not(.active):hover { color: #fff; background: #24262e; }
-    
-    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--eiger-orange); padding-bottom: 12px; gap: 8px; }
-    .header h2 { margin: 0; font-size: 17px; }
-    .btn-clear { background: #2b1414; color: var(--red); border: 1px solid #5c2323; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .btn-clear:active { transform: scale(0.96); }
+    .nav-link:not(.active):hover { color: #fff; background: #22262f; }
 
-    .scan-box { margin: 14px 0 12px; }
-    .scan-box input {
-      width: 100%; padding: 15px; font-size: 19px; font-weight: 600;
+    /* Header & Search */
+    .top-panel {
+      background: linear-gradient(135deg, #1b1f27 0%, #14171d 100%);
+      border: 1px solid var(--border-dark);
+      border-top: 3px solid var(--eiger-orange);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .header-row {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .title-wrap h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0.3px; color: #fff; }
+    .title-wrap p { margin: 3px 0 0; font-size: 12px; color: #9ca3af; }
+
+    .stats-row { display: flex; gap: 8px; align-items: center; }
+    .stat-pill {
+      background: #222731; border: 1px solid #323946; color: #e5e7eb;
+      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    }
+    .stat-pill.accent { background: rgba(255, 90, 0, 0.14); border-color: rgba(255, 90, 0, 0.45); color: #fdba74; cursor: pointer; }
+
+    .controls-row {
+      display: grid; grid-template-columns: 1fr auto; gap: 10px;
+    }
+    @media (max-width: 640px) { .controls-row { grid-template-columns: 1fr; } }
+
+    .search-input {
+      width: 100%; padding: 13px 16px; font-size: 15px; font-weight: 600;
       border-radius: 10px; border: 2px solid var(--eiger-orange);
-      background: var(--card-dark); color: #fff; text-align: center;
-      outline: none; letter-spacing: 1px;
+      background: #0f1115; color: #fff; outline: none;
     }
-    .scan-box input::placeholder { font-size: 14px; font-weight: 400; color: #6b7280; letter-spacing: 0; }
+    .search-input::placeholder { font-weight: 400; color: #6b7280; }
 
-    .filter-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    .filter-btn {
+    .toggle-stock-btn {
+      background: #1f242e; border: 1px solid #343b48; color: #d1d5db;
+      padding: 0 14px; min-height: 44px; border-radius: 10px;
+      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .toggle-stock-btn.active { background: #132d1e; border-color: #25603e; color: var(--green); }
+
+    /* Filter Chip MC 2 */
+    .cat-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-chip {
       background: var(--card-dark); border: 1px solid var(--border-dark); color: #9ca3af;
-      padding: 10px 6px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center;
+      padding: 6px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: 0.15s;
     }
-    .filter-btn.active { border-color: var(--eiger-orange); background: #261710; color: #fff; }
-    .filter-btn.promo.active { border-color: var(--green); background: #132a1c; color: var(--green); }
-    .filter-count { display: block; font-size: 18px; margin-top: 2px; }
+    .cat-chip.active { background: var(--eiger-orange); border-color: var(--eiger-orange); color: #fff; }
 
-    .tier-banner {
-      display: none; background: #261710; border: 1px solid var(--eiger-orange);
-      color: #fed7aa; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; margin-bottom: 12px;
+    .tips-banner {
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
     }
 
-    .scan-list { display: flex; flex-direction: column; gap: 10px; }
-    
-    .item-card {
-      background: var(--card-dark); border-radius: 10px; padding: 14px;
-      border: 1px solid var(--border-dark); border-left: 6px solid #4b5563;
+    /* Seksi Kelompok per MC 2 */
+    .mc2-section { margin-bottom: 22px; }
+    .mc2-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 12px; margin-bottom: 10px;
+      background: #1a1e26; border-left: 4px solid var(--eiger-orange);
+      border-radius: 8px;
     }
-    .item-card.is-promo { border-left-color: var(--green); background: #18201c; }
-    .item-card.is-max10 { border-left-color: var(--blue); background: #151e26; }
-    .item-card.is-tier { border-left-color: var(--eiger-orange); background: #211915; }
-    .item-card.is-notfound { border-left-color: var(--red); background: #241616; }
+    .mc2-title { font-size: 13.5px; font-weight: 800; color: #fdba74; letter-spacing: 0.5px; }
+    .mc2-badge { font-size: 11.5px; font-weight: 700; color: #9ca3af; }
 
-    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 5px; text-transform: uppercase; }
-    .badge-promo { background: var(--green); color: #052e16; }
-    .badge-max10 { background: var(--blue); color: #082f49; }
-    .badge-tier { background: var(--eiger-orange); color: #fff; }
-    .badge-normal { background: #374151; color: #d1d5db; }
-    .badge-err { background: var(--red); color: #450a0a; }
-
-    .top-right { display: flex; align-items: center; gap: 8px; }
-    .stock-pill { font-size: 11.5px; font-weight: 700; background: rgba(0,0,0,0.35); padding: 3px 8px; border-radius: 6px; }
-    .btn-del { background: none; border: none; color: #6b7280; font-size: 16px; cursor: pointer; padding: 0 4px; }
-    .btn-del:hover { color: var(--red); }
-
-    .item-name { font-size: 15px; font-weight: 700; color: #fff; margin: 6px 0 2px; }
-    .item-sub { font-size: 12px; color: #9ca3af; }
-
-    /* Grid 3 Kolom Harga Khusus Discount Bertingkat */
-    .tier-3grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08);
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
     }
-    .t-box {
-      background: #141519; border: 1px solid #2b2f38; border-radius: 8px;
-      padding: 8px 6px; text-align: center;
-    }
-    .t-box.active-tier {
-      background: #2b180e; border-color: var(--eiger-orange);
-      box-shadow: inset 0 0 0 1px rgba(255,90,0,0.3);
-    }
-    .t-lbl { display: block; font-size: 10px; font-weight: 700; color: #9ca3af; text-transform: uppercase; margin-bottom: 3px; }
-    .t-box.active-tier .t-lbl { color: #fdba74; }
-    .t-val { font-size: 13.5px; font-weight: 800; color: #d1d5db; }
-    .t-val.strike { text-decoration: line-through; color: #9ca3af; font-weight: 600; }
-    .t-box.active-tier .t-val { color: var(--green); font-size: 14.5px; }
+    @media (max-width: 960px) { .catalog-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .catalog-grid { grid-template-columns: 1fr; } }
 
-    .item-bottom { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.07); }
-    .price-old { text-decoration: line-through; color: #9ca3af; font-size: 12px; }
-    .price-now { font-size: 20px; font-weight: 800; color: var(--green); }
-    .item-card.is-normal .price-now { color: #e5e7eb; font-size: 17px; }
+    .gen-card {
+      background: var(--card-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .gen-card:hover { border-color: #4b5563; background: var(--card-hover); }
+    .gen-card.matched { border: 2px solid var(--eiger-orange); background: #221914; }
+
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 6px; margin-bottom: 8px;
+    }
+    .num-gen {
+      font-size: 11px; font-weight: 800; color: #fdba74;
+      background: rgba(255, 90, 0, 0.14); padding: 3px 8px; border-radius: 6px;
+    }
+    .cat-label {
+      font-size: 10.5px; font-weight: 700; color: #9ca3af;
+      background: #232832; padding: 3px 8px; border-radius: 6px;
+      max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    .model-title {
+      font-size: 15.5px; font-weight: 800; color: #ffffff;
+      line-height: 1.3; margin-bottom: 10px;
+    }
+
+    .sku-chips {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px;
+    }
+    .sku-chip {
+      font-size: 11px; padding: 3px 7px; border-radius: 5px;
+      background: #101216; border: 1px solid #262b35; color: #9ca3af;
+    }
+    .sku-chip.in-stock { border-color: #1f4d33; color: #86efac; }
+    .sku-chip.hit { background: var(--eiger-orange); border-color: var(--eiger-orange); color: #fff; font-weight: 700; }
+
+    .card-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .sku-count { font-size: 11.5px; font-weight: 600; color: #9ca3af; }
+    .stock-tag { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 6px; background: #101216; }
+
+    .empty-state {
+      text-align: center; padding: 32px 16px; background: var(--card-dark);
+      border: 1px solid var(--border-dark); border-radius: 12px;
+      color: #9ca3af; font-size: 14px; display: none;
+    }
   </style>
 </head>
 <body>
@@ -109,76 +174,131 @@
 <div class="container">
   <nav class="nav-tabs">
     <a href="index.html" class="nav-link">🔍 Cek Satuan</a>
-    <a href="batch_scan.html" class="nav-link active">📦 Cek Banyak</a>
-    <a href="max_10.html" class="nav-link">🏷️ Max Disc 10%</a>
+    <a href="batch_scan.html" class="nav-link">📦 Cek Banyak</a>
+    <a href="max_10.html" class="nav-link active">🏷️ Max Disc 10%</a>
   </nav>
 
-  <div class="header">
-    <h2>CEK BANYAK (BATCH SCAN)</h2>
-    <button class="btn-clear" onclick="clearAll()">🗑️ Reset List</button>
+  <div class="top-panel">
+    <div class="header-row">
+      <div class="title-wrap">
+        <h1>KATALOG GENERIC • MAX DISC 10%</h1>
+        <p>Diurutkan & dikelompokkan berdasarkan MC 2</p>
+      </div>
+      <div class="stats-row">
+        <span id="genCount" class="stat-pill">0 Generic</span>
+        <button id="syncBtn" class="stat-pill accent" onclick="syncMax10(true)">⚡ Sync</button>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <input type="search" id="searchInput" class="search-input" name="max10_catalog_search" placeholder="Scan Barcode Honeywell / Ketik Generic, MC 2, atau Nama..." autocomplete="one-time-code" data-lpignore="true" data-form-type="other">
+      <button id="stockFilterBtn" class="toggle-stock-btn" onclick="toggleReadyStock()">✅ Stok Ready Saja</button>
+    </div>
   </div>
 
-  <div class="scan-box">
-    <input type="text" id="barcodeInput" placeholder="Tembak Honeywell berturut-turut di sini..." autofocus autocomplete="off">
+  <div id="catBar" class="cat-bar"></div>
+
+  <div class="tips-banner">
+    <span>💡</span>
+    <span><strong>TIPS KASIR:</strong> Artikel pada katalog ini hanya mendapat <strong>disc 10%</strong> (tidak mengikuti diskon 15% atau promo reguler lainnya).</span>
   </div>
 
-  <div class="filter-bar">
-    <button class="filter-btn active" id="tab-all" onclick="setFilter('all')">
-      SEMUA SCAN
-      <span class="filter-count" id="cnt-all">0</span>
-    </button>
-    <button class="filter-btn promo" id="tab-promo" onclick="setFilter('promo')">
-      🔥 ADA DISKON
-      <span class="filter-count" id="cnt-promo">0</span>
-    </button>
-    <button class="filter-btn" id="tab-normal" onclick="setFilter('normal')">
-      ⚪ TIDAK DISKON
-      <span class="filter-count" id="cnt-normal">0</span>
-    </button>
-  </div>
-
-  <div id="tierBanner" class="tier-banner"></div>
-  <div id="scanList" class="scan-list"></div>
+  <div id="emptyState" class="empty-state"></div>
+  <div id="sectionsContainer"></div>
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbzUM00XJpTBb18-eA4QbtGex81WdffEkE7Fqm1dvdfTWz_UWksY8A8WmOu5gvR180Ff/exec";
-  const STORAGE_KEY = "EIGER_PROMO_DB_V2";
-  const articleMap = new Map();
-  let scannedItems = [];
-  let currentFilter = "all";
+  const API_URL = "https://script.google.com/macros/s/AKfycbz-ydyqSdMjRziaLqq3jLJiYJ6z8_RnTxAbYkHFSklscO0P58GRpoSgBBXmrKNtdVqj/exec";
+  const CACHE_KEY = "EIGER_MAX10_MC2_V6";
 
-  const input = document.getElementById("barcodeInput");
+  let genericList = [];
+  let activeMc2 = "SEMUA";
+  let onlyReadyStock = false;
 
-  function parseCompactRow(r) {
-    if (r[5] === "N") {
-      return {
-        article: r[0], genericCode: r[1], name: r[2], category: r[3],
-        normalPrice: r[4], promoStatus: "HARGA NORMAL", discount: "0%",
-        finalPrice: r[4], tier1Price: 0, tier2Price: 0, stock: r[6], note: "-"
-      };
-    }
-    return {
-      article: r[0], genericCode: r[1], name: r[2], category: r[3],
-      normalPrice: r[4], promoStatus: r[5], discount: r[6], finalPrice: r[7],
-      tier1Price: r[8], tier2Price: r[9], stock: r[10], note: r[11]
-    };
+  const searchInput = document.getElementById("searchInput");
+  const sectionsContainer = document.getElementById("sectionsContainer");
+  const emptyState = document.getElementById("emptyState");
+  const catBar = document.getElementById("catBar");
+  const genCount = document.getElementById("genCount");
+  const syncBtn = document.getElementById("syncBtn");
+
+  function getModelTitle(fullName, genCode) {
+    if (!fullName) return genCode;
+    return String(fullName).split(",")[0].trim().toUpperCase();
   }
 
-  function buildIndex(rows) {
-    articleMap.clear();
+  function buildCatalog(rows) {
+    const groupMap = new Map();
+
     for (let i = 0; i < rows.length; i++) {
-      articleMap.set(rows[i][0], parseCompactRow(rows[i]));
+      const r = rows[i];
+      if (!r || !r[0]) continue;
+      const art = String(r[0]).trim().toUpperCase();
+      const gen = String(r[1] || art.substring(0, 9)).trim().toUpperCase();
+      const fullName = String(r[2] || art).trim();
+      const lv3 = String(r[3] || "-").trim().toUpperCase();
+      const stock = Number(r[6]) || 0;
+      const mc2 = String(r[7] || lv3 || "LAINNYA").trim().toUpperCase();
+
+      if (!groupMap.has(gen)) {
+        groupMap.set(gen, {
+          generic: gen,
+          title: getModelTitle(fullName, gen),
+          mc2: mc2,
+          lv3: lv3,
+          totalStock: 0,
+          variants: []
+        });
+      }
+
+      const grp = groupMap.get(gen);
+      grp.totalStock += stock;
+      grp.variants.push({
+        article: art,
+        fullName: fullName,
+        stock: stock
+      });
     }
+
+    // Urutkan utama berdasarkan MC 2 (A-Z), lalu urutan kedua berdasarkan Nama Artikel (A-Z)
+    genericList = Array.from(groupMap.values()).sort((a, b) => {
+      const cmpMc2 = a.mc2.localeCompare(b.mc2);
+      return cmpMc2 !== 0 ? cmpMc2 : a.title.localeCompare(b.title);
+    });
+
+    genCount.textContent = `${genericList.length} Generic (${rows.length} SKU)`;
+    renderMc2Chips();
+    applyFilters();
   }
 
-  function loadLocalCache() {
+  function renderMc2Chips() {
+    const mc2s = ["SEMUA", ...new Set(genericList.map(g => g.mc2).filter(c => c && c !== "-"))];
+    catBar.innerHTML = mc2s.map(c => `
+      <button class="cat-chip ${c === activeMc2 ? 'active' : ''}" onclick="selectMc2('${c}')">${c}</button>
+    `).join("");
+  }
+
+  function selectMc2(mc2) {
+    activeMc2 = mc2;
+    renderMc2Chips();
+    applyFilters();
+  }
+
+  function toggleReadyStock() {
+    onlyReadyStock = !onlyReadyStock;
+    const btn = document.getElementById("stockFilterBtn");
+    btn.classList.toggle("active", onlyReadyStock);
+    applyFilters();
+  }
+
+  function loadCache() {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && Array.isArray(parsed.data)) {
-          buildIndex(parsed.data);
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.data) && parsed.data.length > 0) {
+          buildCatalog(parsed.data);
+          syncBtn.textContent = `⚡ ${parsed.updatedAt || "Siap"}`;
           return true;
         }
       }
@@ -186,211 +306,117 @@
     return false;
   }
 
-  async function syncDatabase() {
+  async function syncMax10(manual = false) {
+    if (manual || genericList.length === 0) {
+      syncBtn.textContent = "⏳ Memuat...";
+    }
     try {
-      const res = await fetch(`${API_URL}?mode=all`);
+      const ref = manual ? "&refresh=1" : "";
+      const res = await fetch(`${API_URL}?mode=max10${ref}`);
       const json = await res.json();
       if (json.status === "success" && Array.isArray(json.data)) {
-        buildIndex(json.data);
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ updatedAt: json.updatedAt, data: json.data }));
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ updatedAt: json.updatedAt, data: json.data }));
         } catch (e) {}
+        buildCatalog(json.data);
+        syncBtn.textContent = `⚡ ${json.updatedAt || "Sync"}`;
       }
-    } catch (err) {}
+    } catch (err) {
+      syncBtn.textContent = "❌ Ulangi Sync";
+    }
   }
 
-  loadLocalCache();
-  syncDatabase();
+  loadCache();
+  syncMax10(false);
 
-  input.addEventListener("keypress", function(e) {
+  searchInput.addEventListener("input", () => applyFilters());
+  searchInput.addEventListener("keypress", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      const code = input.value.trim().toUpperCase();
-      input.value = "";
-      if (code) handleScan(code);
+      applyFilters();
+      searchInput.select();
     }
   });
 
-  document.addEventListener("click", (e) => {
-    if (e.target.tagName !== "BUTTON" && e.target.tagName !== "INPUT" && e.target.tagName !== "A") {
-      input.focus();
-    }
-  });
+  function applyFilters() {
+    const q = searchInput.value.trim().toUpperCase();
 
-  function handleScan(code) {
-    const entryId = Date.now() + "_" + Math.random().toString(36).substr(2, 5);
-    const found = articleMap.get(code);
-
-    scannedItems.unshift({
-      id: entryId,
-      code: code,
-      found: Boolean(found),
-      data: found || null
+    const filtered = genericList.filter(grp => {
+      if (activeMc2 !== "SEMUA" && grp.mc2 !== activeMc2) return false;
+      if (onlyReadyStock && grp.totalStock <= 0) return false;
+      if (!q) return true;
+      return (
+        grp.generic.includes(q) ||
+        grp.title.includes(q) ||
+        grp.mc2.includes(q) ||
+        grp.lv3.includes(q) ||
+        grp.variants.some(v => v.article.includes(q) || v.fullName.toUpperCase().includes(q))
+      );
     });
 
-    renderList();
-  }
-
-  function setFilter(filter) {
-    currentFilter = filter;
-    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-    document.getElementById("tab-" + filter).classList.add("active");
-    renderList();
-  }
-
-  function removeItem(id) {
-    scannedItems = scannedItems.filter(item => item.id !== id);
-    renderList();
-  }
-
-  function clearAll() {
-    scannedItems = [];
-    renderList();
-    input.focus();
-  }
-
-  function formatRupiah(num) {
-    return "Rp " + Number(num || 0).toLocaleString("id-ID");
-  }
-
-  function formatDiscount(val) {
-    if (!val) return "0%";
-    const num = Number(val);
-    if (!isNaN(num)) return num > 0 && num < 1 ? Math.round(num * 100) + "%" : num + "%";
-    return String(val);
-  }
-
-  function renderList() {
-    const listEl = document.getElementById("scanList");
-    const tierBanner = document.getElementById("tierBanner");
-
-    let cntPromo = 0;
-    let cntNormal = 0;
-    let tierCount = 0;
-
-    scannedItems.forEach(entry => {
-      if (entry.found) {
-        const isPromo = entry.data.promoStatus !== "HARGA NORMAL";
-        if (isPromo) cntPromo++; else cntNormal++;
-        if (entry.data.promoStatus === "DISCOUNT BERTINGKAT") tierCount++;
-      }
-    });
-
-    document.getElementById("cnt-all").textContent = scannedItems.length;
-    document.getElementById("cnt-promo").textContent = cntPromo;
-    document.getElementById("cnt-normal").textContent = cntNormal;
-
-    if (tierCount >= 2) {
-      tierBanner.innerHTML = `🎉 <strong>Promo Bertingkat Aktif (${tierCount} item):</strong> Harga <strong>Disc 50%</strong> sedang aktif!`;
-      tierBanner.style.display = "block";
-    } else if (tierCount === 1) {
-      tierBanner.innerHTML = `💡 Ada <strong>1 item Discount Bertingkat</strong> (Disc 30% aktif). Tambah 1 item lagi untuk mengaktifkan <strong>Disc 50%</strong>!`;
-      tierBanner.style.display = "block";
-    } else {
-      tierBanner.style.display = "none";
+    if (filtered.length === 0) {
+      sectionsContainer.innerHTML = "";
+      emptyState.innerHTML = q
+        ? `❌ Artikel / Generic "<strong>${q}</strong>" tidak masuk dalam daftar Max Disc 10%.`
+        : "Tidak ada artikel pada filter MC 2 / stok ini.";
+      emptyState.style.display = "block";
+      return;
     }
 
-    const filtered = scannedItems.filter(entry => {
-      if (currentFilter === "all") return true;
-      if (!entry.found) return currentFilter === "normal";
-      const isPromo = entry.data.promoStatus !== "HARGA NORMAL";
-      return currentFilter === "promo" ? isPromo : !isPromo;
+    emptyState.style.display = "none";
+
+    // Kelompokkan tampilan per MC 2 secara berurutan
+    const byMc2 = new Map();
+    filtered.forEach(grp => {
+      if (!byMc2.has(grp.mc2)) byMc2.set(grp.mc2, []);
+      byMc2.get(grp.mc2).push(grp);
     });
 
-    listEl.innerHTML = filtered.map(entry => {
-      if (!entry.found) {
-        return `
-          <div class="item-card is-notfound">
-            <div class="item-top">
-              <span class="badge badge-err">Tidak Ditemukan</span>
-              <button class="btn-del" onclick="removeItem('${entry.id}')">✕</button>
-            </div>
-            <div class="item-name">${entry.code}</div>
-            <div class="item-sub">Article tidak terdaftar di Master Article</div>
-          </div>`;
-      }
+    let globalCounter = 0;
+    const isQueryMatch = q.length > 0;
+    let html = "";
 
-      const d = entry.data;
-      const isTier = d.promoStatus === "DISCOUNT BERTINGKAT";
-      const isMax10 = d.promoStatus === "PROMO MAX 10%";
-      const isPromo = d.promoStatus !== "HARGA NORMAL";
-      const stockColor = d.stock > 0 ? "var(--green)" : "var(--red)";
+    byMc2.forEach((items, mc2Name) => {
+      const cardsHtml = items.map(grp => {
+        globalCounter++;
+        const stockColor = grp.totalStock > 0 ? "var(--green)" : "var(--red)";
 
-      // Tampilan 3 Kotak Harga untuk Discount Bertingkat (1. Normal | 2. Disc 30% | 3. Disc 50%)
-      if (isTier) {
-        const net30 = Number(d.tier1Price) || Math.round(d.normalPrice * 0.7);
-        const net50 = Number(d.tier2Price) || Math.round(d.normalPrice * 0.5);
-        const is50Active = tierCount >= 2;
+        const variantsHtml = grp.variants.map(v => {
+          const parts = v.fullName.split(",");
+          const shortVar = parts.length > 1 ? parts.slice(1).join(",").trim() : v.article.slice(-3);
+          const isHit = isQueryMatch && (v.article.includes(q) || v.fullName.toUpperCase().includes(q));
+          const cls = isHit ? "sku-chip hit" : (v.stock > 0 ? "sku-chip in-stock" : "sku-chip");
+          return `<span class="${cls}" title="${v.article}">${shortVar}: ${v.stock}</span>`;
+        }).join("");
 
         return `
-          <div class="item-card is-tier">
-            <div class="item-top">
-              <span class="badge badge-tier">DISCOUNT BERTINGKAT</span>
-              <div class="top-right">
-                <span class="stock-pill" style="color:${stockColor};">Stok: ${d.stock} pcs</span>
-                <button class="btn-del" onclick="removeItem('${entry.id}')">✕</button>
-              </div>
-            </div>
-            <div class="item-name">${d.name}</div>
-            <div class="item-sub">Article: <strong>${d.article}</strong> • ${d.category || "-"}</div>
-            
-            <div class="tier-3grid">
-              <div class="t-box">
-                <span class="t-lbl">1. Normal</span>
-                <span class="t-val strike">${formatRupiah(d.normalPrice)}</span>
-              </div>
-              <div class="t-box ${!is50Active ? 'active-tier' : ''}">
-                <span class="t-lbl">2. Disc 30%</span>
-                <span class="t-val">${formatRupiah(net30)}</span>
-              </div>
-              <div class="t-box ${is50Active ? 'active-tier' : ''}">
-                <span class="t-lbl">3. Disc 50%</span>
-                <span class="t-val">${formatRupiah(net50)}</span>
-              </div>
-            </div>
-          </div>`;
-      }
-
-      // Tampilan standar untuk Promo Up To, Promo Max 10%, dan Harga Normal
-      let cardClass = "is-normal";
-      let badgeClass = "badge-normal";
-      let badgeText = "HARGA NORMAL";
-      let displayPrice = d.normalPrice;
-      let oldPriceHtml = "";
-
-      if (isMax10) {
-        cardClass = "is-max10";
-        badgeClass = "badge-max10";
-        badgeText = "PROMO MAX 10%";
-        displayPrice = Number(d.finalPrice) || Math.round(d.normalPrice * 0.9);
-        oldPriceHtml = `<div class="price-old">Brutto: ${formatRupiah(d.normalPrice)}</div>`;
-      } else if (isPromo) {
-        cardClass = "is-promo";
-        badgeClass = "badge-promo";
-        badgeText = `${d.promoStatus} (${formatDiscount(d.discount)})`;
-        displayPrice = d.finalPrice;
-        oldPriceHtml = `<div class="price-old">Brutto: ${formatRupiah(d.normalPrice)}</div>`;
-      }
-
-      return `
-        <div class="item-card ${cardClass}">
-          <div class="item-top">
-            <span class="badge ${badgeClass}">${badgeText}</span>
-            <div class="top-right">
-              <span class="stock-pill" style="color:${stockColor};">Stok: ${d.stock} pcs</span>
-              <button class="btn-del" onclick="removeItem('${entry.id}')">✕</button>
-            </div>
-          </div>
-          <div class="item-name">${d.name}</div>
-          <div class="item-sub">Article: <strong>${d.article}</strong> • ${d.category || "-"}</div>
-          <div class="item-bottom">
+          <div class="gen-card ${isQueryMatch ? 'matched' : ''}">
             <div>
-              ${oldPriceHtml}
-              <div class="price-now">${formatRupiah(displayPrice)}</div>
+              <div class="card-head">
+                <span class="num-gen">#${globalCounter} • ${grp.generic}</span>
+                <span class="cat-label" title="${grp.lv3}">${grp.lv3}</span>
+              </div>
+              <div class="model-title">${grp.title}</div>
+              <div class="sku-chips">${variantsHtml}</div>
             </div>
+            <div class="card-foot">
+              <span class="sku-count">${grp.variants.length} Varian SKU</span>
+              <span class="stock-tag" style="color:${stockColor};">Stok: ${grp.totalStock} pcs</span>
+            </div>
+          </div>`;
+      }).join("");
+
+      html += `
+        <section class="mc2-section">
+          <div class="mc2-header">
+            <span class="mc2-title">📂 MC 2: ${mc2Name}</span>
+            <span class="mc2-badge">${items.length} Generic</span>
           </div>
-        </div>`;
-    }).join("");
+          <div class="catalog-grid">${cardsHtml}</div>
+        </section>`;
+    });
+
+    sectionsContainer.innerHTML = html;
   }
 </script>
 </body>
