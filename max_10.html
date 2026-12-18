@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Katalog Max Disc 10% (Sort MC 2) - Eiger Sumatera</title>
+  <title>Katalog Generic Max Disc 10% - Eiger Sumatera</title>
   <style>
     :root {
       --eiger-orange: #ff5a00;
@@ -182,7 +182,7 @@
     <div class="header-row">
       <div class="title-wrap">
         <h1>KATALOG GENERIC • MAX DISC 10%</h1>
-        <p>Diurutkan & dikelompokkan berdasarkan MC 2 (Lv2-Description)</p>
+        <p>Ringkasan per Generic Code • Diurutkan berdasarkan MC 2</p>
       </div>
       <div class="stats-row">
         <span id="genCount" class="stat-pill">0 Generic</span>
@@ -191,7 +191,7 @@
     </div>
 
     <div class="controls-row">
-      <input type="search" id="searchInput" class="search-input" name="max10_catalog_search" placeholder="Scan Barcode Honeywell / Ketik Generic, MC 2, atau Nama..." autocomplete="one-time-code" data-lpignore="true" data-form-type="other">
+      <input type="text" id="searchInput" class="search-input" name="q_max10_catalog" placeholder="Scan Barcode Honeywell / Ketik Generic, MC 2, atau Nama..." readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
       <button id="stockFilterBtn" class="toggle-stock-btn" onclick="toggleReadyStock()">✅ Stok Ready Saja</button>
     </div>
   </div>
@@ -209,7 +209,7 @@
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbw-lZ1Y8igwikKnCRzAG_L5qoqdpErK_LHS69MgBgfIvTFvatRYHkbGyq9xwP1lEFsk/exec";
-  const CACHE_KEY = "EIGER_MAX10_16COL_V8";
+  const CACHE_KEY = "EIGER_MAX10_16COL_V9";
 
   let genericList = [];
   let activeMc2 = "SEMUA";
@@ -234,6 +234,7 @@
       const r = rows[i];
       if (!r || !r[0]) continue;
       const art = String(r[0]).trim().toUpperCase();
+      // Pastikan selalu terkelompok per Generic Code (9 digit awal jika kolom generic kosong)
       const gen = String(r[1] || art.substring(0, 9)).trim().toUpperCase();
       const fullName = String(r[2] || art).trim();
       const lv3 = String(r[3] || "-").trim().toUpperCase();
@@ -260,7 +261,6 @@
       });
     }
 
-    // Urutkan berdasarkan MC 2 (Lv2-Description) A-Z, lalu Nama Model A-Z
     genericList = Array.from(groupMap.values()).sort((a, b) => {
       const cmpMc2 = a.mc2.localeCompare(b.mc2);
       return cmpMc2 !== 0 ? cmpMc2 : a.title.localeCompare(b.title);
@@ -365,7 +365,6 @@
 
     emptyState.style.display = "none";
 
-    // Kelompokkan tampilan per MC 2 secara berurutan
     const byMc2 = new Map();
     filtered.forEach(grp => {
       if (!byMc2.has(grp.mc2)) byMc2.set(grp.mc2, []);
