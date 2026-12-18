@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Promo Max Disc 10% - Eiger Sumatera</title>
+  <title>Promo Max Disc 10% (Per Generic) - Eiger Sumatera</title>
   <style>
     :root {
       --eiger-orange: #ff5a00;
@@ -25,12 +25,13 @@
     .nav-link:not(.active):hover { color: #fff; background: #24262e; }
     
     .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--blue); padding-bottom: 12px; gap: 8px; }
-    .header h2 { margin: 0; font-size: 17px; color: #fff; }
-    .count-badge { background: #0c2d48; color: var(--blue); border: 1px solid #1e4e79; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+    .header h2 { margin: 0; font-size: 16.5px; color: #fff; }
+    .badge-group { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .count-badge { background: #0c2d48; color: var(--blue); border: 1px solid #1e4e79; padding: 5px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 700; }
 
     .scan-box { margin: 14px 0 12px; }
     .scan-box input {
-      width: 100%; padding: 15px; font-size: 17px; font-weight: 600;
+      width: 100%; padding: 15px; font-size: 16px; font-weight: 600;
       border-radius: 10px; border: 2px solid var(--blue);
       background: var(--card-dark); color: #fff; text-align: center;
       outline: none;
@@ -48,22 +49,30 @@
       background: var(--card-dark); border-radius: 10px; padding: 14px;
       border: 1px solid var(--border-dark); border-left: 6px solid var(--blue);
     }
-    .item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .badge-max10 { background: var(--blue); color: #082f49; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 5px; }
-    .cat-text { font-size: 11.5px; color: #9ca3af; }
-    .item-name { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 2px; }
-    .item-sub { font-size: 12px; color: #9ca3af; }
+    .item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+    .badge-gen { background: var(--blue); color: #082f49; font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 5px; letter-spacing: 0.3px; }
+    .cat-text { font-size: 11.5px; color: #9ca3af; background: #262930; padding: 3px 8px; border-radius: 5px; }
+    
+    .item-name { font-size: 15.5px; font-weight: 700; color: #fff; margin: 4px 0; }
+    
+    /* Daftar Varian Size / Article di dalam Generic */
+    .variant-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .v-pill {
+      font-size: 11px; background: #131418; border: 1px solid #2c3038;
+      color: #d1d5db; padding: 3px 7px; border-radius: 5px;
+    }
+    .v-pill.has-stock { border-color: #225436; color: #bbf7d0; }
+    .v-pill.match-highlight { border-color: var(--eiger-orange); background: #2b180e; color: #fff; font-weight: 700; }
 
     .item-bottom { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.07); }
     .price-old { text-decoration: line-through; color: #9ca3af; font-size: 12px; }
     .price-now { font-size: 20px; font-weight: 800; color: var(--green); }
-    .stock-pill { font-size: 12px; font-weight: 700; background: rgba(0,0,0,0.3); padding: 4px 8px; border-radius: 6px; }
+    .stock-pill { font-size: 12px; font-weight: 700; background: rgba(0,0,0,0.35); padding: 4px 9px; border-radius: 6px; }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <!-- Menu Navigasi 3 Pilihan -->
   <nav class="nav-tabs">
     <a href="index.html" class="nav-link">🔍 Cek Satuan</a>
     <a href="batch_scan.html" class="nav-link">📦 Cek Banyak</a>
@@ -71,12 +80,15 @@
   </nav>
 
   <div class="header">
-    <h2>DAFTAR & CEK MAX DISC 10%</h2>
-    <span id="totalBadge" class="count-badge">0 Artikel</span>
+    <h2>LIST & CEK MAX DISC 10%</h2>
+    <div class="badge-group">
+      <span id="genBadge" class="count-badge">0 Generic</span>
+      <span id="artBadge" class="count-badge">0 Art</span>
+    </div>
   </div>
 
   <div class="scan-box">
-    <input type="text" id="searchInput" placeholder="Scan Barcode / Ketik Article atau Nama Barang..." autofocus autocomplete="off">
+    <input type="search" id="searchInput" name="search_max10_field" placeholder="Scan Barcode / Ketik Generic, Article, atau Nama..." autofocus autocomplete="one-time-code" data-lpignore="true" data-form-type="other">
   </div>
 
   <div id="alertBox" class="alert-box alert-not-max10"></div>
@@ -85,9 +97,9 @@
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbxEHvZ2vmUJQ8Is2Y-1_veyApYrJGv-0NBNhfVmxJEdWmmZeLEqRvwhfcZbf24JiFY/exec";
-  const STORAGE_KEY = "EIGER_PROMO_DB_V2";
+  const STORAGE_KEY = "EIGER_PROMO_ALL_V3";
   let allArticles = [];
-  let max10List = [];
+  let genericGroups = [];
 
   const searchInput = document.getElementById("searchInput");
   const alertBox = document.getElementById("alertBox");
@@ -96,21 +108,74 @@
   function parseRow(r) {
     if (r[5] === "N") {
       return {
-        article: r[0], genericCode: r[1], name: r[2], category: r[3],
-        normalPrice: r[4], promoStatus: "HARGA NORMAL", finalPrice: r[4], stock: r[6]
+        article: String(r[0] || "").trim().toUpperCase(),
+        genericCode: String(r[1] || "").trim().toUpperCase(),
+        name: r[2] || "",
+        category: r[3] || "-",
+        normalPrice: Number(r[4]) || 0,
+        promoStatus: "HARGA NORMAL",
+        finalPrice: Number(r[4]) || 0,
+        stock: Number(r[6]) || 0
       };
     }
     return {
-      article: r[0], genericCode: r[1], name: r[2], category: r[3],
-      normalPrice: r[4], promoStatus: r[5], finalPrice: r[7], stock: r[10]
+      article: String(r[0] || "").trim().toUpperCase(),
+      genericCode: String(r[1] || "").trim().toUpperCase(),
+      name: r[2] || "",
+      category: r[3] || "-",
+      normalPrice: Number(r[4]) || 0,
+      promoStatus: String(r[5] || "HARGA NORMAL").toUpperCase(),
+      finalPrice: Number(r[7]) || 0,
+      stock: Number(r[10]) || 0
     };
+  }
+
+  // Bersihkan nama artikel agar nama model utama tampil rapi di judul kartu generic
+  function getBaseModelName(fullName, genericCode) {
+    if (!fullName) return genericCode;
+    // Ambil bagian sebelum koma pertama jika formatnya "NAMA PRODUK, WARNA, SIZE"
+    const parts = String(fullName).split(",");
+    return parts[0].trim();
   }
 
   function processRows(rows) {
     allArticles = rows.map(parseRow);
-    max10List = allArticles.filter(item => item.promoStatus === "PROMO MAX 10%");
-    document.getElementById("totalBadge").textContent = `${max10List.length.toLocaleString("id-ID")} Artikel`;
-    renderItems(max10List.slice(0, 50)); // Tampilkan 50 teratas dulu agar ringan
+    const max10Items = allArticles.filter(item => item.promoStatus === "PROMO MAX 10%");
+
+    // Kelompokkan berdasarkan Generic Code
+    const groupMap = new Map();
+
+    max10Items.forEach(item => {
+      const genKey = item.genericCode || item.article;
+      if (!groupMap.has(genKey)) {
+        const net10 = item.finalPrice > 0 ? item.finalPrice : Math.round(item.normalPrice * 0.9);
+        groupMap.set(genKey, {
+          genericCode: genKey,
+          baseName: getBaseModelName(item.name, genKey),
+          category: item.category,
+          normalPrice: item.normalPrice,
+          netPrice: net10,
+          totalStock: 0,
+          variants: []
+        });
+      }
+
+      const grp = groupMap.get(genKey);
+      grp.totalStock += item.stock;
+      grp.variants.push({
+        article: item.article,
+        fullName: item.name,
+        stock: item.stock
+      });
+    });
+
+    // Urutkan generic yang punya stok paling banyak di atas
+    genericGroups = Array.from(groupMap.values()).sort((a, b) => b.totalStock - a.totalStock);
+
+    document.getElementById("genBadge").textContent = `${genericGroups.length.toLocaleString("id-ID")} Generic`;
+    document.getElementById("artBadge").textContent = `${max10Items.length.toLocaleString("id-ID")} Art`;
+
+    renderGroups(genericGroups, "");
   }
 
   function loadLocalCache() {
@@ -129,7 +194,7 @@
 
   async function syncDatabase() {
     try {
-      const res = await fetch(`${API_URL}?mode=all`);
+      const res = await fetch(API_URL);
       const json = await res.json();
       if (json.status === "success" && Array.isArray(json.data)) {
         processRows(json.data);
@@ -143,41 +208,40 @@
   loadLocalCache();
   syncDatabase();
 
-  // Filter realtime saat mengetik atau scan Honeywell (+ Enter)
-  searchInput.addEventListener("input", () => filterItems(false));
+  searchInput.addEventListener("input", () => filterGroups());
   searchInput.addEventListener("keypress", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      filterItems(true);
+      filterGroups();
       searchInput.select();
     }
   });
 
-  function filterItems(isEnter) {
+  function filterGroups() {
     const q = searchInput.value.trim().toUpperCase();
     alertBox.style.display = "none";
 
     if (!q) {
-      renderItems(max10List.slice(0, 50));
+      renderGroups(genericGroups, "");
       return;
     }
 
-    const matchedMax10 = max10List.filter(item =>
-      item.article.includes(q) ||
-      item.genericCode.toUpperCase().includes(q) ||
-      item.name.toUpperCase().includes(q)
+    const matched = genericGroups.filter(grp =>
+      grp.genericCode.includes(q) ||
+      grp.baseName.toUpperCase().includes(q) ||
+      grp.category.toUpperCase().includes(q) ||
+      grp.variants.some(v => v.article.includes(q) || v.fullName.toUpperCase().includes(q))
     );
 
-    if (matchedMax10.length > 0) {
-      renderItems(matchedMax10.slice(0, 50));
+    if (matched.length > 0) {
+      renderGroups(matched, q);
     } else {
       itemListEl.innerHTML = "";
-      // Cek apakah kode tersebut ada di master tetapi bukan promo max 10%
-      const exactOther = allArticles.find(item => item.article === q);
+      const exactOther = allArticles.find(item => item.article === q || item.genericCode === q);
       if (exactOther) {
-        alertBox.innerHTML = `❌ <strong>${exactOther.article}</strong> (${exactOther.name})<br>TIDAK masuk Promo Max 10% — Status saat ini: <strong>${exactOther.promoStatus}</strong>`;
+        alertBox.innerHTML = `❌ <strong>${exactOther.genericCode || exactOther.article}</strong> (${exactOther.name})<br>TIDAK masuk Promo Max 10% — Status saat ini: <strong>${exactOther.promoStatus}</strong>`;
       } else {
-        alertBox.innerHTML = `Artikel <strong>"${q}"</strong> tidak ditemukan di daftar Promo Max 10%.`;
+        alertBox.innerHTML = `Generic / Artikel <strong>"${q}"</strong> tidak ditemukan di daftar Promo Max 10%.`;
       }
       alertBox.style.display = "block";
     }
@@ -187,24 +251,33 @@
     return "Rp " + Number(num || 0).toLocaleString("id-ID");
   }
 
-  function renderItems(items) {
-    itemListEl.innerHTML = items.map(d => {
-      const net10 = Number(d.finalPrice) || Math.round(d.normalPrice * 0.9);
-      const stockColor = d.stock > 0 ? "var(--green)" : "var(--red)";
+  function renderGroups(groups, query) {
+    itemListEl.innerHTML = groups.map(grp => {
+      const stockColor = grp.totalStock > 0 ? "var(--green)" : "var(--red)";
+
+      // Ambil label warna/size singkat dari masing-masing article varian
+      const variantHtml = grp.variants.map(v => {
+        const parts = String(v.fullName).split(",");
+        const shortLabel = parts.length > 1 ? parts.slice(1).join(",").trim() : v.article;
+        const isMatch = query && (v.article.includes(query) || v.fullName.toUpperCase().includes(query));
+        const pillClass = isMatch ? "v-pill match-highlight" : (v.stock > 0 ? "v-pill has-stock" : "v-pill");
+        return `<span class="${pillClass}" title="${v.article}">${shortLabel} (${v.stock})</span>`;
+      }).join("");
+
       return `
         <div class="item-card">
           <div class="item-top">
-            <span class="badge-max10">PROMO MAX 10%</span>
-            <span class="cat-text">${d.category || "-"}</span>
+            <span class="badge-gen">GENERIC: ${grp.genericCode} (${grp.variants.length} SKU)</span>
+            <span class="cat-text">${grp.category}</span>
           </div>
-          <div class="item-name">${d.name}</div>
-          <div class="item-sub">Article: <strong>${d.article}</strong> • Generic: ${d.genericCode || "-"}</div>
+          <div class="item-name">${grp.baseName}</div>
+          <div class="variant-pills">${variantHtml}</div>
           <div class="item-bottom">
             <div>
-              <div class="price-old">Brutto: ${formatRupiah(d.normalPrice)}</div>
-              <div class="price-now">${formatRupiah(net10)}</div>
+              <div class="price-old">Brutto: ${formatRupiah(grp.normalPrice)}</div>
+              <div class="price-now">${formatRupiah(grp.netPrice)}</div>
             </div>
-            <div class="stock-pill" style="color:${stockColor};">Stok: ${d.stock} pcs</div>
+            <div class="stock-pill" style="color:${stockColor};">Total Stok: ${grp.totalStock.toLocaleString("id-ID")} pcs</div>
           </div>
         </div>`;
     }).join("");
