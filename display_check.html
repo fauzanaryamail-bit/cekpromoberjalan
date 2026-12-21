@@ -17,7 +17,7 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg-dark); color: #f3f4f6; margin: 0; padding: 16px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 1120px; }
+    .container { width: 100%; max-width: 1140px; }
 
     /* Navigasi 4 Menu Utama */
     .nav-tabs {
@@ -71,7 +71,7 @@
     }
     .toggle-btn.off { background: #1f242e; border-color: #343b48; color: #9ca3af; }
 
-    /* 2 Pilihan Mode Pengecekan: Barang Discount vs Barang Normal */
+    /* 2 Pilihan Mode Pengecekan */
     .type-filter-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (max-width: 600px) { .type-filter-bar { grid-template-columns: 1fr; } }
     .type-btn {
@@ -94,8 +94,8 @@
     .mc2-title { font-size: 13.5px; font-weight: 800; color: #fde68a; }
     .mc2-badge { font-size: 11.5px; font-weight: 700; color: #9ca3af; }
 
-    .catalog-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    @media (max-width: 760px) { .catalog-grid { grid-template-columns: 1fr; } }
+    .catalog-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 820px) { .catalog-grid { grid-template-columns: 1fr; } }
 
     .gen-card { background: var(--card-dark); border: 1px solid var(--border-dark); border-radius: 12px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; }
     .gen-card.has-gap { border-left: 5px solid var(--amber); }
@@ -108,18 +108,94 @@
     .type-norm { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
     .cat-label { font-size: 10.5px; font-weight: 700; color: #9ca3af; background: #232832; padding: 3px 8px; border-radius: 6px; }
 
-    .model-title { font-size: 15.5px; font-weight: 800; color: #fff; margin-bottom: 10px; }
+    .model-title { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 10px; }
 
-    .group-label { font-size: 11px; font-weight: 700; text-transform: uppercase; margin: 8px 0 5px; display: block; }
+    .section-lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; margin: 10px 0 8px; display: flex; align-items: center; gap: 6px; letter-spacing: 0.3px; }
     .lbl-missing { color: var(--amber); }
     .lbl-ok { color: var(--green); }
 
-    .pill-wrap { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
-    .size-pill { font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: 600; }
-    .pill-missing { background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.5); color: #fef08a; }
-    .pill-ok { background: rgba(74, 222, 128, 0.08); border: 1px solid rgba(74, 222, 128, 0.28); color: #86efac; }
+    /* Container Group per Warna */
+    .color-group {
+      background: #111318;
+      border: 1px solid #262b36;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .color-group.missing-grp { border-color: rgba(251, 191, 36, 0.28); }
+    .color-group.ok-grp { border-color: rgba(74, 222, 128, 0.22); }
 
-    .card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.06); font-size: 11.5px; color: #9ca3af; }
+    .color-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 7px; margin-bottom: 8px;
+      border-bottom: 1px dashed rgba(255,255,255,0.08);
+    }
+    .color-name {
+      font-size: 12px; font-weight: 800; color: #fff;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .color-dot {
+      width: 9px; height: 9px; border-radius: 50%; display: inline-block;
+      background: var(--amber);
+    }
+    .ok-grp .color-dot { background: var(--green); }
+    .color-count { font-size: 11px; font-weight: 700; color: #9ca3af; }
+
+    /* Baris Size + Article Code + Bin Chips */
+    .size-item {
+      background: #181b22;
+      border: 1px solid #2a303c;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+    }
+    .size-item:last-child { margin-bottom: 0; }
+    .size-item.is-missing { border-left: 3px solid var(--amber); }
+    .size-item.is-ok { border-left: 3px solid var(--green); }
+
+    .size-top {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .size-left { display: flex; align-items: center; gap: 7px; }
+    .size-tag {
+      font-size: 12px; font-weight: 900; min-width: 32px; text-align: center;
+      padding: 3px 8px; border-radius: 5px;
+    }
+    .is-missing .size-tag { background: var(--amber); color: #18181b; }
+    .is-ok .size-tag { background: rgba(74, 222, 128, 0.22); color: #bbf7d0; }
+
+    .art-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px; font-weight: 700; color: #e5e7eb;
+      background: #0d0f13; border: 1px solid #2d3340;
+      padding: 2px 7px; border-radius: 5px; letter-spacing: 0.3px;
+    }
+    .qty-summary {
+      font-size: 11.5px; font-weight: 800; color: #fde68a;
+    }
+    .is-ok .qty-summary { color: #86efac; }
+
+    /* Bin Location Chips yang Rapi */
+    .bin-row {
+      display: flex; flex-wrap: wrap; gap: 5px;
+      margin-top: 7px; padding-top: 6px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .bin-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #0f1217; border: 1px solid #323948;
+      border-radius: 5px; padding: 2px 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; font-weight: 700; color: #cbd5e1;
+    }
+    .bin-qty {
+      background: rgba(251, 191, 36, 0.2); color: #fde68a;
+      padding: 0 5px; border-radius: 3px; font-size: 10.5px; font-weight: 800;
+    }
+    .is-ok .bin-qty { background: rgba(74, 222, 128, 0.2); color: #86efac; }
+
+    .card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.06); font-size: 11.5px; color: #9ca3af; }
     .empty-state { text-align: center; padding: 32px 16px; background: var(--card-dark); border: 1px solid var(--border-dark); border-radius: 12px; color: #9ca3af; font-size: 14px; display: none; }
   </style>
 </head>
@@ -146,11 +222,10 @@
     </div>
 
     <div class="controls-row">
-      <input type="text" id="searchInput" class="search-input" name="q_display_check" placeholder="Scan Barcode Produk di Rak / Ketik Generic atau Nama..." readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" spellcheck="false">
+      <input type="text" id="searchInput" class="search-input" name="q_display_check" placeholder="Scan Barcode Produk / Ketik Generic, Article Code, Warna, atau Nama..." readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" spellcheck="false">
       <button id="onlyGapBtn" class="toggle-btn" onclick="toggleOnlyGap()">⚠️ Hanya Belum Display</button>
     </div>
 
-    <!-- 2 Pilihan Mode Terpisah: Barang Discount vs Barang Normal -->
     <div class="type-filter-bar">
       <button id="btn-DISCOUNT" class="type-btn active-disc" onclick="setTypeFilter('DISCOUNT')">
         🔥 Barang Discount (<span id="cnt-disc">0</span>)
@@ -187,9 +262,77 @@
   const syncBtn = document.getElementById("syncBtn");
   const modeSubtitle = document.getElementById("modeSubtitle");
 
+  const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "2XL", "3XL", "4XL", "ALL SIZE", "NO SIZE"];
+
   function getModelTitle(fullName, genCode) {
     if (!fullName) return genCode;
     return String(fullName).split(",")[0].trim().toUpperCase();
+  }
+
+  // Pisahkan Warna dan Ukuran secara akurat dari nama SKU Eiger
+  function parseColorAndSize(fullName, skuCode, genCode) {
+    const cleanName = String(fullName || "").trim().toUpperCase();
+    const parts = cleanName.split(",").map(s => s.trim()).filter(Boolean);
+
+    // Format standar: "NAMA PRODUK, WARNA, UKURAN" (contoh: "A-DAPT BREEZEEASE MEN, OWH, L")
+    if (parts.length >= 3) {
+      return { color: parts[1], size: parts.slice(2).join(" ") };
+    }
+
+    // Format 2 segmen: "NAMA PRODUK, WARNA" atau "NAMA PRODUK, UKURAN"
+    if (parts.length === 2) {
+      const attr = parts[1];
+      const isPureSize = /^(XXS|XS|S|M|L|XL|XXL|2XL|3XL|4XL|ALL SIZE|NO SIZE|\d{2}(\.\d)?)$/.test(attr);
+      if (isPureSize) return { color: "STANDAR", size: attr };
+      return { color: attr, size: "ALL SIZE" };
+    }
+
+    // Fallback jika tidak ada koma
+    if (skuCode && genCode && skuCode.startsWith(genCode) && skuCode.length > genCode.length) {
+      return { color: "VARIAN", size: skuCode.slice(genCode.length) };
+    }
+    return { color: "STANDAR", size: "-" };
+  }
+
+  // Pecah string bin "WD-01-02-06(1), WD-01-02-03(1)" menjadi chip lokasi yang rapi
+  function renderBinChips(binsStr) {
+    if (!binsStr || binsStr === "-") return "";
+    const list = binsStr.split(",").map(s => s.trim()).filter(Boolean);
+    if (list.length === 0) return "";
+
+    const chips = list.map(entry => {
+      const match = entry.match(/^(.+?)\((\d+)\)$/);
+      if (match) {
+        return `<span class="bin-chip">📍 ${match[1]} <span class="bin-qty">${match[2]}</span></span>`;
+      }
+      return `<span class="bin-chip">📍 ${entry}</span>`;
+    }).join("");
+
+    return `<div class="bin-row">${chips}</div>`;
+  }
+
+  // Kelompokkan array varian berdasarkan Warna & urutkan Ukuran
+  function groupVariantsByColor(variants) {
+    const colorMap = new Map();
+    variants.forEach(v => {
+      const clr = v.color || "STANDAR";
+      if (!colorMap.has(clr)) colorMap.set(clr, []);
+      colorMap.get(clr).push(v);
+    });
+
+    const grouped = [];
+    Array.from(colorMap.keys()).sort().forEach(clr => {
+      const items = colorMap.get(clr).sort((a, b) => {
+        const idxA = SIZE_ORDER.indexOf(a.size);
+        const idxB = SIZE_ORDER.indexOf(b.size);
+        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+        if (idxA !== -1) return -1;
+        if (idxB !== -1) return 1;
+        return a.size.localeCompare(b.size, undefined, { numeric: true });
+      });
+      grouped.push({ color: clr, items: items });
+    });
+    return grouped;
   }
 
   function buildGroupsForMode(rows, targetMode) {
@@ -223,9 +366,16 @@
       }
 
       const grp = map.get(gen);
-      const parts = fullName.split(",");
-      const varLabel = parts.length > 1 ? parts.slice(1).join(",").trim() : art.slice(-3);
-      const itemObj = { article: art, fullName: fullName, label: varLabel, disp: dispQty, whs: whsQty, bins: whsBins };
+      const parsed = parseColorAndSize(fullName, art, gen);
+      const itemObj = {
+        article: art,
+        fullName: fullName,
+        color: parsed.color,
+        size: parsed.size,
+        disp: dispQty,
+        whs: whsQty,
+        bins: whsBins
+      };
 
       if (whsQty > 0 && dispQty === 0) grp.missingVariants.push(itemObj);
       else if (dispQty > 0) grp.displayedVariants.push(itemObj);
@@ -319,13 +469,46 @@
     if (e.key === "Enter") { e.preventDefault(); applyFilters(); searchInput.select(); }
   });
 
+  function renderColorGroupsHtml(variants, isMissing) {
+    const colorGroups = groupVariantsByColor(variants);
+    return colorGroups.map(cg => {
+      const itemsHtml = cg.items.map(v => {
+        const qtyText = isMissing
+          ? `Gudang: ${v.whs} pcs`
+          : `Disp: ${v.disp} pcs${v.whs > 0 ? ' • Whs: ' + v.whs : ''}`;
+        const binsHtml = v.whs > 0 ? renderBinChips(v.bins) : "";
+
+        return `
+          <div class="size-item ${isMissing ? 'is-missing' : 'is-ok'}">
+            <div class="size-top">
+              <div class="size-left">
+                <span class="size-tag">${v.size}</span>
+                <span class="art-code">${v.article}</span>
+              </div>
+              <span class="qty-summary">${qtyText}</span>
+            </div>
+            ${binsHtml}
+          </div>`;
+      }).join("");
+
+      return `
+        <div class="color-group ${isMissing ? 'missing-grp' : 'ok-grp'}">
+          <div class="color-header">
+            <span class="color-name"><span class="color-dot"></span>WARNA: ${cg.color}</span>
+            <span class="color-count">${cg.items.length} Size</span>
+          </div>
+          ${itemsHtml}
+        </div>`;
+    }).join("");
+  }
+
   function applyFilters() {
     const q = searchInput.value.trim().toUpperCase();
     const filtered = genericGroups.filter(grp => {
       if (activeMc2 !== "SEMUA" && grp.mc2 !== activeMc2) return false;
       if (onlyUninstalled && grp.missingVariants.length === 0) return false;
       if (!q) return true;
-      return grp.generic.includes(q) || grp.title.includes(q) || grp.mc2.includes(q) || grp.missingVariants.some(v => v.article.includes(q) || v.fullName.toUpperCase().includes(q)) || grp.displayedVariants.some(v => v.article.includes(q) || v.fullName.toUpperCase().includes(q));
+      return grp.generic.includes(q) || grp.title.includes(q) || grp.mc2.includes(q) || grp.missingVariants.some(v => v.article.includes(q) || v.fullName.toUpperCase().includes(q) || v.color.includes(q)) || grp.displayedVariants.some(v => v.article.includes(q) || v.fullName.toUpperCase().includes(q) || v.color.includes(q));
     });
 
     gapCount.textContent = `${filtered.length} Generic`;
@@ -354,8 +537,14 @@
         const typeBadge = activeType === "DISCOUNT"
           ? `<span class="type-pill type-disc">DISCOUNT</span>`
           : `<span class="type-pill type-norm">NORMAL</span>`;
-        const missingHtml = grp.missingVariants.map(v => `<span class="size-pill pill-missing" title="Article: ${v.article} | Bin: ${v.bins}">${v.label} • Gudang: ${v.whs} [${v.bins}]</span>`).join("");
-        const okHtml = grp.displayedVariants.map(v => `<span class="size-pill pill-ok" title="Article: ${v.article}">${v.label} (Disp: ${v.disp}${v.whs > 0 ? ' | Whs: ' + v.whs : ''})</span>`).join("");
+
+        const missingSection = hasGap
+          ? `<div class="section-lbl lbl-missing">⚠️ Belum Terpasang di Display (${grp.missingVariants.length} Varian):</div>${renderColorGroupsHtml(grp.missingVariants, true)}`
+          : "";
+
+        const okSection = grp.displayedVariants.length > 0
+          ? `<div class="section-lbl lbl-ok">✅ Sudah Terpasang (${grp.displayedVariants.length} Varian):</div>${renderColorGroupsHtml(grp.displayedVariants, false)}`
+          : "";
 
         return `
           <div class="gen-card ${hasGap ? 'has-gap' : ''}">
@@ -365,8 +554,8 @@
                 <span class="cat-label">${grp.lv3}</span>
               </div>
               <div class="model-title">${grp.title}</div>
-              ${hasGap ? `<span class="group-label lbl-missing">⚠️ Belum Terpasang di Display (${grp.missingVariants.length} Varian):</span><div class="pill-wrap">${missingHtml}</div>` : ''}
-              ${grp.displayedVariants.length > 0 ? `<span class="group-label lbl-ok">✅ Sudah Terpasang (${grp.displayedVariants.length} Varian):</span><div class="pill-wrap">${okHtml}</div>` : ''}
+              ${missingSection}
+              ${okSection}
             </div>
             <div class="card-foot">
               <span>${hasGap ? 'Segera ambil dari bin gudang' : 'Display lengkap'}</span>
