@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cek Promo & Stok - Eiger Sumatera</title>
+  <title>Cek Promo Satuan - Eiger Sumatera</title>
   <style>
     :root {
       --eiger-orange: #ff5a00;
@@ -16,67 +16,57 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg-dark); color: #f3f4f6; margin: 0; padding: 16px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 560px; }
+    .container { width: 100%; max-width: 680px; }
 
-    .nav-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; background: #18191e; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark); }
-    .nav-link { text-align: center; padding: 10px 4px; border-radius: 7px; text-decoration: none; font-size: 12px; font-weight: 700; color: #9ca3af; transition: 0.2s; }
+    /* Navigasi 4 Menu Utama */
+    .nav-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; background: #18191e; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark); }
+    @media (max-width: 560px) { .nav-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .nav-link { text-align: center; padding: 10px 4px; border-radius: 7px; text-decoration: none; font-size: 11.5px; font-weight: 700; color: #9ca3af; transition: 0.2s; }
     .nav-link.active { background: var(--eiger-orange); color: #fff; }
     .nav-link:not(.active):hover { color: #fff; background: #24262e; }
-    
+
     .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--eiger-orange); padding-bottom: 12px; gap: 8px; }
-    .header h2 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
-    .sync-btn { background: #1f242d; color: #d1d5db; border: 1px solid #374151; padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .sync-btn.ready { background: #142e1e; color: var(--green); border-color: #225436; }
-    
-    .scan-box { margin: 18px 0; }
+    .header h2 { margin: 0; font-size: 17px; }
+    .btn-sync { background: #1f242e; color: #fdba74; border: 1px solid #3c302a; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    .scan-box { margin: 14px 0 12px; }
     .scan-box input {
-      width: 100%; padding: 16px; font-size: 20px; font-weight: 600;
+      width: 100%; padding: 15px; font-size: 18px; font-weight: 600;
       border-radius: 10px; border: 2px solid var(--eiger-orange);
-      background: var(--card-dark); color: #fff; text-align: center;
-      outline: none; letter-spacing: 1px;
+      background: var(--card-dark); color: #fff; text-align: center; outline: none;
     }
-    .scan-box input::placeholder { font-size: 15px; font-weight: 400; color: #6b7280; letter-spacing: 0; }
+    .scan-box input::placeholder { font-size: 13.5px; font-weight: 400; color: #6b7280; }
 
-    .card {
-      background: var(--card-dark); border-radius: 14px; padding: 20px;
-      border: 1px solid var(--border-dark); border-left: 6px solid var(--eiger-orange);
-      display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    .result-card {
+      display: none; background: var(--card-dark); border-radius: 12px; padding: 18px;
+      border: 1px solid var(--border-dark); border-left: 6px solid #4b5563;
     }
-    .badge-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .promo-tag { background: var(--eiger-orange); color: #fff; font-weight: 700; padding: 4px 10px; border-radius: 6px; font-size: 12px; text-transform: uppercase; }
-    .promo-normal { background: #374151; color: #d1d5db; }
-    .promo-max10 { background: var(--blue); color: #082f49; }
-    .cat-tag { font-size: 12px; color: #9ca3af; background: #262930; padding: 4px 8px; border-radius: 6px; }
+    .result-card.is-promo { border-left-color: var(--green); background: #16211b; }
+    .result-card.is-max10 { border-left-color: var(--blue); background: #151e26; }
+    .result-card.is-tier { border-left-color: var(--eiger-orange); background: #211915; }
+    .result-card.is-err { border-left-color: var(--red); background: #241616; }
 
-    .art-name { margin: 6px 0; font-size: 20px; font-weight: 700; line-height: 1.3; color: #fff; }
-    .art-code { color: #9ca3af; font-size: 13px; margin-bottom: 16px; }
+    .badge { display: inline-block; font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; margin-bottom: 10px; }
+    .badge-promo { background: var(--green); color: #052e16; }
+    .badge-max10 { background: var(--blue); color: #082f49; }
+    .badge-tier { background: var(--eiger-orange); color: #fff; }
+    .badge-normal { background: #374151; color: #d1d5db; }
+    .badge-err { background: var(--red); color: #450a0a; }
 
-    .price-box { background: #131418; padding: 14px; border-radius: 10px; border: 1px solid #262930; }
-    .price-normal { text-decoration: line-through; color: #9ca3af; font-size: 15px; }
-    .price-final { font-size: 32px; font-weight: 800; color: var(--green); margin-top: 2px; }
+    .item-name { font-size: 18px; font-weight: 800; color: #fff; margin: 4px 0 6px; }
+    .item-meta { font-size: 12.5px; color: #9ca3af; margin-bottom: 14px; }
 
-    .tier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-    .tier-card { background: #1b1d22; border: 1px solid #2c3038; border-radius: 8px; padding: 10px; }
-    .tier-card.highlight { background: #261710; border-color: var(--eiger-orange); }
-    .tier-title { font-size: 11px; color: #9ca3af; font-weight: 600; text-transform: uppercase; }
-    .tier-card.highlight .tier-title { color: #fdba74; }
-    .tier-price { font-size: 20px; font-weight: 800; color: var(--green); margin-top: 4px; }
+    .price-box { background: rgba(0,0,0,0.3); padding: 14px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .price-old { text-decoration: line-through; color: #9ca3af; font-size: 13px; }
+    .price-now { font-size: 26px; font-weight: 800; color: var(--green); }
+    .result-card.is-normal .price-now { color: #f3f4f6; }
+    .stock-info { font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 8px; background: #111215; }
 
-    .note-box {
-      display: none; background: #2a180d; border: 1px solid var(--eiger-orange);
-      padding: 12px; border-radius: 8px; margin-top: 14px;
-      font-size: 13.5px; color: #fed7aa; line-height: 1.5;
-    }
-
-    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-    .meta-item { background: #131418; padding: 12px; border-radius: 10px; border: 1px solid #262930; text-align: center; }
-    .meta-label { font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px; }
-    .meta-val { font-size: 18px; font-weight: 700; }
-
-    .error-box {
-      display: none; background: #2b1414; border: 1px solid var(--red);
-      color: #fecaca; padding: 16px; border-radius: 10px; text-align: center; font-size: 14px;
-    }
+    .tier-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+    .tier-item { background: #141519; border: 1px solid #2b2f38; padding: 10px; border-radius: 8px; text-align: center; }
+    .tier-lbl { font-size: 11px; color: #9ca3af; display: block; margin-bottom: 3px; }
+    .tier-val { font-size: 16px; font-weight: 800; color: var(--green); }
+    .note-box { margin-top: 12px; font-size: 12px; color: #d1d5db; background: rgba(255,255,255,0.04); padding: 8px 12px; border-radius: 6px; }
   </style>
 </head>
 <body>
@@ -86,101 +76,43 @@
     <a href="index.html" class="nav-link active">🔍 Cek Satuan</a>
     <a href="batch_scan.html" class="nav-link">📦 Cek Banyak</a>
     <a href="max_10.html" class="nav-link">🏷️ Max Disc 10%</a>
+    <a href="display_check.html" class="nav-link">🧩 Cek Display</a>
   </nav>
 
   <div class="header">
-    <h2>CEK PROMO & STOK TOKO</h2>
-    <button id="syncBtn" class="sync-btn" onclick="syncAllArticles(true)">⏳ Memuat...</button>
+    <h2>CEK PROMO SATUAN</h2>
+    <button id="syncBtn" class="btn-sync" onclick="syncDatabase(true)">⚡ Sync</button>
   </div>
 
   <div class="scan-box">
-    <input type="search" id="barcodeInput" name="barcode_scan_field" placeholder="Scan Barcode Honeywell / Ketik Article + Enter..." autofocus autocomplete="one-time-code" data-lpignore="true" data-form-type="other">
+    <input type="text" id="barcodeInput" name="q_satuan_scan" placeholder="Scan Barcode Honeywell / Ketik Article..." readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" spellcheck="false">
   </div>
 
-  <div id="errorBox" class="error-box"></div>
-
-  <div id="resultCard" class="card">
-    <div class="badge-row">
-      <span id="resPromo" class="promo-tag">PROMO</span>
-      <span id="resCat" class="cat-tag">-</span>
-    </div>
-    
-    <div id="resName" class="art-name">Nama Artikel</div>
-    <div id="resArticle" class="art-code">Article: -</div>
-
-    <div class="price-box">
-      <div id="resNormal" class="price-normal">Rp 0</div>
-      <div id="singlePriceBox">
-        <div id="resFinal" class="price-final">Rp 0</div>
-      </div>
-      <div id="tierPriceBox" class="tier-grid" style="display:none;">
-        <div class="tier-card">
-          <div class="tier-title">Beli 1 (Disc 30%)</div>
-          <div id="resTier1" class="tier-price">Rp 0</div>
-        </div>
-        <div class="tier-card highlight">
-          <div class="tier-title">Beli 2 (Disc 50%)</div>
-          <div id="resTier2" class="tier-price">Rp 0</div>
-        </div>
-      </div>
-    </div>
-
-    <div id="resNoteBox" class="note-box"></div>
-
-    <div class="meta-grid">
-      <div class="meta-item">
-        <span class="meta-label">Diskon Berlaku</span>
-        <span id="resDisc" class="meta-val" style="color: var(--eiger-orange);">0%</span>
-      </div>
-      <div class="meta-item">
-        <span class="meta-label">Available Stock (All Bin)</span>
-        <span id="resStock" class="meta-val">0 pcs</span>
-      </div>
-    </div>
-  </div>
+  <div id="resultCard" class="result-card"></div>
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbw-lZ1Y8igwikKnCRzAG_L5qoqdpErK_LHS69MgBgfIvTFvatRYHkbGyq9xwP1lEFsk/exec";
+  const API_URL = "https://script.google.com/macros/s/AKfycbwOPs1E88q-J6hkYaarwYftZqYYTHvYoxQk7HTwc8j8v9G_Zvyh-byk0pdHPLihJ5a-/exec";
   const STORAGE_KEY = "EIGER_PROMO_ALL_V3";
   const articleMap = new Map();
 
   const input = document.getElementById("barcodeInput");
+  const resultCard = document.getElementById("resultCard");
   const syncBtn = document.getElementById("syncBtn");
-  const card = document.getElementById("resultCard");
-  const errBox = document.getElementById("errorBox");
-  const noteBox = document.getElementById("resNoteBox");
 
-  function parseCompactRow(r) {
+  function parseRow(r) {
     if (r[5] === "N") {
       return {
-        article: r[0],
-        genericCode: r[1],
-        name: r[2],
-        category: r[3],
-        normalPrice: Number(r[4]) || 0,
-        promoStatus: "HARGA NORMAL",
-        discount: "0%",
-        finalPrice: Number(r[4]) || 0,
-        tier1Price: 0,
-        tier2Price: 0,
-        stock: Number(r[6]) || 0,
-        note: "-"
+        article: r[0], generic: r[1], name: r[2], category: r[3],
+        normalPrice: Number(r[4]) || 0, status: "HARGA NORMAL", disc: "0%",
+        finalPrice: Number(r[4]) || 0, tier1: 0, tier2: 0, stock: Number(r[6]) || 0, note: "-"
       };
     }
     return {
-      article: r[0],
-      genericCode: r[1],
-      name: r[2],
-      category: r[3],
-      normalPrice: Number(r[4]) || 0,
-      promoStatus: String(r[5] || "HARGA NORMAL").toUpperCase(),
-      discount: r[6] || "0%",
-      finalPrice: Number(r[7]) || 0,
-      tier1Price: Number(r[8]) || 0,
-      tier2Price: Number(r[9]) || 0,
-      stock: Number(r[10]) || 0,
-      note: r[11] || "-"
+      article: r[0], generic: r[1], name: r[2], category: r[3],
+      normalPrice: Number(r[4]) || 0, status: String(r[5] || "HARGA NORMAL").toUpperCase(),
+      disc: r[6] || "0%", finalPrice: Number(r[7]) || 0,
+      tier1: Number(r[8]) || 0, tier2: Number(r[9]) || 0, stock: Number(r[10]) || 0, note: r[11] || "-"
     };
   }
 
@@ -188,21 +120,18 @@
     articleMap.clear();
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
-      if (r && r[0]) {
-        articleMap.set(String(r[0]).trim().toUpperCase(), parseCompactRow(r));
-      }
+      if (r && r[0]) articleMap.set(String(r[0]).trim().toUpperCase(), parseRow(r));
     }
   }
 
-  function loadLocalCache() {
+  function loadCache() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && Array.isArray(parsed.data) && parsed.data.length > 0) {
+        if (parsed && Array.isArray(parsed.data)) {
           buildIndex(parsed.data);
-          syncBtn.textContent = `⚡ ${articleMap.size.toLocaleString("id-ID")} Art (${parsed.updatedAt || "OK"})`;
-          syncBtn.className = "sync-btn ready";
+          syncBtn.textContent = `⚡ ${parsed.updatedAt || "Siap"}`;
           return true;
         }
       }
@@ -210,143 +139,89 @@
     return false;
   }
 
-  async function syncAllArticles(manual = false) {
-    if (manual || articleMap.size === 0) {
-      syncBtn.textContent = "⏳ Sinkronisasi...";
-      syncBtn.className = "sync-btn";
-    }
+  async function syncDatabase(manual = false) {
+    if (manual || articleMap.size === 0) syncBtn.textContent = "⏳ Memuat...";
     try {
-      const url = manual ? `${API_URL}?refresh=1` : API_URL;
-      const res = await fetch(url);
+      const ref = manual ? "?refresh=1" : "";
+      const res = await fetch(`${API_URL}${ref}`);
       const json = await res.json();
       if (json.status === "success" && Array.isArray(json.data)) {
         buildIndex(json.data);
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            updatedAt: json.updatedAt,
-            data: json.data
-          }));
-        } catch (e) {}
-        syncBtn.textContent = `⚡ ${articleMap.size.toLocaleString("id-ID")} Art (${json.updatedAt || "Sync"})`;
-        syncBtn.className = "sync-btn ready";
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ updatedAt: json.updatedAt, data: json.data })); } catch (e) {}
+        syncBtn.textContent = `⚡ ${json.updatedAt || "Sync"}`;
       }
-    } catch (err) {
-      if (articleMap.size === 0) {
-        syncBtn.textContent = "❌ Gagal Sync (Klik Ulang)";
-      }
+    } catch (e) {
+      syncBtn.textContent = "❌ Ulangi Sync";
     }
   }
 
-  loadLocalCache();
-  syncAllArticles(false);
+  loadCache();
+  syncDatabase(false);
 
-  input.addEventListener("keypress", function(e) {
+  input.addEventListener("keypress", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      const code = input.value.trim().toUpperCase();
-      input.value = "";
-      if (code) searchLocal(code);
+      const q = input.value.trim().toUpperCase();
+      input.select();
+      if (q) renderResult(q);
     }
   });
 
-  document.addEventListener("click", (e) => {
-    if (e.target.tagName !== "INPUT" && e.target.tagName !== "A" && e.target.tagName !== "BUTTON") {
-      input.focus();
-    }
-  });
+  function formatRp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
 
-  function searchLocal(code) {
-    if (articleMap.size === 0) {
-      card.style.display = "none";
-      errBox.innerHTML = "Database Master Article sedang dimuat, tunggu beberapa detik lalu scan ulang.";
-      errBox.style.display = "block";
+  function formatDisc(v) {
+    const num = Number(v);
+    if (!isNaN(num)) return num > 0 && num < 1 ? Math.round(num * 100) + "%" : num + "%";
+    return String(v || "0%");
+  }
+
+  function renderResult(code) {
+    const d = articleMap.get(code);
+    resultCard.style.display = "block";
+
+    if (!d) {
+      resultCard.className = "result-card is-err";
+      resultCard.innerHTML = `<span class="badge badge-err">Tidak Ditemukan</span><div class="item-name">${code}</div><div class="item-meta">Article tidak terdaftar di Rekap_Aktif.</div>`;
       return;
     }
 
-    const found = articleMap.get(code);
-    if (found) {
-      renderItem(found);
-    } else {
-      card.style.display = "none";
-      errBox.innerHTML = `Article / Barcode <strong>${code}</strong> tidak ditemukan di Master Article.`;
-      errBox.style.display = "block";
-    }
-  }
+    const stockColor = d.stock > 0 ? "var(--green)" : "var(--red)";
+    const isTier = d.status === "DISCOUNT BERTINGKAT";
+    const isMax10 = d.status === "PROMO MAX 10%";
+    const isPromo = d.status !== "HARGA NORMAL";
 
-  function formatRupiah(num) {
-    return "Rp " + Number(num || 0).toLocaleString("id-ID");
-  }
+    let cardCls = "is-normal", badgeCls = "badge-normal", badgeTxt = "HARGA NORMAL";
+    if (isTier) { cardCls = "is-tier"; badgeCls = "badge-tier"; badgeTxt = "DISCOUNT BERTINGKAT (30% / 50%)"; }
+    else if (isMax10) { cardCls = "is-max10"; badgeCls = "badge-max10"; badgeTxt = "PROMO MAX 10%"; }
+    else if (isPromo) { cardCls = "is-promo"; badgeCls = "badge-promo"; badgeTxt = `${d.status} (${formatDisc(d.disc)})`; }
 
-  function formatDiscount(val) {
-    if (val === null || val === undefined || val === "") return "0%";
-    const num = Number(val);
-    if (!isNaN(num)) return num > 0 && num < 1 ? Math.round(num * 100) + "%" : num + "%";
-    return String(val);
-  }
+    resultCard.className = `result-card ${cardCls}`;
 
-  function renderItem(item) {
-    errBox.style.display = "none";
-
-    const promoEl = document.getElementById("resPromo");
-    promoEl.textContent = item.promoStatus;
-    if (item.promoStatus === "HARGA NORMAL") {
-      promoEl.className = "promo-tag promo-normal";
-    } else if (item.promoStatus === "PROMO MAX 10%") {
-      promoEl.className = "promo-tag promo-max10";
-    } else {
-      promoEl.className = "promo-tag";
+    let tierHtml = "";
+    if (isTier) {
+      const p30 = d.tier1 || Math.round(d.normalPrice * 0.7);
+      const p50 = d.tier2 || Math.round(d.normalPrice * 0.5);
+      tierHtml = `
+        <div class="tier-grid">
+          <div class="tier-item"><span class="tier-lbl">Beli 1 (Disc 30%)</span><span class="tier-val">${formatRp(p30)}</span></div>
+          <div class="tier-item"><span class="tier-lbl">Beli 2+ (Disc 50%)</span><span class="tier-val">${formatRp(p50)}</span></div>
+        </div>`;
     }
 
-    document.getElementById("resCat").textContent = item.category || "-";
-    document.getElementById("resName").textContent = item.name;
-    document.getElementById("resArticle").textContent = `Article: ${item.article}  |  Generic: ${item.genericCode || "-"}`;
-
-    const brutto = Number(item.normalPrice || 0);
-    const singleBox = document.getElementById("singlePriceBox");
-    const tierBox = document.getElementById("tierPriceBox");
-
-    if (item.promoStatus === "DISCOUNT BERTINGKAT") {
-      document.getElementById("resNormal").textContent = "Harga Brutto: " + formatRupiah(brutto);
-      singleBox.style.display = "none";
-      tierBox.style.display = "grid";
-
-      const net30 = Number(item.tier1Price) || Math.round(brutto * 0.7);
-      const net50 = Number(item.tier2Price) || Math.round(brutto * 0.5);
-      document.getElementById("resTier1").textContent = formatRupiah(net30);
-      document.getElementById("resTier2").textContent = formatRupiah(net50);
-    } else {
-      const isPromo = item.promoStatus !== "HARGA NORMAL";
-      document.getElementById("resNormal").textContent = isPromo ? "Harga Brutto: " + formatRupiah(brutto) : "";
-      tierBox.style.display = "none";
-      singleBox.style.display = "block";
-
-      // Proteksi agar harga akhir tidak pernah tampil Rp 0 jika Brutto > 0
-      let finalVal = Number(item.finalPrice) || 0;
-      if (finalVal <= 0 && brutto > 0) {
-        if (item.promoStatus === "PROMO MAX 10%") {
-          finalVal = Math.round(brutto * 0.9);
-        } else {
-          finalVal = brutto;
-        }
-      }
-      document.getElementById("resFinal").textContent = formatRupiah(finalVal);
-    }
-
-    document.getElementById("resDisc").textContent = formatDiscount(item.discount);
-    
-    const stockEl = document.getElementById("resStock");
-    const qty = Number(item.stock || 0);
-    stockEl.textContent = qty.toLocaleString("id-ID") + " pcs";
-    stockEl.style.color = qty > 0 ? "var(--green)" : "var(--red)";
-
-    if (item.note && item.note !== "-") {
-      noteBox.innerHTML = `💡 <strong>Info Mekanisme Promo:</strong><br>${item.note}`;
-      noteBox.style.display = "block";
-    } else {
-      noteBox.style.display = "none";
-    }
-
-    card.style.display = "block";
+    resultCard.innerHTML = `
+      <span class="badge ${badgeCls}">${badgeTxt}</span>
+      <div class="item-name">${d.name}</div>
+      <div class="item-meta">Article: <strong>${d.article}</strong> • Generic: <strong>${d.generic || "-"}</strong> • ${d.category || "-"}</div>
+      <div class="price-box">
+        <div>
+          ${isPromo ? `<div class="price-old">Brutto: ${formatRp(d.normalPrice)}</div>` : ""}
+          <div class="price-now">${formatRp(isPromo ? d.finalPrice : d.normalPrice)}</div>
+        </div>
+        <div class="stock-info" style="color:${stockColor};">Stok: ${d.stock.toLocaleString("id-ID")} pcs</div>
+      </div>
+      ${tierHtml}
+      ${d.note && d.note !== "-" ? `<div class="note-box">📝 ${d.note}</div>` : ""}
+    `;
   }
 </script>
 </body>
