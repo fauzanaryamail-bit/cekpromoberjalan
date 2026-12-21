@@ -83,10 +83,20 @@
     .type-btn.active-disc { background: rgba(255, 90, 0, 0.18); border: 2px solid var(--eiger-orange); color: #fdba74; }
     .type-btn.active-norm { background: rgba(56, 189, 248, 0.16); border: 2px solid var(--blue); color: #7dd3fc; }
 
-    .cat-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
+    /* Bar Filter MC 2 & MC 3 */
+    .filter-group-wrap { margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .filter-row-line { display: flex; align-items: center; gap: 8px; }
+    .filter-tag-lbl {
+      font-size: 10.5px; font-weight: 800; color: #9ca3af;
+      background: #181b22; border: 1px solid #2a303c;
+      padding: 5px 9px; border-radius: 6px; white-space: nowrap;
+    }
+    .cat-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; flex: 1; }
     .cat-bar::-webkit-scrollbar { display: none; }
-    .cat-chip { background: var(--card-dark); border: 1px solid var(--border-dark); color: #9ca3af; padding: 6px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .cat-chip { background: var(--card-dark); border: 1px solid var(--border-dark); color: #9ca3af; padding: 6px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: 0.15s; }
+    .cat-chip:hover { color: #fff; border-color: #4b5563; }
     .cat-chip.active { background: var(--eiger-orange); border-color: var(--eiger-orange); color: #fff; }
+    .cat-chip.active-mc3 { background: var(--amber); border-color: var(--amber); color: #18181b; }
 
     .mc2-section { margin-bottom: 22px; }
     .mc2-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; margin-bottom: 10px; background: #1a1e26; border-left: 4px solid var(--amber); border-radius: 8px; }
@@ -106,7 +116,7 @@
     .type-tier { background: rgba(255, 90, 0, 0.25); color: #fdba74; border: 1px solid rgba(255, 90, 0, 0.45); }
     .type-smds { background: rgba(74, 222, 128, 0.18); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.35); }
     .type-norm { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
-    .cat-label { font-size: 10.5px; font-weight: 700; color: #9ca3af; background: #232832; padding: 3px 8px; border-radius: 6px; }
+    .cat-label { font-size: 10.5px; font-weight: 700; color: #fde68a; background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.28); padding: 3px 8px; border-radius: 6px; }
 
     .model-title { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 10px; }
 
@@ -217,7 +227,17 @@
     </div>
   </div>
 
-  <div id="catBar" class="cat-bar"></div>
+  <!-- Bar Filter MC LV 2 & MC LV 3 -->
+  <div class="filter-group-wrap">
+    <div class="filter-row-line">
+      <span class="filter-tag-lbl">MC 2</span>
+      <div id="catBar" class="cat-bar"></div>
+    </div>
+    <div class="filter-row-line">
+      <span class="filter-tag-lbl">MC 3</span>
+      <div id="mc3Bar" class="cat-bar"></div>
+    </div>
+  </div>
 
   <div id="emptyState" class="empty-state"></div>
   <div id="sectionsContainer"></div>
@@ -231,12 +251,14 @@
   let genericGroups = [];
   let activeType = "DISCOUNT";
   let activeMc2 = "SEMUA";
+  let activeMc3 = "SEMUA";
   let onlyUninstalled = true;
 
   const searchInput = document.getElementById("searchInput");
   const sectionsContainer = document.getElementById("sectionsContainer");
   const emptyState = document.getElementById("emptyState");
   const catBar = document.getElementById("catBar");
+  const mc3Bar = document.getElementById("mc3Bar");
   const gapCount = document.getElementById("gapCount");
   const syncBtn = document.getElementById("syncBtn");
   const modeSubtitle = document.getElementById("modeSubtitle");
@@ -320,7 +342,6 @@
       const lv3 = String(r[4] || "-").trim().toUpperCase();
       const promoTag = String(r[11] || "").trim().toUpperCase();
 
-      // Mode DISCOUNT hanya menampilkan item yang terdaftar di List_Up_to_SMDS / List_Discount_bertingkat
       if (targetMode === "DISCOUNT" && !promoTag) continue;
 
       const dispQty = targetMode === "DISCOUNT" ? (Number(r[5]) || 0) : (Number(r[8]) || 0);
@@ -376,7 +397,7 @@
     document.getElementById("cnt-norm").textContent = normRel.length;
 
     genericGroups = activeType === "DISCOUNT" ? discGroups : normGroups;
-    renderMc2Chips();
+    renderCategoryChips();
     applyFilters();
   }
 
@@ -390,13 +411,25 @@
     refreshView();
   }
 
-  function renderMc2Chips() {
-    const mc2s = ["SEMUA", ...new Set(genericGroups.map(g => g.mc2).filter(c => c && c !== "-"))];
+  function renderCategoryChips() {
+    const basePool = onlyUninstalled
+      ? genericGroups.filter(g => g.missingVariants.length > 0)
+      : genericGroups;
+
+    // Chip MC LV 2
+    const mc2s = ["SEMUA", ...new Set(basePool.map(g => g.mc2).filter(c => c && c !== "-")).values()].sort((a, b) => a === "SEMUA" ? -1 : (b === "SEMUA" ? 1 : a.localeCompare(b)));
     if (!mc2s.includes(activeMc2)) activeMc2 = "SEMUA";
     catBar.innerHTML = mc2s.map(c => `<button class="cat-chip ${c === activeMc2 ? 'active' : ''}" onclick="selectMc2('${c}')">${c}</button>`).join("");
+
+    // Chip MC LV 3 (menyesuaikan MC LV 2 yang sedang dipilih)
+    const mc2FilteredPool = activeMc2 === "SEMUA" ? basePool : basePool.filter(g => g.mc2 === activeMc2);
+    const mc3s = ["SEMUA", ...new Set(mc2FilteredPool.map(g => g.lv3).filter(c => c && c !== "-")).values()].sort((a, b) => a === "SEMUA" ? -1 : (b === "SEMUA" ? 1 : a.localeCompare(b)));
+    if (!mc3s.includes(activeMc3)) activeMc3 = "SEMUA";
+    mc3Bar.innerHTML = mc3s.map(c => `<button class="cat-chip ${c === activeMc3 ? 'active-mc3' : ''}" onclick="selectMc3('${c}')">${c}</button>`).join("");
   }
 
-  function selectMc2(mc2) { activeMc2 = mc2; renderMc2Chips(); applyFilters(); }
+  function selectMc2(mc2) { activeMc2 = mc2; renderCategoryChips(); applyFilters(); }
+  function selectMc3(mc3) { activeMc3 = mc3; renderCategoryChips(); applyFilters(); }
 
   function toggleOnlyGap() {
     onlyUninstalled = !onlyUninstalled;
@@ -484,9 +517,10 @@
     const q = searchInput.value.trim().toUpperCase();
     const filtered = genericGroups.filter(grp => {
       if (activeMc2 !== "SEMUA" && grp.mc2 !== activeMc2) return false;
+      if (activeMc3 !== "SEMUA" && grp.lv3 !== activeMc3) return false;
       if (onlyUninstalled && grp.missingVariants.length === 0) return false;
       if (!q) return true;
-      return grp.generic.includes(q) || grp.title.includes(q) || grp.mc2.includes(q) || grp.missingVariants.some(v => v.article.includes(q) || v.fullName.toUpperCase().includes(q) || v.color.includes(q)) || grp.displayedVariants.some(v => v.article.includes(q) || v.fullName.toUpperCase().includes(q) || v.color.includes(q));
+      return grp.generic.includes(q) || grp.title.includes(q) || grp.mc2.includes(q) || grp.lv3.includes(q) || grp.missingVariants.some(v => v.article.includes(q) || v.fullName.toUpperCase().includes(q) || v.color.includes(q)) || grp.displayedVariants.some(v => v.article.includes(q) || v.fullName.toUpperCase().includes(q) || v.color.includes(q));
     });
 
     gapCount.textContent = `${filtered.length} Generic`;
