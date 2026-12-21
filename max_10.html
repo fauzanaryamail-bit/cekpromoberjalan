@@ -18,145 +18,61 @@
     body { background: var(--bg-dark); color: #f3f4f6; margin: 0; padding: 16px; display: flex; justify-content: center; }
     .container { width: 100%; max-width: 1120px; }
 
-    /* Navigasi 3 Tab */
-    .nav-tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      max-width: 560px; margin: 0 auto 16px;
-      background: #16181d; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark);
-    }
-    .nav-link { text-align: center; padding: 10px 4px; border-radius: 7px; text-decoration: none; font-size: 12px; font-weight: 700; color: #9ca3af; transition: 0.2s; }
+    /* Navigasi 4 Menu Utama */
+    .nav-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-width: 680px; margin: 0 auto 16px; background: #16181d; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark); }
+    @media (max-width: 560px) { .nav-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .nav-link { text-align: center; padding: 10px 4px; border-radius: 7px; text-decoration: none; font-size: 11.5px; font-weight: 700; color: #9ca3af; transition: 0.2s; }
     .nav-link.active { background: var(--eiger-orange); color: #fff; }
     .nav-link:not(.active):hover { color: #fff; background: #22262f; }
 
-    /* Header & Search */
-    .top-panel {
-      background: linear-gradient(135deg, #1b1f27 0%, #14171d 100%);
-      border: 1px solid var(--border-dark);
-      border-top: 3px solid var(--eiger-orange);
-      border-radius: 14px;
-      padding: 18px 20px;
-      margin-bottom: 14px;
-    }
-    .header-row {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
-    }
-    .title-wrap h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0.3px; color: #fff; }
+    .top-panel { background: linear-gradient(135deg, #1b1f27 0%, #14171d 100%); border: 1px solid var(--border-dark); border-top: 3px solid var(--eiger-orange); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .title-wrap h1 { margin: 0; font-size: 18px; font-weight: 800; color: #fff; }
     .title-wrap p { margin: 3px 0 0; font-size: 12px; color: #9ca3af; }
 
     .stats-row { display: flex; gap: 8px; align-items: center; }
-    .stat-pill {
-      background: #222731; border: 1px solid #323946; color: #e5e7eb;
-      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700;
-    }
+    .stat-pill { background: #222731; border: 1px solid #323946; color: #e5e7eb; padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; }
     .stat-pill.accent { background: rgba(255, 90, 0, 0.14); border-color: rgba(255, 90, 0, 0.45); color: #fdba74; cursor: pointer; }
 
-    .controls-row {
-      display: grid; grid-template-columns: 1fr auto; gap: 10px;
-    }
+    .controls-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
     @media (max-width: 640px) { .controls-row { grid-template-columns: 1fr; } }
 
-    .search-input {
-      width: 100%; padding: 13px 16px; font-size: 15px; font-weight: 600;
-      border-radius: 10px; border: 2px solid var(--eiger-orange);
-      background: #0f1115; color: #fff; outline: none;
-    }
+    .search-input { width: 100%; padding: 13px 16px; font-size: 15px; font-weight: 600; border-radius: 10px; border: 2px solid var(--eiger-orange); background: #0f1115; color: #fff; outline: none; }
     .search-input::placeholder { font-weight: 400; color: #6b7280; }
 
-    .toggle-stock-btn {
-      background: #1f242e; border: 1px solid #343b48; color: #d1d5db;
-      padding: 0 14px; min-height: 44px; border-radius: 10px;
-      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
-    }
+    .toggle-stock-btn { background: #1f242e; border: 1px solid #343b48; color: #d1d5db; padding: 0 14px; min-height: 44px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .toggle-stock-btn.active { background: #132d1e; border-color: #25603e; color: var(--green); }
 
-    /* Filter Chip MC 2 */
-    .cat-bar {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
-      scrollbar-width: none;
-    }
+    .cat-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
     .cat-bar::-webkit-scrollbar { display: none; }
-    .cat-chip {
-      background: var(--card-dark); border: 1px solid var(--border-dark); color: #9ca3af;
-      padding: 6px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 700;
-      cursor: pointer; white-space: nowrap; transition: 0.15s;
-    }
+    .cat-chip { background: var(--card-dark); border: 1px solid var(--border-dark); color: #9ca3af; padding: 6px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .cat-chip.active { background: var(--eiger-orange); border-color: var(--eiger-orange); color: #fff; }
 
-    .tips-banner {
-      background: rgba(251, 191, 36, 0.08);
-      border: 1px solid rgba(251, 191, 36, 0.3);
-      color: #fde68a;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 12.5px;
-      margin-bottom: 16px;
-      display: flex; align-items: center; gap: 8px;
-    }
+    .tips-banner { background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.3); color: #fde68a; border-radius: 10px; padding: 10px 14px; font-size: 12.5px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
 
-    /* Seksi Kelompok per MC 2 */
     .mc2-section { margin-bottom: 22px; }
-    .mc2-header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 12px; margin-bottom: 10px;
-      background: #1a1e26; border-left: 4px solid var(--eiger-orange);
-      border-radius: 8px;
-    }
-    .mc2-title { font-size: 13.5px; font-weight: 800; color: #fdba74; letter-spacing: 0.5px; }
+    .mc2-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; margin-bottom: 10px; background: #1a1e26; border-left: 4px solid var(--eiger-orange); border-radius: 8px; }
+    .mc2-title { font-size: 13.5px; font-weight: 800; color: #fdba74; }
     .mc2-badge { font-size: 11.5px; font-weight: 700; color: #9ca3af; }
 
-    .catalog-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-    }
+    .catalog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     @media (max-width: 960px) { .catalog-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 600px) { .catalog-grid { grid-template-columns: 1fr; } }
 
-    .gen-card {
-      background: var(--card-dark);
-      border: 1px solid var(--border-dark);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.15s, border-color 0.15s;
-    }
+    .gen-card { background: var(--card-dark); border: 1px solid var(--border-dark); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
     .gen-card:hover { border-color: #4b5563; background: var(--card-hover); }
     .gen-card.matched { border: 2px solid var(--eiger-orange); background: #221914; }
 
-    .card-head {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 6px; margin-bottom: 10px;
-    }
-    .num-gen {
-      font-size: 11px; font-weight: 800; color: #fdba74;
-      background: rgba(255, 90, 0, 0.14); padding: 3px 8px; border-radius: 6px;
-    }
-    .cat-label {
-      font-size: 10.5px; font-weight: 700; color: #9ca3af;
-      background: #232832; padding: 3px 8px; border-radius: 6px;
-      max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .num-gen { font-size: 11px; font-weight: 800; color: #fdba74; background: rgba(255, 90, 0, 0.14); padding: 3px 8px; border-radius: 6px; }
+    .cat-label { font-size: 10.5px; font-weight: 700; color: #9ca3af; background: #232832; padding: 3px 8px; border-radius: 6px; max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    .model-title {
-      font-size: 15.5px; font-weight: 800; color: #ffffff;
-      line-height: 1.35; margin-bottom: 12px;
-    }
-
-    .card-foot {
-      display: flex; justify-content: space-between; align-items: center;
-      padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.06);
-    }
+    .model-title { font-size: 15.5px; font-weight: 800; color: #ffffff; line-height: 1.35; margin-bottom: 12px; }
+    .card-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.06); }
     .sku-count { font-size: 11.5px; font-weight: 600; color: #9ca3af; }
     .stock-tag { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 6px; background: #101216; }
 
-    .empty-state {
-      text-align: center; padding: 32px 16px; background: var(--card-dark);
-      border: 1px solid var(--border-dark); border-radius: 12px;
-      color: #9ca3af; font-size: 14px; display: none;
-    }
+    .empty-state { text-align: center; padding: 32px 16px; background: var(--card-dark); border: 1px solid var(--border-dark); border-radius: 12px; color: #9ca3af; font-size: 14px; display: none; }
   </style>
 </head>
 <body>
@@ -166,6 +82,7 @@
     <a href="index.html" class="nav-link">🔍 Cek Satuan</a>
     <a href="batch_scan.html" class="nav-link">📦 Cek Banyak</a>
     <a href="max_10.html" class="nav-link active">🏷️ Max Disc 10%</a>
+    <a href="display_check.html" class="nav-link">🧩 Cek Display</a>
   </nav>
 
   <div class="top-panel">
@@ -181,7 +98,7 @@
     </div>
 
     <div class="controls-row">
-      <input type="text" id="searchInput" class="search-input" name="q_max10_catalog" placeholder="Scan Barcode Honeywell / Ketik Generic, MC 2, atau Nama..." readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <input type="text" id="searchInput" class="search-input" name="q_max10_catalog" placeholder="Scan Barcode Honeywell / Ketik Generic, MC 2, atau Nama..." readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" spellcheck="false">
       <button id="stockFilterBtn" class="toggle-stock-btn" onclick="toggleReadyStock()">✅ Stok Ready Saja</button>
     </div>
   </div>
@@ -198,7 +115,7 @@
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbw-lZ1Y8igwikKnCRzAG_L5qoqdpErK_LHS69MgBgfIvTFvatRYHkbGyq9xwP1lEFsk/exec";
+  const API_URL = "https://script.google.com/macros/s/AKfycbwOPs1E88q-J6hkYaarwYftZqYYTHvYoxQk7HTwc8j8v9G_Zvyh-byk0pdHPLihJ5a-/exec";
   const CACHE_KEY = "EIGER_MAX10_16COL_V9";
 
   let genericList = [];
@@ -219,7 +136,6 @@
 
   function buildCatalog(rows) {
     const groupMap = new Map();
-
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
       if (!r || !r[0]) continue;
@@ -231,22 +147,11 @@
       const mc2 = String(r[7] || "LAINNYA").trim().toUpperCase();
 
       if (!groupMap.has(gen)) {
-        groupMap.set(gen, {
-          generic: gen,
-          title: getModelTitle(fullName, gen),
-          mc2: mc2,
-          lv3: lv3,
-          totalStock: 0,
-          variants: []
-        });
+        groupMap.set(gen, { generic: gen, title: getModelTitle(fullName, gen), mc2: mc2, lv3: lv3, totalStock: 0, variants: [] });
       }
-
       const grp = groupMap.get(gen);
       grp.totalStock += stock;
-      grp.variants.push({
-        article: art,
-        fullName: fullName
-      });
+      grp.variants.push({ article: art, fullName: fullName });
     }
 
     genericList = Array.from(groupMap.values()).sort((a, b) => {
@@ -261,21 +166,13 @@
 
   function renderMc2Chips() {
     const mc2s = ["SEMUA", ...new Set(genericList.map(g => g.mc2).filter(c => c && c !== "-"))];
-    catBar.innerHTML = mc2s.map(c => `
-      <button class="cat-chip ${c === activeMc2 ? 'active' : ''}" onclick="selectMc2('${c}')">${c}</button>
-    `).join("");
+    catBar.innerHTML = mc2s.map(c => `<button class="cat-chip ${c === activeMc2 ? 'active' : ''}" onclick="selectMc2('${c}')">${c}</button>`).join("");
   }
 
-  function selectMc2(mc2) {
-    activeMc2 = mc2;
-    renderMc2Chips();
-    applyFilters();
-  }
-
+  function selectMc2(mc2) { activeMc2 = mc2; renderMc2Chips(); applyFilters(); }
   function toggleReadyStock() {
     onlyReadyStock = !onlyReadyStock;
-    const btn = document.getElementById("stockFilterBtn");
-    btn.classList.toggle("active", onlyReadyStock);
+    document.getElementById("stockFilterBtn").classList.toggle("active", onlyReadyStock);
     applyFilters();
   }
 
@@ -295,17 +192,13 @@
   }
 
   async function syncMax10(manual = false) {
-    if (manual || genericList.length === 0) {
-      syncBtn.textContent = "⏳ Memuat...";
-    }
+    if (manual || genericList.length === 0) syncBtn.textContent = "⏳ Memuat...";
     try {
       const ref = manual ? "&refresh=1" : "";
       const res = await fetch(`${API_URL}?mode=max10${ref}`);
       const json = await res.json();
       if (json.status === "success" && Array.isArray(json.data)) {
-        try {
-          localStorage.setItem(CACHE_KEY, JSON.stringify({ updatedAt: json.updatedAt, data: json.data }));
-        } catch (e) {}
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ updatedAt: json.updatedAt, data: json.data })); } catch (e) {}
         buildCatalog(json.data);
         syncBtn.textContent = `⚡ ${json.updatedAt || "Sync"}`;
       }
@@ -319,40 +212,26 @@
 
   searchInput.addEventListener("input", () => applyFilters());
   searchInput.addEventListener("keypress", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      applyFilters();
-      searchInput.select();
-    }
+    if (e.key === "Enter") { e.preventDefault(); applyFilters(); searchInput.select(); }
   });
 
   function applyFilters() {
     const q = searchInput.value.trim().toUpperCase();
-
     const filtered = genericList.filter(grp => {
       if (activeMc2 !== "SEMUA" && grp.mc2 !== activeMc2) return false;
       if (onlyReadyStock && grp.totalStock <= 0) return false;
       if (!q) return true;
-      return (
-        grp.generic.includes(q) ||
-        grp.title.includes(q) ||
-        grp.mc2.includes(q) ||
-        grp.lv3.includes(q) ||
-        grp.variants.some(v => v.article.includes(q) || v.fullName.toUpperCase().includes(q))
-      );
+      return grp.generic.includes(q) || grp.title.includes(q) || grp.mc2.includes(q) || grp.lv3.includes(q) || grp.variants.some(v => v.article.includes(q) || v.fullName.toUpperCase().includes(q));
     });
 
     if (filtered.length === 0) {
       sectionsContainer.innerHTML = "";
-      emptyState.innerHTML = q
-        ? `❌ Artikel / Generic "<strong>${q}</strong>" tidak masuk dalam daftar Max Disc 10%.`
-        : "Tidak ada artikel pada filter MC 2 / stok ini.";
+      emptyState.innerHTML = q ? `❌ Artikel / Generic "<strong>${q}</strong>" tidak masuk dalam daftar Max Disc 10%.` : "Tidak ada artikel pada filter MC 2 / stok ini.";
       emptyState.style.display = "block";
       return;
     }
 
     emptyState.style.display = "none";
-
     const byMc2 = new Map();
     filtered.forEach(grp => {
       if (!byMc2.has(grp.mc2)) byMc2.set(grp.mc2, []);
@@ -367,7 +246,6 @@
       const cardsHtml = items.map(grp => {
         globalCounter++;
         const stockColor = grp.totalStock > 0 ? "var(--green)" : "var(--red)";
-
         return `
           <div class="gen-card ${isQueryMatch ? 'matched' : ''}">
             <div>
@@ -384,14 +262,7 @@
           </div>`;
       }).join("");
 
-      html += `
-        <section class="mc2-section">
-          <div class="mc2-header">
-            <span class="mc2-title">📂 MC 2: ${mc2Name}</span>
-            <span class="mc2-badge">${items.length} Generic</span>
-          </div>
-          <div class="catalog-grid">${cardsHtml}</div>
-        </section>`;
+      html += `<section class="mc2-section"><div class="mc2-header"><span class="mc2-title">📂 MC 2: ${mc2Name}</span><span class="mc2-badge">${items.length} Generic</span></div><div class="catalog-grid">${cardsHtml}</div></section>`;
     });
 
     sectionsContainer.innerHTML = html;
