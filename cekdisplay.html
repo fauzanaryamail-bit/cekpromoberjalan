@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cek Size Belum Display - Eiger Sumatera</title>
+  <style>
+    :root {
+      --eiger-orange: #ff5a00;
+      --bg-dark: #0e1013;
+      --card-dark: #171a20;
+      --border-dark: #282d37;
+      --green: #4ade80;
+      --red: #f87171;
+      --amber: #fbbf24;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg-dark); color: #f3f4f6; margin: 0; padding: 16px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 1120px; }
+
+    /* Navigasi 4 Menu Utama */
+    .nav-tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      max-width: 680px; margin: 0 auto 16px;
+      background: #16181d; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark);
+    }
+    @media (max-width: 560px) { .nav-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .nav-link { text-align: center; padding: 10px 4px; border-radius: 7px; text-decoration: none; font-size: 11.5px; font-weight: 700; color: #9ca3af; transition: 0.2s; }
+    .nav-link.active { background: var(--eiger-orange); color: #fff; }
+    .nav-link:not(.active):hover { color: #fff; background: #22262f; }
+
+    .top-panel {
+      background: linear-gradient(135deg, #1b1f27 0%, #14171d 100%);
+      border: 1px solid var(--border-dark);
+      border-top: 3px solid var(--amber);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .header-row {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .title-wrap h1 { margin: 0; font-size: 18px; font-weight: 800; color: #fff; }
+    .title-wrap p { margin: 3px 0 0; font-size: 12px; color: #9ca3af; }
+
+    .stats-row { display: flex; gap: 8px; align-items: center; }
+    .stat-pill {
+      background: #222731; border: 1px solid #323946; color: #e5e7eb;
+      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    }
+    .stat-pill.accent { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; cursor: pointer; }
+
+    .controls-row {
+      display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 12px;
+    }
+    @media (max-width: 640px) { .controls-row { grid-template-columns: 1fr; } }
+
+    .search-input {
+      width: 100%; padding: 13px 16px; font-size: 15px; font-weight: 600;
+      border-radius: 10px; border: 2px solid var(--amber);
+      background: #0f1115; color: #fff; outline: none;
+    }
+    .search-input::placeholder { font-weight: 400; color: #6b7280; }
+
+    .toggle-btn {
+      background: #2b2110; border: 1px solid #784f13; color: #fde68a;
+      padding: 0 14px; min-height: 44px; border-radius: 10px;
+      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .toggle-btn.off { background: #1f242e; border-color: #343b48; color: #9ca3af; }
+
+    /* 2 Pilihan Mode Pengecekan: Barang Discount vs Barang Normal */
+    .type-filter-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 600px) { .type-filter-bar { grid-template-columns: 1fr; } }
+    .type-btn {
+      background: #101216; border: 1px solid #2c313d; color: #9ca3af;
+      padding: 11px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; text-align: center; transition: 0.15s;
+    }
+    .type-btn small { display: block; font-size: 10.5px; font-weight: 500; margin-top: 2px; opacity: 0.85; }
+    .type-btn:hover { color: #fff; border-color: #4b5563; }
+    .type-btn.active-disc { background: rgba(255, 90, 0, 0.18); border: 2px solid var(--eiger-orange); color: #fdba74; }
+    .type-btn.active-norm { background: rgba(56, 189, 248, 0.16); border: 2px solid var(--blue); color: #7dd3fc; }
+
+    .cat-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-chip { background: var(--card-dark); border: 1px solid var(--border-dark); color: #9ca3af; padding: 6px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .cat-chip.active { background: var(--eiger-orange); border-color: var(--eiger-orange); color: #fff; }
+
+    .mc2-section { margin-bottom: 22px; }
+    .mc2-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; margin-bottom: 10px; background: #1a1e26; border-left: 4px solid var(--amber); border-radius: 8px; }
+    .mc2-title { font-size: 13.5px; font-weight: 800; color: #fde68a; }
+    .mc2-badge { font-size: 11.5px; font-weight: 700; color: #9ca3af; }
+
+    .catalog-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (max-width: 760px) { .catalog-grid { grid-template-columns: 1fr; } }
+
+    .gen-card { background: var(--card-dark); border: 1px solid var(--border-dark); border-radius: 12px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; }
+    .gen-card.has-gap { border-left: 5px solid var(--amber); }
+
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .head-left { display: flex; align-items: center; gap: 6px; }
+    .num-gen { font-size: 11px; font-weight: 800; color: #fdba74; background: rgba(255, 90, 0, 0.14); padding: 3px 8px; border-radius: 6px; }
+    .type-pill { font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 5px; }
+    .type-disc { background: rgba(255, 90, 0, 0.22); color: #fdba74; }
+    .type-norm { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .cat-label { font-size: 10.5px; font-weight: 700; color: #9ca3af; background: #232832; padding: 3px 8px; border-radius: 6px; }
+
+    .model-title { font-size: 15.5px; font-weight: 800; color: #fff; margin-bottom: 10px; }
+
+    .group-label { font-size: 11px; font-weight: 700; text-transform: uppercase; margin: 8px 0 5px; display: block; }
+    .lbl-missing { color: var(--amber); }
+    .lbl-ok { color: var(--green); }
+
+    .pill-wrap { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+    .size-pill { font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: 600; }
+    .pill-missing { background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.5); color: #fef08a; }
+    .pill-ok { background: rgba(74, 222, 128, 0.08); border: 1px solid rgba(74, 222, 128, 0.28); color: #86efac; }
+
+    .card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.06); font-size: 11.5px; color: #9ca3af; }
+    .empty-state { text-align: center; padding: 32px 16px; background: var(--card-dark); border: 1px solid var(--border-dark); border-radius: 12px; color: #9ca3af; font-size: 14px; display: none; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <nav class="nav-tabs">
+    <a href="index.html" class="nav-link">🔍 Cek Satuan</a>
+    <a href="batch_scan.html" class="nav-link">📦 Cek Banyak</a>
+    <a href="max_10.html" class="nav-link">🏷️ Max Disc 10%</a>
+    <a href="display_check.html" class="nav-link active">🧩 Cek Display</a>
+  </nav>
+
+  <div class="top-panel">
+    <div class="header-row">
+      <div class="title-wrap">
+        <h1>MONITOR SIZE BELUM TERPASANG</h1>
+        <p id="modeSubtitle">Pengecekan Barang Discount: Sales Area S[A/B/C/E/F/H]-05-00-00 vs Gudang WD-01 & WD-02</p>
+      </div>
+      <div class="stats-row">
+        <span id="gapCount" class="stat-pill">0 Generic</span>
+        <button id="syncBtn" class="stat-pill accent" onclick="syncDisplay(true)">⚡ Sync Bin</button>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <input type="text" id="searchInput" class="search-input" name="q_display_check" placeholder="Scan Barcode Produk di Rak / Ketik Generic atau Nama..." readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" spellcheck="false">
+      <button id="onlyGapBtn" class="toggle-btn" onclick="toggleOnlyGap()">⚠️ Hanya Belum Display</button>
+    </div>
+
+    <!-- 2 Pilihan Mode Terpisah: Barang Discount vs Barang Normal -->
+    <div class="type-filter-bar">
+      <button id="btn-DISCOUNT" class="type-btn active-disc" onclick="setTypeFilter('DISCOUNT')">
+        🔥 Barang Discount (<span id="cnt-disc">0</span>)
+        <small>Sales: S[ABCEFH]-05-00-00 • Whs: WD-01 / WD-02</small>
+      </button>
+      <button id="btn-NORMAL" class="type-btn" onclick="setTypeFilter('NORMAL')">
+        ⚪ Barang Normal (<span id="cnt-norm">0</span>)
+        <small>Sales: S[ABCEFH]-0[1-4]-00-00 • Whs: Selain WD-01/02</small>
+      </button>
+    </div>
+  </div>
+
+  <div id="catBar" class="cat-bar"></div>
+
+  <div id="emptyState" class="empty-state"></div>
+  <div id="sectionsContainer"></div>
+</div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbwOPs1E88q-J6hkYaarwYftZqYYTHvYoxQk7HTwc8j8v9G_Zvyh-byk0pdHPLihJ5a-/exec";
+  const CACHE_KEY = "EIGER_DISPLAY_GAP_V15";
+
+  let rawRows = [];
+  let genericGroups = [];
+  let activeType = "DISCOUNT";
+  let activeMc2 = "SEMUA";
+  let onlyUninstalled = true;
+
+  const searchInput = document.getElementById("searchInput");
+  const sectionsContainer = document.getElementById("sectionsContainer");
+  const emptyState = document.getElementById("emptyState");
+  const catBar = document.getElementById("catBar");
+  const gapCount = document.getElementById("gapCount");
+  const syncBtn = document.getElementById("syncBtn");
+  const modeSubtitle = document.getElementById("modeSubtitle");
+
+  function getModelTitle(fullName, genCode) {
+    if (!fullName) return genCode;
+    return String(fullName).split(",")[0].trim().toUpperCase();
+  }
+
+  function buildGroupsForMode(rows, targetMode) {
+    const map = new Map();
+
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (!r || !r[0]) continue;
+
+      const art = String(r[0]).trim().toUpperCase();
+      const gen = String(r[1] || art.substring(0, 9)).trim().toUpperCase();
+      const fullName = String(r[2] || art).trim();
+      const lv2 = String(r[3] || "LAINNYA").trim().toUpperCase();
+      const lv3 = String(r[4] || "-").trim().toUpperCase();
+
+      const dispQty = targetMode === "DISCOUNT" ? (Number(r[5]) || 0) : (Number(r[8]) || 0);
+      const whsQty  = targetMode === "DISCOUNT" ? (Number(r[6]) || 0) : (Number(r[9]) || 0);
+      const whsBins = targetMode === "DISCOUNT" ? String(r[7] || "-").trim() : String(r[10] || "-").trim();
+
+      if (dispQty === 0 && whsQty === 0) continue;
+
+      if (!map.has(gen)) {
+        map.set(gen, {
+          generic: gen,
+          title: getModelTitle(fullName, gen),
+          mc2: lv2,
+          lv3: lv3,
+          missingVariants: [],
+          displayedVariants: []
+        });
+      }
+
+      const grp = map.get(gen);
+      const parts = fullName.split(",");
+      const varLabel = parts.length > 1 ? parts.slice(1).join(",").trim() : art.slice(-3);
+      const itemObj = { article: art, fullName: fullName, label: varLabel, disp: dispQty, whs: whsQty, bins: whsBins };
+
+      if (whsQty > 0 && dispQty === 0) grp.missingVariants.push(itemObj);
+      else if (dispQty > 0) grp.displayedVariants.push(itemObj);
+    }
+
+    return Array.from(map.values()).sort((a, b) => {
+      const cmpMc2 = a.mc2.localeCompare(b.mc2);
+      return cmpMc2 !== 0 ? cmpMc2 : a.title.localeCompare(b.title);
+    });
+  }
+
+  function refreshView() {
+    const discGroups = buildGroupsForMode(rawRows, "DISCOUNT");
+    const normGroups = buildGroupsForMode(rawRows, "NORMAL");
+
+    const discRel = onlyUninstalled ? discGroups.filter(g => g.missingVariants.length > 0) : discGroups;
+    const normRel = onlyUninstalled ? normGroups.filter(g => g.missingVariants.length > 0) : normGroups;
+
+    document.getElementById("cnt-disc").textContent = discRel.length;
+    document.getElementById("cnt-norm").textContent = normRel.length;
+
+    genericGroups = activeType === "DISCOUNT" ? discGroups : normGroups;
+    renderMc2Chips();
+    applyFilters();
+  }
+
+  function setTypeFilter(type) {
+    activeType = type;
+    document.getElementById("btn-DISCOUNT").className = "type-btn" + (type === "DISCOUNT" ? " active-disc" : "");
+    document.getElementById("btn-NORMAL").className   = "type-btn" + (type === "NORMAL"   ? " active-norm" : "");
+    modeSubtitle.textContent = type === "DISCOUNT"
+      ? "Pengecekan Barang Discount: Sales Area S[A/B/C/E/F/H]-05-00-00 vs Gudang WD-01 & WD-02"
+      : "Pengecekan Barang Normal: Sales Area S[A/B/C/E/F/H]-0[1/2/3/4]-00-00 vs Gudang (Selain WD-01/02)";
+    refreshView();
+  }
+
+  function renderMc2Chips() {
+    const mc2s = ["SEMUA", ...new Set(genericGroups.map(g => g.mc2).filter(c => c && c !== "-"))];
+    if (!mc2s.includes(activeMc2)) activeMc2 = "SEMUA";
+    catBar.innerHTML = mc2s.map(c => `<button class="cat-chip ${c === activeMc2 ? 'active' : ''}" onclick="selectMc2('${c}')">${c}</button>`).join("");
+  }
+
+  function selectMc2(mc2) { activeMc2 = mc2; renderMc2Chips(); applyFilters(); }
+
+  function toggleOnlyGap() {
+    onlyUninstalled = !onlyUninstalled;
+    const btn = document.getElementById("onlyGapBtn");
+    btn.classList.toggle("off", !onlyUninstalled);
+    btn.textContent = onlyUninstalled ? "⚠️ Hanya Belum Display" : "📋 Tampilkan Semua Generic";
+    refreshView();
+  }
+
+  function loadCache() {
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.data) && parsed.data.length > 0) {
+          rawRows = parsed.data;
+          refreshView();
+          syncBtn.textContent = `⚡ ${parsed.updatedAt || "Siap"}`;
+          return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  async function syncDisplay(manual = false) {
+    if (manual || rawRows.length === 0) syncBtn.textContent = "⏳ Memuat Bin...";
+    try {
+      const ref = manual ? "&refresh=1" : "";
+      const res = await fetch(`${API_URL}?mode=display${ref}`);
+      const json = await res.json();
+      if (json.status === "success" && Array.isArray(json.data)) {
+        rawRows = json.data;
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ updatedAt: json.updatedAt, data: json.data })); } catch (e) {}
+        refreshView();
+        syncBtn.textContent = `⚡ ${json.updatedAt || "Sync"}`;
+      }
+    } catch (err) {
+      syncBtn.textContent = "❌ Ulangi Sync";
+    }
+  }
+
+  loadCache();
+  syncDisplay(false);
+
+  searchInput.addEventListener("input", () => applyFilters());
+  searchInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); applyFilters(); searchInput.select(); }
+  });
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toUpperCase();
+    const filtered = genericGroups.filter(grp => {
+      if (activeMc2 !== "SEMUA" && grp.mc2 !== activeMc2) return false;
+      if (onlyUninstalled && grp.missingVariants.length === 0) return false;
+      if (!q) return true;
+      return grp.generic.includes(q) || grp.title.includes(q) || grp.mc2.includes(q) || grp.missingVariants.some(v => v.article.includes(q) || v.fullName.toUpperCase().includes(q)) || grp.displayedVariants.some(v => v.article.includes(q) || v.fullName.toUpperCase().includes(q));
+    });
+
+    gapCount.textContent = `${filtered.length} Generic`;
+
+    if (filtered.length === 0) {
+      sectionsContainer.innerHTML = "";
+      emptyState.innerHTML = q ? `Tidak ditemukan data Generic / Artikel "<strong>${q}</strong>".` : "🎉 Semua ukuran dengan stok gudang pada kategori ini sudah terpasang lengkap di display!";
+      emptyState.style.display = "block";
+      return;
+    }
+
+    emptyState.style.display = "none";
+    const byMc2 = new Map();
+    filtered.forEach(grp => {
+      if (!byMc2.has(grp.mc2)) byMc2.set(grp.mc2, []);
+      byMc2.get(grp.mc2).push(grp);
+    });
+
+    let counter = 0;
+    let html = "";
+
+    byMc2.forEach((items, mc2Name) => {
+      const cardsHtml = items.map(grp => {
+        counter++;
+        const hasGap = grp.missingVariants.length > 0;
+        const typeBadge = activeType === "DISCOUNT"
+          ? `<span class="type-pill type-disc">DISCOUNT</span>`
+          : `<span class="type-pill type-norm">NORMAL</span>`;
+        const missingHtml = grp.missingVariants.map(v => `<span class="size-pill pill-missing" title="Article: ${v.article} | Bin: ${v.bins}">${v.label} • Gudang: ${v.whs} [${v.bins}]</span>`).join("");
+        const okHtml = grp.displayedVariants.map(v => `<span class="size-pill pill-ok" title="Article: ${v.article}">${v.label} (Disp: ${v.disp}${v.whs > 0 ? ' | Whs: ' + v.whs : ''})</span>`).join("");
+
+        return `
+          <div class="gen-card ${hasGap ? 'has-gap' : ''}">
+            <div>
+              <div class="card-head">
+                <div class="head-left"><span class="num-gen">#${counter} • ${grp.generic}</span>${typeBadge}</div>
+                <span class="cat-label">${grp.lv3}</span>
+              </div>
+              <div class="model-title">${grp.title}</div>
+              ${hasGap ? `<span class="group-label lbl-missing">⚠️ Belum Terpasang di Display (${grp.missingVariants.length} Varian):</span><div class="pill-wrap">${missingHtml}</div>` : ''}
+              ${grp.displayedVariants.length > 0 ? `<span class="group-label lbl-ok">✅ Sudah Terpasang (${grp.displayedVariants.length} Varian):</span><div class="pill-wrap">${okHtml}</div>` : ''}
+            </div>
+            <div class="card-foot">
+              <span>${hasGap ? 'Segera ambil dari bin gudang' : 'Display lengkap'}</span>
+              <span>Total: ${grp.missingVariants.length + grp.displayedVariants.length} Varian</span>
+            </div>
+          </div>`;
+      }).join("");
+
+      html += `<section class="mc2-section"><div class="mc2-header"><span class="mc2-title">📂 MC LV 2: ${mc2Name}</span><span class="mc2-badge">${items.length} Generic</span></div><div class="catalog-grid">${cardsHtml}</div></section>`;
+    });
+
+    sectionsContainer.innerHTML = html;
+  }
+</script>
+</body>
+</html>
