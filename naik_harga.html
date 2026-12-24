@@ -16,7 +16,6 @@
       --green: #4ade80;
       --red: #f87171;
       --amber: #fbbf24;
-      --blue: #38bdf8;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg-dark); color: #f3f4f6; margin: 0; display: flex; min-height: 100vh; }
@@ -167,32 +166,28 @@
     .p-arrow { font-size: 16px; color: var(--red); font-weight: 900; }
     .p-new { font-size: 19px; font-weight: 900; color: var(--amber); }
 
-    /* Box Status Display & Bin */
+    /* Box Status Display & Bin Display */
     .bin-section {
       background: #111318; border: 1px solid #262b36; border-radius: 10px;
       padding: 10px 12px;
     }
     .disp-summary-row {
       display: flex; justify-content: space-between; align-items: center;
-      gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
-      padding-bottom: 7px; border-bottom: 1px dashed rgba(255,255,255,0.08);
+      gap: 8px; flex-wrap: wrap;
     }
     .disp-badge {
       font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px;
     }
     .disp-yes { background: rgba(74, 222, 128, 0.16); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.35); }
     .disp-no { background: rgba(156, 163, 175, 0.12); color: #9ca3af; border: 1px solid rgba(156, 163, 175, 0.25); }
-    .whs-text { font-size: 11.5px; font-weight: 700; color: #cbd5e1; }
 
-    .bin-chips-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+    .bin-chips-wrap { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; padding-top: 7px; border-top: 1px dashed rgba(255,255,255,0.08); }
     .bin-chip {
       display: inline-flex; align-items: center; gap: 4px;
       padding: 3px 7px; border-radius: 5px;
       font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700;
+      background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.35); color: #bbf7d0;
     }
-    .bin-chip.is-disp { background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.35); color: #bbf7d0; }
-    .bin-chip.is-whs { background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); color: #bae6fd; }
-    .no-bin-note { font-size: 11px; color: #6b7280; font-style: italic; }
 
     .empty-state { text-align: center; padding: 32px 16px; background: var(--card-dark); border: 1px solid var(--border-dark); border-radius: 12px; color: #9ca3af; font-size: 14px; display: none; }
 
@@ -215,7 +210,7 @@
 
       .print-table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
       .print-table th, .print-table td {
-        border: 1px solid #444; padding: 6px 7px; text-align: left; vertical-align: top; color: #000;
+        border: 1px solid #444; padding: 6px 7px; text-align: left; vertical-align: middle; color: #000;
       }
       .print-table th { background: #eeeeee !important; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .print-table tr { page-break-inside: avoid; }
@@ -279,7 +274,7 @@
       <div class="header-row">
         <div class="title-wrap">
           <h1>CEK KENAIKAN HARGA JUAL</h1>
-          <p>Harga Sebelum & Sesudah • Status Display & Bin Gudang</p>
+          <p>Hanya Artikel Stok Ready • Harga Sebelum & Sesudah • Bin Display</p>
         </div>
         <div class="stats-row">
           <span id="itemCount" class="stat-pill">0 Article</span>
@@ -350,11 +345,13 @@
       const dispQty = Number(r[5]) || 0;
       const whsQty = Number(r[6]) || 0;
       const dispBins = Array.isArray(r[7]) ? r[7] : [];
-      const whsBins = Array.isArray(r[8]) ? r[8] : [];
       const skus = Array.isArray(r[9]) ? r[9] : [];
       const diff = baru - hl;
 
-      itemsList.push({ artSap, desc, hl, baru, diff, mc2, dispQty, whsQty, dispBins, whsBins, skus });
+      // Tiadakan yang stok kosong (0 pcs di display maupun gudang)
+      if (dispQty + whsQty <= 0) continue;
+
+      itemsList.push({ artSap, desc, hl, baru, diff, mc2, dispQty, dispBins, skus });
     }
 
     renderMc2Chips();
@@ -426,8 +423,8 @@
     if (currentFiltered.length === 0) {
       catalogGrid.innerHTML = "";
       emptyState.innerHTML = q
-        ? `✅ Artikel / Barcode "<strong>${q}</strong>" tidak termasuk dalam daftar kenaikan harga.`
-        : "Tidak ada artikel pada kategori MC 2 ini.";
+        ? `✅ Artikel / Barcode "<strong>${q}</strong>" tidak termasuk dalam daftar kenaikan harga (atau stok kosong).`
+        : "Tidak ada artikel dengan stok tersedia pada kategori MC 2 ini.";
       emptyState.style.display = "block";
       return;
     }
@@ -438,13 +435,11 @@
     catalogGrid.innerHTML = currentFiltered.map((item, idx) => {
       const dispBadge = item.dispQty > 0
         ? `<span class="disp-badge disp-yes">🟢 Display: ${item.dispQty} pcs</span>`
-        : `<span class="disp-badge disp-no">⚪ Display: 0 pcs</span>`;
+        : `<span class="disp-badge disp-no">⚪ Belum Display (0 pcs)</span>`;
 
-      const dispChips = item.dispBins.map(b => `<span class="bin-chip is-disp">🏪 ${b}</span>`).join("");
-      const whsChips  = item.whsBins.map(b => `<span class="bin-chip is-whs">📦 ${b}</span>`).join("");
-      const allChips  = (dispChips || whsChips)
-        ? `${dispChips}${whsChips}`
-        : `<span class="no-bin-note">Stok toko kosong (0 pcs di Display & Gudang)</span>`;
+      const dispChipsHtml = item.dispBins.length > 0
+        ? `<div class="bin-chips-wrap">${item.dispBins.map(b => `<span class="bin-chip">🏪 ${b}</span>`).join("")}</div>`
+        : "";
 
       return `
         <div class="nh-card ${isQueryMatch ? 'matched' : ''}">
@@ -472,11 +467,8 @@
           </div>
 
           <div class="bin-section">
-            <div class="disp-summary-row">
-              ${dispBadge}
-              <span class="whs-text">Gudang: ${item.whsQty} pcs</span>
-            </div>
-            <div class="bin-chips-wrap">${allChips}</div>
+            <div class="disp-summary-row">${dispBadge}</div>
+            ${dispChipsHtml}
           </div>
         </div>`;
     }).join("");
@@ -490,10 +482,7 @@
 
     const nowStr = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
     const rowsHtml = currentFiltered.map((item, i) => {
-      const binText = [
-        item.dispBins.length ? "Disp: " + item.dispBins.join(", ") : "",
-        item.whsBins.length ? "Whs: " + item.whsBins.join(", ") : ""
-      ].filter(Boolean).join(" | ") || "Stok Kosong (0)";
+      const binDisplayText = item.dispBins.length > 0 ? item.dispBins.join(", ") : "-";
 
       return `
         <tr>
@@ -503,7 +492,7 @@
           <td class="num-col" style="text-decoration:line-through; color:#555;">${formatRp(item.hl)}</td>
           <td class="num-col" style="font-weight:800;">${formatRp(item.baru)}</td>
           <td style="text-align:center; font-weight:700;">${item.dispQty} pcs</td>
-          <td>${binText}</td>
+          <td style="font-family:monospace;">${binDisplayText}</td>
           <td class="chk-col">☐</td>
         </tr>`;
     }).join("");
@@ -528,7 +517,7 @@
             <th class="num-col" style="width:84px;">Harga Lama</th>
             <th class="num-col" style="width:84px;">Harga Baru</th>
             <th style="width:58px; text-align:center;">Display</th>
-            <th>Status & Lokasi Bin</th>
+            <th>Bin Display</th>
             <th class="chk-col">Cek</th>
           </tr>
         </thead>
