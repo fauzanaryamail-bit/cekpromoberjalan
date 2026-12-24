@@ -34,7 +34,6 @@
     .brand-logo sup { font-size: 10px; font-weight: 800; color: var(--eiger-orange); margin-left: 2px; letter-spacing: 0.5px; }
     .sidebar.collapsed .brand-logo { display: none; }
 
-    .sb-controls { display: flex; align-items: center; gap: 6px; }
     .btn-collapse {
       background: #323e4b; border: 1px solid #415060; color: #e2e8f0;
       width: 32px; height: 32px; border-radius: 6px; cursor: pointer;
@@ -59,25 +58,19 @@
     .nav-parent.open .chevron { transform: rotate(180deg); color: #fff; }
     .sidebar.collapsed .nav-label, .sidebar.collapsed .chevron { display: none; }
 
-    .sub-menu {
-      display: none; flex-direction: column; gap: 3px;
-      padding: 4px 0 4px 32px; margin-top: 2px;
-    }
+    .sub-menu { display: none; flex-direction: column; gap: 3px; padding: 4px 0 4px 32px; margin-top: 2px; }
     .sub-menu.show { display: flex; }
     .sidebar.collapsed .sub-menu { padding-left: 0; align-items: center; }
     .sub-link {
       display: flex; align-items: center; gap: 9px;
       padding: 9px 12px; border-radius: 7px; text-decoration: none;
-      color: #94a3b8; font-size: 13px; font-weight: 600; transition: 0.15s;
-      white-space: nowrap;
+      color: #94a3b8; font-size: 13px; font-weight: 600; transition: 0.15s; white-space: nowrap;
     }
     .sub-link:hover { background: var(--sidebar-hover); color: #fff; }
     .sub-link.active { background: var(--eiger-orange); color: #ffffff; font-weight: 700; }
     .sidebar.collapsed .sub-text { display: none; }
-
     .sb-divider { height: 1px; background: var(--sidebar-border); margin: 10px 6px; }
 
-    /* Mobile Header & Overlay */
     .mobile-bar {
       display: none; align-items: center; justify-content: space-between;
       background: var(--sidebar-bg); padding: 12px 16px; border-bottom: 1px solid var(--sidebar-border);
@@ -151,13 +144,10 @@
 <aside id="sidebar" class="sidebar">
   <div class="sb-top">
     <div class="brand-logo">Eigerindo<sup>MPI</sup></div>
-    <div class="sb-controls">
-      <button class="btn-collapse" id="collapseBtn" onclick="toggleSidebar()" title="Lipat / Buka Sidebar">←</button>
-    </div>
+    <button class="btn-collapse" id="collapseBtn" onclick="toggleSidebar()" title="Lipat / Buka Sidebar">←</button>
   </div>
 
   <nav class="sb-nav">
-    <!-- Dropdown 1: Cek Promo & Harga -->
     <div class="nav-group">
       <button class="nav-parent open" onclick="toggleDropdown('dd-promo', this)">
         <span class="nav-left">
@@ -170,10 +160,10 @@
         <a href="index.html" class="sub-link active"><span>🔍</span><span class="sub-text">Cek Satuan</span></a>
         <a href="batch_scan.html" class="sub-link"><span>📦</span><span class="sub-text">Cek Banyak</span></a>
         <a href="max_10.html" class="sub-link"><span>🏷️</span><span class="sub-text">Max Disc 10%</span></a>
+        <a href="naik_harga.html" class="sub-link"><span>📈</span><span class="sub-text">Naik Harga</span></a>
       </div>
     </div>
 
-    <!-- Dropdown 2: Inventory & Display -->
     <div class="nav-group">
       <button class="nav-parent" onclick="toggleDropdown('dd-inv', this)">
         <span class="nav-left">
@@ -223,7 +213,7 @@
   }
 
   const API_URL = "https://script.google.com/macros/s/AKfycbwDoPvCmmdhx-UFNwolD2oJbxmVGm4M6X7YUxe5oq6Lvkz88xsu_ROYQ5AX3zcA64JW/exec";
-  const STORAGE_KEY = "EIGER_PROMO_ALL_V17";
+  const STORAGE_KEY = "EIGER_PROMO_ALL_V19";
   const articleMap = new Map();
 
   const input = document.getElementById("barcodeInput");
