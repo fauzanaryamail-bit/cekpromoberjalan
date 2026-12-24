@@ -3,33 +3,98 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Batch Scan Promo - Eiger Sumatera</title>
+  <title>Batch Scan Promo - Eigerindo MPI</title>
   <style>
     :root {
       --eiger-orange: #ff5a00;
-      --bg-dark: #111215;
-      --card-dark: #1b1d22;
-      --border-dark: #2c3038;
+      --bg-dark: #111418;
+      --sidebar-bg: #26303a;
+      --sidebar-hover: #2f3b47;
+      --sidebar-border: #364350;
+      --card-dark: #1a1f26;
+      --border-dark: #2b333e;
       --green: #4ade80;
       --red: #f87171;
-      --blue: #38bdf8;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg-dark); color: #f3f4f6; margin: 0; padding: 16px; display: flex; justify-content: center; }
+    body { background: var(--bg-dark); color: #f3f4f6; margin: 0; display: flex; min-height: 100vh; }
+
+    /* ================= SIDEBAR EIGERINDO MPI ================= */
+    .sidebar {
+      width: 255px; background: var(--sidebar-bg); border-right: 1px solid var(--sidebar-border);
+      display: flex; flex-direction: column; flex-shrink: 0; transition: width 0.2s ease, transform 0.25s ease;
+      z-index: 50;
+    }
+    .sidebar.collapsed { width: 72px; }
+    .sb-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 16px; border-bottom: 1px solid var(--sidebar-border); min-height: 68px;
+    }
+    .brand-logo { font-size: 20px; font-weight: 800; color: #ffffff; letter-spacing: -0.4px; white-space: nowrap; overflow: hidden; }
+    .brand-logo sup { font-size: 10px; font-weight: 800; color: var(--eiger-orange); margin-left: 2px; letter-spacing: 0.5px; }
+    .sidebar.collapsed .brand-logo { display: none; }
+
+    .btn-collapse {
+      background: #323e4b; border: 1px solid #415060; color: #e2e8f0;
+      width: 32px; height: 32px; border-radius: 6px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700;
+    }
+    .btn-collapse:hover { background: #3d4b5a; color: #fff; }
+
+    .sb-nav { padding: 14px 10px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .nav-group { display: flex; flex-direction: column; }
+    .nav-parent {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 12px; border-radius: 8px; background: transparent; border: none;
+      color: #cbd5e1; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; text-align: left;
+      transition: 0.15s;
+    }
+    .nav-parent:hover { background: var(--sidebar-hover); color: #ffffff; }
+    .nav-parent.open { color: #ffffff; background: rgba(255, 255, 255, 0.04); }
+    .nav-left { display: flex; align-items: center; gap: 12px; white-space: nowrap; overflow: hidden; }
+    .nav-icon { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; flex-shrink: 0; color: #94a3b8; }
+    .nav-parent.open .nav-icon { color: var(--eiger-orange); }
+    .chevron { font-size: 11px; color: #94a3b8; transition: transform 0.2s; }
+    .nav-parent.open .chevron { transform: rotate(180deg); color: #fff; }
+    .sidebar.collapsed .nav-label, .sidebar.collapsed .chevron { display: none; }
+
+    .sub-menu { display: none; flex-direction: column; gap: 3px; padding: 4px 0 4px 32px; margin-top: 2px; }
+    .sub-menu.show { display: flex; }
+    .sidebar.collapsed .sub-menu { padding-left: 0; align-items: center; }
+    .sub-link {
+      display: flex; align-items: center; gap: 9px;
+      padding: 9px 12px; border-radius: 7px; text-decoration: none;
+      color: #94a3b8; font-size: 13px; font-weight: 600; transition: 0.15s; white-space: nowrap;
+    }
+    .sub-link:hover { background: var(--sidebar-hover); color: #fff; }
+    .sub-link.active { background: var(--eiger-orange); color: #ffffff; font-weight: 700; }
+    .sidebar.collapsed .sub-text { display: none; }
+    .sb-divider { height: 1px; background: var(--sidebar-border); margin: 10px 6px; }
+
+    .mobile-bar {
+      display: none; align-items: center; justify-content: space-between;
+      background: var(--sidebar-bg); padding: 12px 16px; border-bottom: 1px solid var(--sidebar-border);
+    }
+    .btn-burger { background: #323e4b; border: 1px solid #415060; color: #fff; padding: 6px 11px; border-radius: 6px; font-size: 16px; cursor: pointer; }
+    .sb-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 40; }
+
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      .mobile-bar { display: flex; }
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); width: 255px !important; }
+      .sidebar.mobile-open { transform: translateX(0); }
+      .sb-overlay.show { display: block; }
+    }
+
+    /* ================= KONTEN UTAMA ================= */
+    .main-wrap { flex: 1; padding: 20px; display: flex; justify-content: center; align-items: flex-start; }
     .container { width: 100%; max-width: 680px; }
 
-    /* Navigasi 4 Menu Utama */
-    .nav-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; background: #18191e; padding: 5px; border-radius: 10px; border: 1px solid var(--border-dark); }
-    @media (max-width: 560px) { .nav-tabs { grid-template-columns: repeat(2, 1fr); } }
-    .nav-link { text-align: center; padding: 10px 4px; border-radius: 7px; text-decoration: none; font-size: 11.5px; font-weight: 700; color: #9ca3af; transition: 0.2s; }
-    .nav-link.active { background: var(--eiger-orange); color: #fff; }
-    .nav-link:not(.active):hover { color: #fff; background: #24262e; }
-    
     .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--eiger-orange); padding-bottom: 12px; gap: 8px; }
     .header h2 { margin: 0; font-size: 17px; }
     .btn-clear { background: #2b1414; color: var(--red); border: 1px solid #5c2323; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    .scan-box { margin: 14px 0 12px; }
+    .scan-box { margin: 16px 0 14px; }
     .scan-box input {
       width: 100%; padding: 15px; font-size: 18px; font-weight: 600;
       border-radius: 10px; border: 2px solid var(--eiger-orange);
@@ -45,17 +110,15 @@
 
     .tier-banner { display: none; background: #261710; border: 1px solid var(--eiger-orange); color: #fed7aa; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; margin-bottom: 12px; }
     .scan-list { display: flex; flex-direction: column; gap: 10px; }
-    
+
     .item-card { background: var(--card-dark); border-radius: 10px; padding: 14px; border: 1px solid var(--border-dark); border-left: 6px solid #4b5563; }
     .item-card.is-promo { border-left-color: var(--green); background: #18201c; }
-    .item-card.is-max10 { border-left-color: var(--blue); background: #151e26; }
     .item-card.is-tier { border-left-color: var(--eiger-orange); background: #211915; }
     .item-card.is-notfound { border-left-color: var(--red); background: #241616; }
 
     .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 5px; text-transform: uppercase; }
     .badge-promo { background: var(--green); color: #052e16; }
-    .badge-max10 { background: var(--blue); color: #082f49; }
     .badge-tier { background: var(--eiger-orange); color: #fff; }
     .badge-normal { background: #374151; color: #d1d5db; }
     .badge-err { background: var(--red); color: #450a0a; }
@@ -84,36 +147,92 @@
 </head>
 <body>
 
-<div class="container">
-  <nav class="nav-tabs">
-    <a href="index.html" class="nav-link">🔍 Cek Satuan</a>
-    <a href="batch_scan.html" class="nav-link active">📦 Cek Banyak</a>
-    <a href="max_10.html" class="nav-link">🏷️ Max Disc 10%</a>
-    <a href="display_check.html" class="nav-link">🧩 Cek Display</a>
-  </nav>
-
-  <div class="header">
-    <h2>CEK BANYAK (BATCH SCAN)</h2>
-    <button class="btn-clear" onclick="clearAll()">🗑️ Reset List</button>
-  </div>
-
-  <div class="scan-box">
-    <input type="text" id="barcodeInput" name="q_batch_scan" placeholder="Tembak Honeywell berturut-turut di sini..." readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" spellcheck="false">
-  </div>
-
-  <div class="filter-bar">
-    <button class="filter-btn active" id="tab-all" onclick="setFilter('all')">SEMUA SCAN<span class="filter-count" id="cnt-all">0</span></button>
-    <button class="filter-btn promo" id="tab-promo" onclick="setFilter('promo')">🔥 ADA DISKON<span class="filter-count" id="cnt-promo">0</span></button>
-    <button class="filter-btn" id="tab-normal" onclick="setFilter('normal')">⚪ TIDAK DISKON<span class="filter-count" id="cnt-normal">0</span></button>
-  </div>
-
-  <div id="tierBanner" class="tier-banner"></div>
-  <div id="scanList" class="scan-list"></div>
+<div class="mobile-bar">
+  <button class="btn-burger" onclick="toggleMobileSidebar()">☰ Menu</button>
+  <span class="brand-logo" style="font-size:17px;">Eigerindo<sup>MPI</sup></span>
+  <span style="width:40px;"></span>
 </div>
+<div id="sbOverlay" class="sb-overlay" onclick="toggleMobileSidebar()"></div>
+
+<aside id="sidebar" class="sidebar">
+  <div class="sb-top">
+    <div class="brand-logo">Eigerindo<sup>MPI</sup></div>
+    <button class="btn-collapse" id="collapseBtn" onclick="toggleSidebar()" title="Lipat / Buka Sidebar">←</button>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="nav-group">
+      <button class="nav-parent open" onclick="toggleDropdown('dd-promo', this)">
+        <span class="nav-left">
+          <svg class="nav-icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span class="nav-label">Cek Promo & Harga</span>
+        </span>
+        <span class="chevron">▼</span>
+      </button>
+      <div id="dd-promo" class="sub-menu show">
+        <a href="index.html" class="sub-link"><span>🔍</span><span class="sub-text">Cek Satuan</span></a>
+        <a href="batch_scan.html" class="sub-link active"><span>📦</span><span class="sub-text">Cek Banyak</span></a>
+        <a href="max_10.html" class="sub-link"><span>🏷️</span><span class="sub-text">Max Disc 10%</span></a>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <button class="nav-parent" onclick="toggleDropdown('dd-inv', this)">
+        <span class="nav-left">
+          <svg class="nav-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          <span class="nav-label">Inventory & Bin</span>
+        </span>
+        <span class="chevron">▼</span>
+      </button>
+      <div id="dd-inv" class="sub-menu">
+        <a href="display_check.html" class="sub-link"><span>🧩</span><span class="sub-text">Cek Display</span></a>
+      </div>
+    </div>
+
+    <div class="sb-divider"></div>
+  </nav>
+</aside>
+
+<main class="main-wrap">
+  <div class="container">
+    <div class="header">
+      <h2>CEK BANYAK (BATCH SCAN)</h2>
+      <button class="btn-clear" onclick="clearAll()">🗑️ Reset List</button>
+    </div>
+
+    <div class="scan-box">
+      <input type="text" id="barcodeInput" name="q_batch_scan" placeholder="Tembak Honeywell berturut-turut di sini..." readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" spellcheck="false">
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" id="tab-all" onclick="setFilter('all')">SEMUA SCAN<span class="filter-count" id="cnt-all">0</span></button>
+      <button class="filter-btn promo" id="tab-promo" onclick="setFilter('promo')">🔥 ADA DISKON<span class="filter-count" id="cnt-promo">0</span></button>
+      <button class="filter-btn" id="tab-normal" onclick="setFilter('normal')">⚪ TIDAK DISKON<span class="filter-count" id="cnt-normal">0</span></button>
+    </div>
+
+    <div id="tierBanner" class="tier-banner"></div>
+    <div id="scanList" class="scan-list"></div>
+  </div>
+</main>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbxZ-URzqopTAs0V_jMraygVQfBLAONVKrgrJVLq7cLySTcXZi9fWTJTzscwK_fIcnff/exec";
-  const STORAGE_KEY = "EIGER_PROMO_ALL_V3";
+  function toggleDropdown(id, btn) {
+    const el = document.getElementById(id);
+    const isOpen = el.classList.toggle("show");
+    btn.classList.toggle("open", isOpen);
+  }
+  function toggleSidebar() {
+    const sb = document.getElementById("sidebar");
+    const collapsed = sb.classList.toggle("collapsed");
+    document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←";
+  }
+  function toggleMobileSidebar() {
+    document.getElementById("sidebar").classList.toggle("mobile-open");
+    document.getElementById("sbOverlay").classList.toggle("show");
+  }
+
+  const API_URL = "https://script.google.com/macros/s/AKfycbwDoPvCmmdhx-UFNwolD2oJbxmVGm4M6X7YUxe5oq6Lvkz88xsu_ROYQ5AX3zcA64JW/exec";
+  const STORAGE_KEY = "EIGER_PROMO_ALL_V17";
   const articleMap = new Map();
   let scannedItems = [];
   let currentFilter = "all";
@@ -243,7 +362,6 @@
 
       const d = entry.data;
       const isTier = d.promoStatus === "DISCOUNT BERTINGKAT";
-      const isMax10 = d.promoStatus === "PROMO MAX 10%";
       const isPromo = d.promoStatus !== "HARGA NORMAL";
       const stockColor = d.stock > 0 ? "var(--green)" : "var(--red)";
 
@@ -269,11 +387,7 @@
       }
 
       let cardClass = "is-normal", badgeClass = "badge-normal", badgeText = "HARGA NORMAL", displayPrice = d.normalPrice, oldPriceHtml = "";
-      if (isMax10) {
-        cardClass = "is-max10"; badgeClass = "badge-max10"; badgeText = "PROMO MAX 10%";
-        displayPrice = Number(d.finalPrice) || Math.round(d.normalPrice * 0.9);
-        oldPriceHtml = `<div class="price-old">Brutto: ${formatRupiah(d.normalPrice)}</div>`;
-      } else if (isPromo) {
+      if (isPromo) {
         cardClass = "is-promo"; badgeClass = "badge-promo"; badgeText = `${d.promoStatus} (${formatDiscount(d.discount)})`;
         displayPrice = d.finalPrice > 0 ? d.finalPrice : d.normalPrice;
         oldPriceHtml = `<div class="price-old">Brutto: ${formatRupiah(d.normalPrice)}</div>`;
