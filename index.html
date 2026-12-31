@@ -3,34 +3,204 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cek Satuan • Eigerindo MPI</title>
-  <link rel="stylesheet" href="hybrid-theme.css">
+  <title>Cek Satuan & Katalog Diskon • Eigerindo MPI</title>
   <style>
-    .period-row {
+    :root {
+      --eiger-orange: #ff5a00;
+      --sidebar-bg: #1c2229;
+      --sidebar-hover: rgba(255, 255, 255, 0.07);
+      --sidebar-border: rgba(255, 255, 255, 0.08);
+      --bg-canvas: #f5f5f7;
+      --bg-elevated: #ffffff;
+      --bg-glass: rgba(245, 245, 247, 0.82);
+      --bg-pill: rgba(118, 118, 128, 0.12);
+      --bg-subtle: #f5f5f7;
+      --text-primary: #1d1d1f;
+      --text-secondary: #86868b;
+      --text-tertiary: #6e6e73;
+      --accent: #0071e3;
+      --green-text: #16a34a;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --amber-text: #b25e09;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red-text: #d70015;
+      --red-bg: rgba(255, 59, 48, 0.14);
+      --divider: rgba(0, 0, 0, 0.06);
+      --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.04);
+      --radius-card: 18px;
+      --radius-pill: 980px;
+    }
+
+    body.theme-dark {
+      --bg-canvas: #0b0d10;
+      --bg-elevated: #181a1f;
+      --bg-glass: rgba(11, 13, 16, 0.82);
+      --bg-pill: rgba(118, 118, 128, 0.24);
+      --bg-subtle: #22252c;
+      --text-primary: #f5f5f7;
+      --text-secondary: #98989d;
+      --text-tertiary: #8e8e93;
+      --accent: #2997ff;
+      --green-text: #4ade80;
+      --green-bg: rgba(34, 197, 94, 0.16);
+      --amber-text: #ffd60a;
+      --amber-bg: rgba(255, 214, 10, 0.12);
+      --red-text: #ff453a;
+      --red-bg: rgba(255, 69, 58, 0.16);
+      --divider: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
+      min-height: 100vh;
+      transition: 0.2s ease;
     }
-    .period-hint { font-size: 12.5px; color: var(--text-secondary); }
-    .hero-result { display: none; margin-top: 8px; }
-    .res-body { padding: 26px 28px; }
-    .res-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-    .res-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 6px; line-height: 1.25; }
-    .res-meta { font-size: 13px; color: var(--text-secondary); }
-    .res-price-row {
-      margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--divider);
-      display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 248px; background: var(--sidebar-bg); border-right: 1px solid var(--sidebar-border);
+      display: flex; flex-direction: column; flex-shrink: 0; transition: 0.22s ease; z-index: 60;
     }
-    .price-strike { font-size: 14px; color: var(--text-secondary); text-decoration: line-through; margin-bottom: 3px; }
-    .price-hero { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
-    .tier-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 28px 26px; }
-    .tier-box { background: var(--bg-subtle); border-radius: 14px; padding: 15px; text-align: center; }
-    .tier-box span { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
-    .tier-box strong { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--green-text); }
-    .res-note { padding: 13px 28px; background: var(--bg-subtle); font-size: 13px; color: var(--text-tertiary); }
+    .sidebar.collapsed { width: 70px; }
+    .sb-top { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; height: 60px; border-bottom: 1px solid var(--sidebar-border); }
+    .brand-logo { font-size: 18px; font-weight: 700; color: #fff; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; text-decoration: none; white-space: nowrap; }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--eiger-orange); flex-shrink: 0; }
+    .brand-logo sup { font-size: 9.5px; font-weight: 800; color: var(--eiger-orange); }
+    .sidebar.collapsed .brand-logo { display: none; }
+    .btn-collapse { background: rgba(255,255,255,0.08); border: none; color: #cbd5e1; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+
+    .sb-nav { padding: 14px 10px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .nav-parent { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 10px; background: transparent; border: none; color: #cbd5e1; font-size: 13px; font-weight: 600; cursor: pointer; width: 100%; text-align: left; }
+    .nav-parent:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-parent.open { color: #fff; }
+    .nav-left { display: flex; align-items: center; gap: 11px; white-space: nowrap; overflow: hidden; }
+    .nav-icon { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; flex-shrink: 0; color: #94a3b8; }
+    .nav-parent.open .nav-icon { color: var(--eiger-orange); }
+    .chevron { font-size: 10px; color: #64748b; transition: transform 0.2s; }
+    .nav-parent.open .chevron { transform: rotate(180deg); color: #cbd5e1; }
+    .sidebar.collapsed .nav-label, .sidebar.collapsed .chevron { display: none; }
+    .sub-menu { display: none; flex-direction: column; gap: 3px; padding: 2px 0 4px 28px; }
+    .sub-menu.show { display: flex; }
+    .sidebar.collapsed .sub-menu { padding-left: 0; align-items: center; }
+    .sub-link { display: flex; align-items: center; gap: 9px; padding: 8px 12px; border-radius: 9px; text-decoration: none; color: #94a3b8; font-size: 13px; font-weight: 500; white-space: nowrap; }
+    .sub-link:hover { background: var(--sidebar-hover); color: #fff; }
+    .sub-link.active { background: var(--eiger-orange); color: #fff; font-weight: 600; }
+    .sidebar.collapsed .sub-text { display: none; }
+    .sb-divider { height: 1px; background: var(--sidebar-border); margin: 8px 6px; }
+
+    .mobile-bar { display: none; align-items: center; justify-content: space-between; background: var(--sidebar-bg); padding: 12px 16px; }
+    .btn-burger { background: rgba(255,255,255,0.1); border: none; color: #fff; padding: 7px 12px; border-radius: 8px; font-size: 15px; cursor: pointer; }
+    .sb-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 50; }
+    @media screen and (max-width: 820px) {
+      body { flex-direction: column; }
+      .mobile-bar { display: flex; }
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); width: 248px !important; }
+      .sidebar.mobile-open { transform: translateX(0); }
+      .sb-overlay.show { display: block; }
+    }
+
+    /* ================= MAIN STAGE ================= */
+    .main-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .glass-topbar {
+      position: sticky; top: 0; z-index: 40; height: 60px; padding: 0 24px;
+      background: var(--bg-glass); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--divider); display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .topbar-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .topbar-title h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+    .topbar-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--bg-pill); color: var(--text-tertiary); white-space: nowrap; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .pill-btn { border: none; background: var(--bg-pill); color: var(--text-primary); font-size: 12.5px; font-weight: 600; padding: 7px 13px; border-radius: var(--radius-pill); cursor: pointer; white-space: nowrap; }
+    .pill-btn.primary { background: var(--accent); color: #fff; }
+    .pill-btn.orange { background: var(--eiger-orange); color: #fff; }
+
+    .workspace { width: 100%; max-width: 1140px; margin: 0 auto; padding: 24px 24px 60px; }
+
+    /* SEARCH BAR */
+    .search-stage { background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 6px 8px; display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+    .spotlight-input { flex: 1; border: none; background: transparent; color: var(--text-primary); font-size: 15.5px; font-weight: 500; padding: 12px 14px; outline: none; min-width: 0; }
+    .spotlight-input::placeholder { color: var(--text-secondary); font-weight: 400; }
+
+    /* HASIL SCAN SATUAN */
+    .scan-result-wrap { margin-bottom: 24px; display: none; }
+    .scan-card {
+      background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+      padding: 22px 24px; border-left: 5px solid var(--eiger-orange);
+    }
+    .scan-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+    .scan-code { font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; color: var(--eiger-orange); }
+    .scan-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge-chip { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--bg-pill); color: var(--text-tertiary); }
+    .badge-disc { background: var(--red-bg); color: var(--red-text); }
+    .badge-reg { background: var(--green-bg); color: var(--green-text); }
+    .scan-title { font-size: 18px; font-weight: 700; margin: 0 0 16px; line-height: 1.3; }
+    .scan-price-grid {
+      background: var(--bg-subtle); border-radius: 14px; padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .sp-lbl { display: block; font-size: 11px; color: var(--text-secondary); margin-bottom: 2px; }
+    .sp-old { font-size: 15px; font-weight: 600; color: var(--text-secondary); text-decoration: line-through; }
+    .sp-new { font-size: 23px; font-weight: 800; color: var(--eiger-orange); letter-spacing: -0.02em; }
+
+    /* KATALOG DISKON PER MC 3 */
+    .chips-scroll { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: none; }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chip-pill { border: none; background: var(--bg-elevated); color: var(--text-tertiary); box-shadow: 0 1px 4px rgba(0,0,0,0.04); font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: var(--radius-pill); cursor: pointer; white-space: nowrap; }
+    .chip-pill.active { background: var(--text-primary); color: var(--bg-elevated); }
+
+    .info-banner {
+      background: var(--amber-bg); color: var(--amber-text); border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 12px; padding: 11px 15px; font-size: 12.5px; font-weight: 500; margin-bottom: 20px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+
+    .sec-group { margin-bottom: 28px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 4px; }
+    .sec-head h2 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 0.01em; text-transform: uppercase; }
+    .sec-head span { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+
+    /* GRID 3 KOLOM SEPERTI KATALOG MAX 10% */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media screen and (max-width: 980px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media screen and (max-width: 640px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .workspace { padding: 18px 16px 48px; }
+      .glass-topbar { padding: 0 16px; }
+    }
+
+    .cat-card {
+      background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+      padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; transition: transform 0.14s ease, box-shadow 0.14s ease; border: 1px solid transparent;
+    }
+    .cat-card:hover { transform: translateY(-2px); border-color: rgba(255, 90, 0, 0.35); }
+    .cc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .cc-gen { font-family: ui-monospace, monospace; font-size: 11.5px; font-weight: 700; color: var(--eiger-orange); }
+    .cc-disc-pill { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--bg-pill); color: var(--text-primary); }
+    .cc-disc-pill.hot { background: var(--red-bg); color: var(--red-text); }
+    .cc-title { font-size: 14.5px; font-weight: 700; margin: 0 0 10px; line-height: 1.35; }
+    .cc-price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+    .cc-old { font-size: 11.5px; color: var(--text-secondary); text-decoration: line-through; }
+    .cc-new { font-size: 14.5px; font-weight: 800; color: var(--eiger-orange); }
+    .cc-foot {
+      padding-top: 10px; border-top: 1px solid var(--divider);
+      display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--text-secondary); font-weight: 600;
+    }
+    .qty-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: var(--radius-pill); }
+    .qty-pill.in-stock { background: var(--green-bg); color: var(--green-text); }
+    .qty-pill.empty { background: var(--red-bg); color: var(--red-text); }
+
+    .empty-box { background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 40px 20px; text-align: center; color: var(--text-secondary); font-size: 14px; display: none; }
   </style>
 </head>
 <body>
@@ -45,9 +215,8 @@
 <aside id="sidebar" class="sidebar">
   <div class="sb-top">
     <a href="index.html" class="brand-logo"><span class="brand-dot"></span>Eigerindo<sup>MPI</sup></a>
-    <button class="btn-collapse" id="collapseBtn" onclick="toggleSidebar()" title="Lipat / Buka Sidebar">←</button>
+    <button class="btn-collapse" id="collapseBtn" onclick="toggleSidebar()">←</button>
   </div>
-
   <nav class="sb-nav">
     <div>
       <button class="nav-parent open" onclick="toggleDropdown('dd-promo', this)">
@@ -64,7 +233,6 @@
         <a href="naik_harga.html" class="sub-link"><span>📈</span><span class="sub-text">Naik Harga</span></a>
       </div>
     </div>
-
     <div>
       <button class="nav-parent" onclick="toggleDropdown('dd-inv', this)">
         <span class="nav-left">
@@ -84,29 +252,37 @@
 <div class="main-stage">
   <header class="glass-topbar">
     <div class="topbar-title">
-      <h1>Cek Harga & Promo Satuan</h1>
-      <span id="periodBadge" class="topbar-badge">Desember</span>
+      <h1>Cek Satuan & Katalog Diskon</h1>
+      <span id="itemCount" class="topbar-badge">0 Generic Diskon</span>
     </div>
     <div class="topbar-actions">
       <button id="themeBtn" class="pill-btn" onclick="toggleTheme()">Dark</button>
-      <button id="syncBtn" class="pill-btn primary" onclick="syncDatabase(true)">Sync</button>
+      <button id="syncBtn" class="pill-btn primary" onclick="syncAllData(true)">Sync</button>
     </div>
   </header>
 
-  <main class="workspace narrow">
-    <div class="period-row">
-      <div class="segmented">
-        <button id="per-DEC" class="seg-btn active" onclick="setPeriod('DEC')">Desember</button>
-        <button id="per-JAN" class="seg-btn" onclick="setPeriod('JAN')">Januari</button>
-      </div>
-      <span id="periodHint" class="period-hint">Master Rekap_Aktif</span>
-    </div>
-
+  <main class="workspace">
+    <!-- Kotak Scan Barcode / Cari Artikel -->
     <div class="search-stage">
-      <input type="text" id="barcodeInput" class="spotlight-input" placeholder="Scan barcode Honeywell atau ketik Article (9100...)..." readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" spellcheck="false">
+      <input type="text" id="searchInput" class="spotlight-input" placeholder="Scan barcode / ketik Generic, SKU, atau nama artikel..." readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" spellcheck="false">
+      <button id="clearBtn" class="pill-btn" style="display:none;" onclick="clearSearch()">Reset</button>
+      <button id="onlyStockBtn" class="pill-btn orange" onclick="toggleOnlyStock()">Ada Stok</button>
     </div>
 
-    <div id="resultCard" class="apple-card hero-result"></div>
+    <!-- Hasil Detail Saat Barcode / Artikel Di-scan atau Diklik -->
+    <div id="scanResultWrap" class="scan-result-wrap"></div>
+
+    <!-- Filter Chip Kategori MC 3 -->
+    <div id="mc3Bar" class="chips-scroll"></div>
+
+    <!-- Banner Info Katalog Diskon -->
+    <div class="info-banner">
+      <span><strong>Katalog Artikel Diskon per MC 3:</strong> Menampilkan seluruh artikel yang sedang berjalan promo potongan harga. Klik kartu artikel untuk melihat detail kalkulasi.</span>
+      <span id="summaryPill" style="font-weight:700;">-</span>
+    </div>
+
+    <div id="emptyState" class="empty-box"></div>
+    <div id="catalogContainer"></div>
   </main>
 </div>
 
@@ -123,76 +299,284 @@
   }
   applySavedTheme();
 
-  function toggleDropdown(id, btn) {
-    const el = document.getElementById(id);
-    const isOpen = el.classList.toggle("show");
-    btn.classList.toggle("open", isOpen);
-  }
-  function toggleSidebar() {
-    const sb = document.getElementById("sidebar");
-    const collapsed = sb.classList.toggle("collapsed");
-    document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←";
-  }
-  function toggleMobileSidebar() {
-    document.getElementById("sidebar").classList.toggle("mobile-open");
-    document.getElementById("sbOverlay").classList.toggle("show");
-  }
+  function toggleDropdown(id, btn) { const el = document.getElementById(id); btn.classList.toggle("open", el.classList.toggle("show")); }
+  function toggleSidebar() { const collapsed = document.getElementById("sidebar").classList.toggle("collapsed"); document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←"; }
+  function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
 
   const API_URL = "https://script.google.com/macros/s/AKfycbwS5t-0yngN8IJ7VRtHdabwtu6pCMwoKerfs6klE5t29TQt-Tpivs92kldMjp3ZsjVb/exec";
-  const STORAGE_KEY = "EIGER_PROMO_ALL_V22";
-  const articleMap = new Map();
-  let activePeriod = localStorage.getItem("EIGER_ACTIVE_PERIOD") || "DEC";
-  let lastScannedCode = "";
+  const CACHE_KEY = "EIGER_CEK_SATUAN_MC3_V1";
 
-  const input = document.getElementById("barcodeInput");
-  const resultCard = document.getElementById("resultCard");
+  let allItems = [];      // Semua SKU dari database
+  let discGenerics = [];  // Agregasi per Generic khusus artikel yang diskon
+  let activeMc3 = "SEMUA";
+  let onlyInStock = false;
+
+  const searchInput = document.getElementById("searchInput");
+  const clearBtn = document.getElementById("clearBtn");
+  const scanResultWrap = document.getElementById("scanResultWrap");
+  const mc3Bar = document.getElementById("mc3Bar");
+  const catalogContainer = document.getElementById("catalogContainer");
+  const emptyState = document.getElementById("emptyState");
+  const itemCount = document.getElementById("itemCount");
+  const summaryPill = document.getElementById("summaryPill");
   const syncBtn = document.getElementById("syncBtn");
 
-  function setPeriod(p) {
-    activePeriod = p;
-    localStorage.setItem("EIGER_ACTIVE_PERIOD", p);
-    document.getElementById("per-DEC").classList.toggle("active", p === "DEC");
-    document.getElementById("per-JAN").classList.toggle("active", p === "JAN");
-    document.getElementById("periodBadge").textContent = p === "DEC" ? "Desember" : "Januari";
-    document.getElementById("periodHint").textContent = p === "DEC"
-      ? "Master Rekap_Aktif"
-      : "Januari_List_Up_to_SMDS & Bertingkat";
-    if (lastScannedCode) renderResult(lastScannedCode);
+  function formatRp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
+
+  function parseRows(rows) {
+    // Format baris dari Apps Script:
+    // [0: sku, 1: generic, 2: title, 3: normalPrice, 4: discPct, 5: promoPrice, 6: mc2, 7: mc3, 8: stockQty]
+    allItems = rows.map(r => {
+      const sku = String(r[0] || "").trim().toUpperCase();
+      const generic = String(r[1] || sku.slice(0, 9)).trim().toUpperCase();
+      const title = String(r[2] || generic).trim().toUpperCase();
+      const normalPrice = Number(r[3]) || 0;
+      let discPct = Number(r[4]) || 0;
+      let promoPrice = Number(r[5]) || normalPrice;
+
+      // Jika discPct disimpan sebagai desimal (0.15) ubah ke persen (15)
+      if (discPct > 0 && discPct < 1) discPct = Math.round(discPct * 100);
+      if (discPct === 0 && normalPrice > 0 && promoPrice < normalPrice) {
+        discPct = Math.round(((normalPrice - promoPrice) / normalPrice) * 100);
+      }
+      if (promoPrice === 0 && normalPrice > 0) {
+        promoPrice = Math.round(normalPrice * (1 - discPct / 100));
+      }
+
+      const mc2 = String(r[6] || "LAINNYA").trim().toUpperCase();
+      const mc3 = String(r[7] || mc2 || "LAINNYA").trim().toUpperCase();
+      const stockQty = Number(r[8]) || 0;
+
+      return { sku, generic, title, normalPrice, discPct, promoPrice, mc2, mc3, stockQty };
+    });
+
+    // Kelompokkan artikel yang DISKON (discPct > 0) per Generic
+    const genMap = new Map();
+    allItems.forEach(item => {
+      if (item.discPct <= 0) return;
+      if (!genMap.has(item.generic)) {
+        genMap.set(item.generic, {
+          generic: item.generic,
+          title: item.title,
+          mc2: item.mc2,
+          mc3: item.mc3,
+          normalPrice: item.normalPrice,
+          promoPrice: item.promoPrice,
+          discPct: item.discPct,
+          skuCount: 0,
+          totalQty: 0,
+          skus: []
+        });
+      }
+      const g = genMap.get(item.generic);
+      g.skuCount += 1;
+      g.totalQty += item.stockQty;
+      g.skus.push(item.sku);
+      if (item.discPct > g.discPct) {
+        g.discPct = item.discPct;
+        g.promoPrice = item.promoPrice;
+      }
+    });
+
+    discGenerics = Array.from(genMap.values()).sort((a, b) => {
+      const cmpMc3 = a.mc3.localeCompare(b.mc3);
+      if (cmpMc3 !== 0) return cmpMc3;
+      return a.title.localeCompare(b.title);
+    });
+
+    renderMc3Chips();
+    renderCatalog();
   }
 
-  function parseRow(r) {
-    if (r[5] === "N") {
-      return {
-        article: r[0], generic: r[1], name: r[2], category: r[3],
-        normalPrice: Number(r[4]) || 0, status: "HARGA NORMAL", disc: "0%",
-        finalPrice: Number(r[4]) || 0, tier1: 0, tier2: 0, stock: Number(r[6]) || 0, note: "-",
-        janPack: r[7] || null
-      };
-    }
-    return {
-      article: r[0], generic: r[1], name: r[2], category: r[3],
-      normalPrice: Number(r[4]) || 0, status: String(r[5] || "HARGA NORMAL").toUpperCase(),
-      disc: r[6] || "0%", finalPrice: Number(r[7]) || 0,
-      tier1: Number(r[8]) || 0, tier2: Number(r[9]) || 0, stock: Number(r[10]) || 0, note: r[11] || "-",
-      janPack: r[12] || null
-    };
+  function renderMc3Chips() {
+    const pool = onlyInStock ? discGenerics.filter(g => g.totalQty > 0) : discGenerics;
+    const mc3List = ["SEMUA", ...new Set(pool.map(g => g.mc3).filter(c => c && c !== "-"))]
+      .sort((a, b) => a === "SEMUA" ? -1 : (b === "SEMUA" ? 1 : a.localeCompare(b)));
+
+    if (!mc3List.includes(activeMc3)) activeMc3 = "SEMUA";
+    mc3Bar.innerHTML = mc3List.map(c =>
+      `<button class="chip-pill ${c === activeMc3 ? 'active' : ''}" onclick="selectMc3('${c}')">${c}</button>`
+    ).join("");
   }
 
-  function buildIndex(rows) {
-    articleMap.clear();
-    for (let i = 0; i < rows.length; i++) {
-      const r = rows[i];
-      if (r && r[0]) articleMap.set(String(r[0]).trim().toUpperCase(), parseRow(r));
+  function selectMc3(mc3) {
+    activeMc3 = mc3;
+    renderMc3Chips();
+    renderCatalog();
+  }
+
+  function toggleOnlyStock() {
+    onlyInStock = !onlyInStock;
+    const btn = document.getElementById("onlyStockBtn");
+    btn.classList.toggle("orange", onlyInStock);
+    btn.textContent = onlyInStock ? "Ada Stok" : "Semua Stok";
+    renderMc3Chips();
+    renderCatalog();
+  }
+
+  function clearSearch() {
+    searchInput.value = "";
+    clearBtn.style.display = "none";
+    scanResultWrap.style.display = "none";
+    scanResultWrap.innerHTML = "";
+    renderCatalog();
+    searchInput.focus();
+  }
+
+  function inspectArticle(code) {
+    searchInput.value = code;
+    clearBtn.style.display = "inline-block";
+    showScanDetail(code);
+    renderCatalog();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function showScanDetail(query) {
+    const q = query.trim().toUpperCase();
+    if (!q) {
+      scanResultWrap.style.display = "none";
+      return;
     }
+
+    // Cari kecocokan persis SKU atau Generic terlebih dahulu
+    let match = allItems.find(x => x.sku === q || x.generic === q);
+    if (!match) {
+      match = allItems.find(x => x.sku.includes(q) || x.generic.includes(q) || x.title.includes(q));
+    }
+
+    if (!match) {
+      scanResultWrap.style.display = "block";
+      scanResultWrap.innerHTML = `
+        <div class="scan-card" style="border-left-color: var(--text-secondary);">
+          <div class="scan-title" style="margin:0; font-size:15px;">Artikel / Barcode "<strong>${q}</strong>" tidak ditemukan di database.</div>
+        </div>`;
+      return;
+    }
+
+    const isDisc = match.discPct > 0;
+    const saving = match.normalPrice - match.promoPrice;
+
+    scanResultWrap.style.display = "block";
+    scanResultWrap.innerHTML = `
+      <div class="scan-card">
+        <div class="scan-head">
+          <span class="scan-code">${match.sku} • GEN: ${match.generic}</span>
+          <div class="scan-badges">
+            <span class="badge-chip">${match.mc3}</span>
+            <span class="badge-chip ${isDisc ? 'badge-disc' : 'badge-reg'}">
+              ${isDisc ? `PROMO DISC ${match.discPct}%` : 'HARGA NORMAL'}
+            </span>
+          </div>
+        </div>
+        <h2 class="scan-title">${match.title}</h2>
+        <div class="scan-price-grid">
+          <div>
+            <span class="sp-lbl">Harga Normal</span>
+            <span class="${isDisc ? 'sp-old' : 'sp-new'}">${formatRp(match.normalPrice)}</span>
+          </div>
+          ${isDisc ? `
+          <div>
+            <span class="sp-lbl">Hemat</span>
+            <strong style="font-size:15px; color:var(--green-text);">-${formatRp(saving)}</strong>
+          </div>
+          <div style="text-align:right;">
+            <span class="sp-lbl">Harga Setelah Diskon (${match.discPct}%)</span>
+            <span class="sp-new">${formatRp(match.promoPrice)}</span>
+          </div>` : `
+          <div style="text-align:right;">
+            <span class="sp-lbl">Stok Toko</span>
+            <strong style="font-size:16px;">${match.stockQty} pcs</strong>
+          </div>`}
+        </div>
+      </div>`;
+  }
+
+  function renderCatalog() {
+    const q = searchInput.value.trim().toUpperCase();
+    clearBtn.style.display = q ? "inline-block" : "none";
+
+    const filtered = discGenerics.filter(g => {
+      if (activeMc3 !== "SEMUA" && g.mc3 !== activeMc3) return false;
+      if (onlyInStock && g.totalQty <= 0) return false;
+      if (!q) return true;
+      return g.generic.includes(q)
+        || g.title.includes(q)
+        || g.mc3.includes(q)
+        || g.skus.some(s => s.includes(q));
+    });
+
+    const totalPcs = filtered.reduce((acc, g) => acc + g.totalQty, 0);
+    itemCount.textContent = `${filtered.length} Generic Diskon`;
+    summaryPill.textContent = `${filtered.length} Generic • ${totalPcs} pcs`;
+
+    if (filtered.length === 0) {
+      catalogContainer.innerHTML = "";
+      emptyState.innerHTML = q
+        ? `Tidak ditemukan artikel diskon untuk "<strong>${q}</strong>" pada filter ini.`
+        : "Tidak ada artikel diskon pada kategori MC 3 ini.";
+      emptyState.style.display = "block";
+      return;
+    }
+
+    emptyState.style.display = "none";
+
+    // Kelompokkan per MC 3
+    const byMc3 = new Map();
+    filtered.forEach(g => {
+      if (!byMc3.has(g.mc3)) byMc3.set(g.mc3, []);
+      byMc3.get(g.mc3).push(g);
+    });
+
+    let globalIdx = 0;
+    let html = "";
+
+    byMc3.forEach((items, mc3Name) => {
+      const cardsHtml = items.map(g => {
+        globalIdx++;
+        const isHot = g.discPct >= 20;
+        const stockLabel = g.totalQty > 0 ? `${g.totalQty} pcs` : "Kosong";
+        const stockClass = g.totalQty > 0 ? "in-stock" : "empty";
+
+        return `
+          <div class="cat-card" onclick="inspectArticle('${g.generic}')">
+            <div>
+              <div class="cc-top">
+                <span class="cc-gen">#${globalIdx} • ${g.generic}</span>
+                <span class="cc-disc-pill ${isHot ? 'hot' : ''}">DISC ${g.discPct}%</span>
+              </div>
+              <h3 class="cc-title">${g.title}</h3>
+              <div class="cc-price-row">
+                <span class="cc-old">${formatRp(g.normalPrice)}</span>
+                <span class="cc-new">${formatRp(g.promoPrice)}</span>
+              </div>
+            </div>
+            <div class="cc-foot">
+              <span>${g.skuCount} SKU</span>
+              <span class="qty-pill ${stockClass}">${stockLabel}</span>
+            </div>
+          </div>`;
+      }).join("");
+
+      html += `
+        <section class="sec-group">
+          <div class="sec-head">
+            <h2>${mc3Name}</h2>
+            <span>${items.length} Generic</span>
+          </div>
+          <div class="grid-3">${cardsHtml}</div>
+        </section>`;
+    });
+
+    catalogContainer.innerHTML = html;
   }
 
   function loadCache() {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && Array.isArray(parsed.data)) {
-          buildIndex(parsed.data);
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.data) && parsed.data.length > 0) {
+          parseRows(parsed.data);
           syncBtn.textContent = parsed.updatedAt || "Siap";
           return true;
         }
@@ -201,125 +585,43 @@
     return false;
   }
 
-  async function syncDatabase(manual = false) {
-    if (manual || articleMap.size === 0) syncBtn.textContent = "Syncing...";
+  async function syncAllData(manual = false) {
+    if (manual || allItems.length === 0) syncBtn.textContent = "Syncing...";
     try {
-      const ref = manual ? "?refresh=1" : "";
-      const res = await fetch(`${API_URL}${ref}`);
+      const ref = manual ? "&refresh=1" : "";
+      const res = await fetch(`${API_URL}?mode=all${ref}`);
       const json = await res.json();
       if (json.status === "success" && Array.isArray(json.data)) {
-        buildIndex(json.data);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ updatedAt: json.updatedAt, data: json.data })); } catch (e) {}
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ updatedAt: json.updatedAt, data: json.data })); } catch (e) {}
+        parseRows(json.data);
         syncBtn.textContent = json.updatedAt || "Synced";
-        if (lastScannedCode) renderResult(lastScannedCode);
       }
-    } catch (e) {
+    } catch (err) {
       syncBtn.textContent = "Retry";
     }
   }
 
-  setPeriod(activePeriod);
   loadCache();
-  syncDatabase(false);
+  syncAllData(false);
 
-  input.addEventListener("keypress", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      const q = input.value.trim().toUpperCase();
-      input.select();
-      if (q) {
-        lastScannedCode = q;
-        renderResult(q);
-      }
+  searchInput.addEventListener("input", () => {
+    const val = searchInput.value;
+    if (val.trim()) {
+      showScanDetail(val);
+    } else {
+      scanResultWrap.style.display = "none";
     }
+    renderCatalog();
   });
 
-  function formatRp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
-  function formatDisc(v) {
-    const num = Number(v);
-    if (!isNaN(num)) return num > 0 && num < 1 ? Math.round(num * 100) + "%" : num + "%";
-    return String(v || "0%");
-  }
-
-  function resolveEffectiveItem(raw) {
-    if (activePeriod === "DEC") {
-      return { status: raw.status, disc: raw.disc, finalPrice: raw.finalPrice, tier1: raw.tier1, tier2: raw.tier2, note: raw.note };
+  searchInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      showScanDetail(searchInput.value);
+      renderCatalog();
+      searchInput.select();
     }
-    if (!raw.janPack) {
-      return { status: "HARGA NORMAL", disc: "0%", finalPrice: raw.normalPrice, tier1: 0, tier2: 0, note: "-" };
-    }
-    return {
-      status: raw.janPack[0], disc: raw.janPack[1],
-      finalPrice: Number(raw.janPack[2]) || raw.normalPrice,
-      tier1: Number(raw.janPack[2]) || 0, tier2: Number(raw.janPack[3]) || 0,
-      note: raw.janPack[4] || "-"
-    };
-  }
-
-  function renderResult(code) {
-    const raw = articleMap.get(code);
-    resultCard.style.display = "block";
-
-    if (!raw) {
-      resultCard.innerHTML = `
-        <div class="res-body">
-          <div class="res-top"><span class="status-tag tag-red">Tidak Ditemukan</span></div>
-          <h2 class="res-title">${code}</h2>
-          <div class="res-meta">Kode artikel tidak terdaftar di database.</div>
-        </div>`;
-      return;
-    }
-
-    const eff = resolveEffectiveItem(raw);
-    const isTier = eff.status === "DISCOUNT BERTINGKAT";
-    const isPromo = eff.status !== "HARGA NORMAL";
-    const hasNetDiff = isPromo && eff.finalPrice > 0 && eff.finalPrice < raw.normalPrice;
-
-    let tagClass = "tag-neutral", tagText = "Harga Normal";
-    if (isTier) {
-      tagClass = "tag-amber"; tagText = "Discount Bertingkat 30% / 50%";
-    } else if (isPromo) {
-      tagClass = "tag-green";
-      tagText = eff.disc === "UP TO SMDS" ? "Up to SMDS" : `${eff.status} • ${formatDisc(eff.disc)}`;
-    }
-
-    let tierHtml = "";
-    if (isTier) {
-      const p30 = eff.tier1 || Math.round(raw.normalPrice * 0.7);
-      const p50 = eff.tier2 || Math.round(raw.normalPrice * 0.5);
-      tierHtml = `
-        <div class="tier-cards">
-          <div class="tier-box"><span>Beli 1 (Disc 30%)</span><strong>${formatRp(p30)}</strong></div>
-          <div class="tier-box"><span>Beli 2+ (Disc 50%)</span><strong>${formatRp(p50)}</strong></div>
-        </div>`;
-    }
-
-    const stockTag = raw.stock > 0
-      ? `<span class="status-tag tag-green">Stok ${raw.stock.toLocaleString("id-ID")} pcs</span>`
-      : `<span class="status-tag tag-red">Stok Kosong</span>`;
-
-    resultCard.innerHTML = `
-      <div class="res-body">
-        <div class="res-top">
-          <span class="status-tag ${tagClass}">${tagText}</span>
-          ${stockTag}
-        </div>
-        <h2 class="res-title">${raw.name}</h2>
-        <div class="res-meta">${raw.article} • Generic ${raw.generic || "-"} • ${raw.category || "-"}</div>
-
-        <div class="res-price-row">
-          <div>
-            ${hasNetDiff ? `<div class="price-strike">Brutto ${formatRp(raw.normalPrice)}</div>` : ""}
-            <div class="price-hero" style="color:${hasNetDiff ? 'var(--green-text)' : 'var(--text-primary)'};">
-              ${formatRp(hasNetDiff ? eff.finalPrice : raw.normalPrice)}
-            </div>
-          </div>
-        </div>
-      </div>
-      ${tierHtml}
-      ${eff.note && eff.note !== "-" ? `<div class="res-note">${eff.note}</div>` : ""}
-    `;
-  }
+  });
 </script>
 </body>
 </html>
