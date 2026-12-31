@@ -131,11 +131,27 @@
     .spotlight-input { flex: 1; border: none; background: transparent; color: var(--text-primary); font-size: 15.5px; font-weight: 500; padding: 12px 14px; outline: none; min-width: 0; }
     .spotlight-input::placeholder { color: var(--text-secondary); font-weight: 400; }
 
+    /* SEGMENTED CONTROL PERIODE (DESEMBER / JANUARI) */
+    .period-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .segmented-pill {
+      display: inline-flex; background: var(--bg-elevated); padding: 4px;
+      border-radius: var(--radius-pill); box-shadow: var(--shadow-card);
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--text-tertiary);
+      font-size: 12.5px; font-weight: 700; padding: 7px 18px; border-radius: var(--radius-pill);
+      cursor: pointer; transition: 0.15s ease;
+    }
+    .seg-btn.active { background: var(--eiger-orange); color: #fff; }
+
     /* HASIL SCAN SATUAN */
-    .scan-result-wrap { margin-bottom: 24px; display: none; }
+    .scan-result-wrap { margin-bottom: 22px; display: none; }
     .scan-card {
       background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
-      padding: 22px 24px; border-left: 5px solid var(--eiger-orange);
+      padding: 20px 24px; border-left: 5px solid var(--eiger-orange);
     }
     .scan-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
     .scan-code { font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; color: var(--eiger-orange); }
@@ -143,16 +159,16 @@
     .badge-chip { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--bg-pill); color: var(--text-tertiary); }
     .badge-disc { background: var(--red-bg); color: var(--red-text); }
     .badge-reg { background: var(--green-bg); color: var(--green-text); }
-    .scan-title { font-size: 18px; font-weight: 700; margin: 0 0 16px; line-height: 1.3; }
+    .scan-title { font-size: 17.5px; font-weight: 700; margin: 0 0 14px; line-height: 1.3; }
     .scan-price-grid {
       background: var(--bg-subtle); border-radius: 14px; padding: 14px 18px;
       display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
     }
     .sp-lbl { display: block; font-size: 11px; color: var(--text-secondary); margin-bottom: 2px; }
     .sp-old { font-size: 15px; font-weight: 600; color: var(--text-secondary); text-decoration: line-through; }
-    .sp-new { font-size: 23px; font-weight: 800; color: var(--eiger-orange); letter-spacing: -0.02em; }
+    .sp-new { font-size: 22px; font-weight: 800; color: var(--eiger-orange); letter-spacing: -0.02em; }
 
-    /* KATALOG DISKON PER MC 3 */
+    /* CHIPS KATEGORI MC 3 */
     .chips-scroll { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: none; }
     .chips-scroll::-webkit-scrollbar { display: none; }
     .chip-pill { border: none; background: var(--bg-elevated); color: var(--text-tertiary); box-shadow: 0 1px 4px rgba(0,0,0,0.04); font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: var(--radius-pill); cursor: pointer; white-space: nowrap; }
@@ -166,10 +182,10 @@
 
     .sec-group { margin-bottom: 28px; }
     .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 4px; }
-    .sec-head h2 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 0.01em; text-transform: uppercase; }
+    .sec-head h2 { margin: 0; font-size: 14.5px; font-weight: 800; letter-spacing: 0.01em; text-transform: uppercase; }
     .sec-head span { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
 
-    /* GRID 3 KOLOM SEPERTI KATALOG MAX 10% */
+    /* GRID 3 KOLOM RAPI */
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
     @media screen and (max-width: 980px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
     @media screen and (max-width: 640px) {
@@ -181,14 +197,14 @@
     .cat-card {
       background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
       padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between;
-      cursor: pointer; transition: transform 0.14s ease, box-shadow 0.14s ease; border: 1px solid transparent;
+      cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease; border: 1px solid transparent;
     }
     .cat-card:hover { transform: translateY(-2px); border-color: rgba(255, 90, 0, 0.35); }
     .cc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .cc-gen { font-family: ui-monospace, monospace; font-size: 11.5px; font-weight: 700; color: var(--eiger-orange); }
     .cc-disc-pill { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--bg-pill); color: var(--text-primary); }
     .cc-disc-pill.hot { background: var(--red-bg); color: var(--red-text); }
-    .cc-title { font-size: 14.5px; font-weight: 700; margin: 0 0 10px; line-height: 1.35; }
+    .cc-title { font-size: 14px; font-weight: 700; margin: 0 0 10px; line-height: 1.35; }
     .cc-price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
     .cc-old { font-size: 11.5px; color: var(--text-secondary); text-decoration: line-through; }
     .cc-new { font-size: 14.5px; font-weight: 800; color: var(--eiger-orange); }
@@ -253,7 +269,7 @@
   <header class="glass-topbar">
     <div class="topbar-title">
       <h1>Cek Satuan & Katalog Diskon</h1>
-      <span id="itemCount" class="topbar-badge">0 Generic Diskon</span>
+      <span id="itemCount" class="topbar-badge">0 Generic</span>
     </div>
     <div class="topbar-actions">
       <button id="themeBtn" class="pill-btn" onclick="toggleTheme()">Dark</button>
@@ -266,7 +282,16 @@
     <div class="search-stage">
       <input type="text" id="searchInput" class="spotlight-input" placeholder="Scan barcode / ketik Generic, SKU, atau nama artikel..." readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" spellcheck="false">
       <button id="clearBtn" class="pill-btn" style="display:none;" onclick="clearSearch()">Reset</button>
-      <button id="onlyStockBtn" class="pill-btn orange" onclick="toggleOnlyStock()">Ada Stok</button>
+      <button id="onlyStockBtn" class="pill-btn" onclick="toggleOnlyStock()">Semua Stok</button>
+    </div>
+
+    <!-- Pemilih Periode Promo: Desember & Januari -->
+    <div class="period-bar">
+      <div class="segmented-pill">
+        <button id="btnDes" class="seg-btn active" onclick="selectPeriod('desember')">Promo Desember</button>
+        <button id="btnJan" class="seg-btn" onclick="selectPeriod('januari')">Promo Januari</button>
+      </div>
+      <span id="periodNote" style="font-size:12px; color:var(--text-secondary); font-weight:600;">Periode: Desember</span>
     </div>
 
     <!-- Hasil Detail Saat Barcode / Artikel Di-scan atau Diklik -->
@@ -277,8 +302,8 @@
 
     <!-- Banner Info Katalog Diskon -->
     <div class="info-banner">
-      <span><strong>Katalog Artikel Diskon per MC 3:</strong> Menampilkan seluruh artikel yang sedang berjalan promo potongan harga. Klik kartu artikel untuk melihat detail kalkulasi.</span>
-      <span id="summaryPill" style="font-weight:700;">-</span>
+      <span><strong>Katalog Artikel Diskon per MC 3:</strong> Menampilkan artikel promo aktif pada periode terpilih. Klik kartu untuk melihat detail kalkulasi.</span>
+      <span id="summaryPill" style="font-weight:700;">0 Generic • 0 pcs</span>
     </div>
 
     <div id="emptyState" class="empty-box"></div>
@@ -303,11 +328,11 @@
   function toggleSidebar() { const collapsed = document.getElementById("sidebar").classList.toggle("collapsed"); document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←"; }
   function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
 
-  const API_URL = "https://script.google.com/macros/s/AKfycbwS5t-0yngN8IJ7VRtHdabwtu6pCMwoKerfs6klE5t29TQt-Tpivs92kldMjp3ZsjVb/exec";
-  const CACHE_KEY = "EIGER_CEK_SATUAN_MC3_V1";
+  const API_URL = "https://script.google.com/macros/s/AKfycbz3t1Dfmy74wJS2_fDSYmIdEQLe5iVO-jwBqgC8w9s6ibWQRKB6BRYlqnWYfK4Y8N7y/exec";
+  const CACHE_KEY = "EIGER_DISKON_MC3_PERIODE_V2";
 
-  let allItems = [];      // Semua SKU dari database
-  let discGenerics = [];  // Agregasi per Generic khusus artikel yang diskon
+  let dataByPeriod = { desember: [], januari: [] };
+  let activePeriod = "desember";
   let activeMc3 = "SEMUA";
   let onlyInStock = false;
 
@@ -323,73 +348,53 @@
 
   function formatRp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
 
-  function parseRows(rows) {
-    // Format baris dari Apps Script:
-    // [0: sku, 1: generic, 2: title, 3: normalPrice, 4: discPct, 5: promoPrice, 6: mc2, 7: mc3, 8: stockQty]
-    allItems = rows.map(r => {
-      const sku = String(r[0] || "").trim().toUpperCase();
-      const generic = String(r[1] || sku.slice(0, 9)).trim().toUpperCase();
-      const title = String(r[2] || generic).trim().toUpperCase();
-      const normalPrice = Number(r[3]) || 0;
-      let discPct = Number(r[4]) || 0;
-      let promoPrice = Number(r[5]) || normalPrice;
-
-      // Jika discPct disimpan sebagai desimal (0.15) ubah ke persen (15)
+  // Normalisasi 1 baris array dari ?mode=diskonmc3:
+  // [0: generic, 1: title, 2: mc2, 3: mc3, 4: normalPrice, 5: discPct, 6: promoPrice, 7: skuCount, 8: totalQty, 9: skus]
+  function normalizeList(rows) {
+    if (!Array.isArray(rows)) return [];
+    return rows.map(r => {
+      const generic = String(r[0] || "").trim().toUpperCase();
+      const title = String(r[1] || generic).trim().toUpperCase();
+      const mc2 = String(r[2] || "LAINNYA").trim().toUpperCase();
+      const mc3 = String(r[3] || "LAINNYA").trim().toUpperCase();
+      const normalPrice = Number(r[4]) || 0;
+      let discPct = Number(r[5]) || 0;
       if (discPct > 0 && discPct < 1) discPct = Math.round(discPct * 100);
-      if (discPct === 0 && normalPrice > 0 && promoPrice < normalPrice) {
-        discPct = Math.round(((normalPrice - promoPrice) / normalPrice) * 100);
-      }
-      if (promoPrice === 0 && normalPrice > 0) {
-        promoPrice = Math.round(normalPrice * (1 - discPct / 100));
-      }
+      if (discPct > 100) discPct = 0; // Cegah bug angka harga masuk ke persen
+      const promoPrice = Number(r[6]) || Math.round(normalPrice * (1 - discPct / 100));
+      const skuCount = Number(r[7]) || 1;
+      const totalQty = Number(r[8]) || 0;
+      const skus = Array.isArray(r[9]) ? r[9].map(s => String(s).trim().toUpperCase()) : [generic];
 
-      const mc2 = String(r[6] || "LAINNYA").trim().toUpperCase();
-      const mc3 = String(r[7] || mc2 || "LAINNYA").trim().toUpperCase();
-      const stockQty = Number(r[8]) || 0;
-
-      return { sku, generic, title, normalPrice, discPct, promoPrice, mc2, mc3, stockQty };
-    });
-
-    // Kelompokkan artikel yang DISKON (discPct > 0) per Generic
-    const genMap = new Map();
-    allItems.forEach(item => {
-      if (item.discPct <= 0) return;
-      if (!genMap.has(item.generic)) {
-        genMap.set(item.generic, {
-          generic: item.generic,
-          title: item.title,
-          mc2: item.mc2,
-          mc3: item.mc3,
-          normalPrice: item.normalPrice,
-          promoPrice: item.promoPrice,
-          discPct: item.discPct,
-          skuCount: 0,
-          totalQty: 0,
-          skus: []
-        });
-      }
-      const g = genMap.get(item.generic);
-      g.skuCount += 1;
-      g.totalQty += item.stockQty;
-      g.skus.push(item.sku);
-      if (item.discPct > g.discPct) {
-        g.discPct = item.discPct;
-        g.promoPrice = item.promoPrice;
-      }
-    });
-
-    discGenerics = Array.from(genMap.values()).sort((a, b) => {
+      return { generic, title, mc2, mc3, normalPrice, discPct, promoPrice, skuCount, totalQty, skus };
+    }).sort((a, b) => {
       const cmpMc3 = a.mc3.localeCompare(b.mc3);
       if (cmpMc3 !== 0) return cmpMc3;
       return a.title.localeCompare(b.title);
     });
+  }
 
+  function applyPayload(json) {
+    dataByPeriod.desember = normalizeList(json.desember || []);
+    dataByPeriod.januari = normalizeList(json.januari || []);
     renderMc3Chips();
     renderCatalog();
+    if (searchInput.value.trim()) showScanDetail(searchInput.value);
+  }
+
+  function selectPeriod(period) {
+    activePeriod = period;
+    document.getElementById("btnDes").classList.toggle("active", period === "desember");
+    document.getElementById("btnJan").classList.toggle("active", period === "januari");
+    document.getElementById("periodNote").textContent = period === "desember" ? "Periode: Desember" : "Periode: Januari";
+    renderMc3Chips();
+    renderCatalog();
+    if (searchInput.value.trim()) showScanDetail(searchInput.value);
   }
 
   function renderMc3Chips() {
-    const pool = onlyInStock ? discGenerics.filter(g => g.totalQty > 0) : discGenerics;
+    const currentList = dataByPeriod[activePeriod] || [];
+    const pool = onlyInStock ? currentList.filter(g => g.totalQty > 0) : currentList;
     const mc3List = ["SEMUA", ...new Set(pool.map(g => g.mc3).filter(c => c && c !== "-"))]
       .sort((a, b) => a === "SEMUA" ? -1 : (b === "SEMUA" ? 1 : a.localeCompare(b)));
 
@@ -438,55 +443,48 @@
       return;
     }
 
-    // Cari kecocokan persis SKU atau Generic terlebih dahulu
-    let match = allItems.find(x => x.sku === q || x.generic === q);
+    const currentList = dataByPeriod[activePeriod] || [];
+    let match = currentList.find(x => x.generic === q || x.skus.includes(q));
     if (!match) {
-      match = allItems.find(x => x.sku.includes(q) || x.generic.includes(q) || x.title.includes(q));
+      match = currentList.find(x => x.generic.includes(q) || x.title.includes(q) || x.skus.some(s => s.includes(q)));
     }
+
+    const periodLabel = activePeriod === "desember" ? "Desember" : "Januari";
 
     if (!match) {
       scanResultWrap.style.display = "block";
       scanResultWrap.innerHTML = `
         <div class="scan-card" style="border-left-color: var(--text-secondary);">
-          <div class="scan-title" style="margin:0; font-size:15px;">Artikel / Barcode "<strong>${q}</strong>" tidak ditemukan di database.</div>
+          <div class="scan-title" style="margin:0; font-size:14.5px;">Artikel "<strong>${q}</strong>" tidak termasuk daftar promo periode <strong>${periodLabel}</strong> (Harga Normal / Reguler).</div>
         </div>`;
       return;
     }
 
-    const isDisc = match.discPct > 0;
     const saving = match.normalPrice - match.promoPrice;
-
     scanResultWrap.style.display = "block";
     scanResultWrap.innerHTML = `
       <div class="scan-card">
         <div class="scan-head">
-          <span class="scan-code">${match.sku} • GEN: ${match.generic}</span>
+          <span class="scan-code">GENERIC: ${match.generic} • ${match.skuCount} SKU</span>
           <div class="scan-badges">
             <span class="badge-chip">${match.mc3}</span>
-            <span class="badge-chip ${isDisc ? 'badge-disc' : 'badge-reg'}">
-              ${isDisc ? `PROMO DISC ${match.discPct}%` : 'HARGA NORMAL'}
-            </span>
+            <span class="badge-chip badge-disc">DISC ${match.discPct}% (${periodLabel})</span>
           </div>
         </div>
         <h2 class="scan-title">${match.title}</h2>
         <div class="scan-price-grid">
           <div>
             <span class="sp-lbl">Harga Normal</span>
-            <span class="${isDisc ? 'sp-old' : 'sp-new'}">${formatRp(match.normalPrice)}</span>
+            <span class="sp-old">${formatRp(match.normalPrice)}</span>
           </div>
-          ${isDisc ? `
           <div>
             <span class="sp-lbl">Hemat</span>
             <strong style="font-size:15px; color:var(--green-text);">-${formatRp(saving)}</strong>
           </div>
           <div style="text-align:right;">
-            <span class="sp-lbl">Harga Setelah Diskon (${match.discPct}%)</span>
+            <span class="sp-lbl">Harga Net Promo (${match.discPct}%)</span>
             <span class="sp-new">${formatRp(match.promoPrice)}</span>
-          </div>` : `
-          <div style="text-align:right;">
-            <span class="sp-lbl">Stok Toko</span>
-            <strong style="font-size:16px;">${match.stockQty} pcs</strong>
-          </div>`}
+          </div>
         </div>
       </div>`;
   }
@@ -495,7 +493,8 @@
     const q = searchInput.value.trim().toUpperCase();
     clearBtn.style.display = q ? "inline-block" : "none";
 
-    const filtered = discGenerics.filter(g => {
+    const currentList = dataByPeriod[activePeriod] || [];
+    const filtered = currentList.filter(g => {
       if (activeMc3 !== "SEMUA" && g.mc3 !== activeMc3) return false;
       if (onlyInStock && g.totalQty <= 0) return false;
       if (!q) return true;
@@ -506,21 +505,20 @@
     });
 
     const totalPcs = filtered.reduce((acc, g) => acc + g.totalQty, 0);
-    itemCount.textContent = `${filtered.length} Generic Diskon`;
-    summaryPill.textContent = `${filtered.length} Generic • ${totalPcs} pcs`;
+    itemCount.textContent = `${filtered.length} Generic`;
+    summaryPill.textContent = `${filtered.length} Generic • ${totalPcs.toLocaleString("id-ID")} pcs`;
 
     if (filtered.length === 0) {
       catalogContainer.innerHTML = "";
       emptyState.innerHTML = q
-        ? `Tidak ditemukan artikel diskon untuk "<strong>${q}</strong>" pada filter ini.`
-        : "Tidak ada artikel diskon pada kategori MC 3 ini.";
+        ? `Tidak ditemukan artikel diskon untuk "<strong>${q}</strong>" pada periode ${activePeriod}.`
+        : `Belum ada data artikel diskon untuk periode <strong>${activePeriod.toUpperCase()}</strong>.`;
       emptyState.style.display = "block";
       return;
     }
 
     emptyState.style.display = "none";
 
-    // Kelompokkan per MC 3
     const byMc3 = new Map();
     filtered.forEach(g => {
       if (!byMc3.has(g.mc3)) byMc3.set(g.mc3, []);
@@ -575,8 +573,8 @@
       const raw = localStorage.getItem(CACHE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.data) && parsed.data.length > 0) {
-          parseRows(parsed.data);
+        if (parsed && (Array.isArray(parsed.desember) || Array.isArray(parsed.januari))) {
+          applyPayload(parsed);
           syncBtn.textContent = parsed.updatedAt || "Siap";
           return true;
         }
@@ -586,14 +584,16 @@
   }
 
   async function syncAllData(manual = false) {
-    if (manual || allItems.length === 0) syncBtn.textContent = "Syncing...";
+    if (manual || (dataByPeriod.desember.length === 0 && dataByPeriod.januari.length === 0)) {
+      syncBtn.textContent = "Syncing...";
+    }
     try {
       const ref = manual ? "&refresh=1" : "";
-      const res = await fetch(`${API_URL}?mode=all${ref}`);
+      const res = await fetch(`${API_URL}?mode=diskonmc3${ref}`);
       const json = await res.json();
-      if (json.status === "success" && Array.isArray(json.data)) {
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ updatedAt: json.updatedAt, data: json.data })); } catch (e) {}
-        parseRows(json.data);
+      if (json.status === "success") {
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(json)); } catch (e) {}
+        applyPayload(json);
         syncBtn.textContent = json.updatedAt || "Synced";
       }
     } catch (err) {
