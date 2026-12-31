@@ -168,7 +168,7 @@
     #printSheetArea { display: none; }
 
     /* ==========================================================================
-       MODE CETAK A4: TABEL DAFTAR KE BAWAH PER SKU (TANPA KOLOM GENERIC)
+       MODE CETAK A4: TABEL PER SKU URUT BIN (SA -> SH) & ARTICLE (KECIL -> BESAR)
        ========================================================================== */
     @page {
       size: A4 portrait;
@@ -257,7 +257,6 @@
       .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 7.4pt; }
       .old-strike { text-decoration: line-through; color: #555; }
       .new-bold { font-weight: 800; color: #000; }
-      .diff-bold { font-weight: 700; color: #000; }
     }
   </style>
 </head>
@@ -370,6 +369,18 @@
   function formatRp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
   function formatNum(n) { return Number(n || 0).toLocaleString("id-ID"); }
 
+  // Helper merapikan & mengurutkan bin dalam satu sel dari SA -> SH
+  function normalizeAndSortBins(binsStr) {
+    if (!binsStr || binsStr === "-") return "-";
+    const parts = String(binsStr)
+      .split(",")
+      .map(s => s.trim().toUpperCase())
+      .filter(Boolean);
+    if (parts.length <= 1) return parts[0] || "-";
+    parts.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    return parts.join(", ");
+  }
+
   function parseRows(rows) {
     nhList = rows.map(r => ({
       generic: String(r[0] || "").trim().toUpperCase(),
@@ -450,7 +461,7 @@
     if (e.key === "Enter") { e.preventDefault(); applyFilters(); searchInput.select(); }
   });
 
-  // Bangun tabel cetak A4: 1 baris ke bawah per SKU (tanpa kolom Generic)
+  // Bangun tabel cetak A4: 1 baris per SKU, urut Bin (SA -> SH) lalu Article Code (kecil -> besar)
   function buildPrintTableHtml(byMc2, qFilter) {
     const now = new Date();
     const dateStr = now.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })
@@ -467,17 +478,15 @@
         const diff = item.newPrice - item.oldPrice;
         const diffText = diff >= 0 ? `+${formatNum(diff)}` : formatNum(diff);
 
-        // Jika ada SKU terpasang di display, pecah 1 baris per SKU display
         if (item.dispSkus.length > 0) {
           item.dispSkus.forEach(s => {
             const skuCode = String(s[0] || "").trim().toUpperCase();
             const variant = String(s[1] || "-").trim().toUpperCase();
             const skuDispQty = Number(s[2]) || 0;
-            const skuBins = String(s[3] || "-").trim();
+            const sortedBins = normalizeAndSortBins(s[3]);
 
-            // Jika user mencari SKU/Bin spesifik di search box, filter baris SKU-nya juga
             if (qFilter && !item.generic.includes(qFilter) && !item.title.includes(qFilter) && !item.mc2.includes(qFilter)) {
-              if (!skuCode.includes(qFilter) && !variant.includes(qFilter) && !skuBins.toUpperCase().includes(qFilter)) {
+              if (!skuCode.includes(qFilter) && !variant.includes(qFilter) && !sortedBins.includes(qFilter)) {
                 return;
               }
             }
@@ -485,7 +494,8 @@
             catSkuRows.push({
               sku: skuCode,
               name: `${item.title} (${variant})`,
-              bins: skuBins,
+              bins: sortedBins,
+              sortBinKey: sortedBins === "-" ? "ZZZ" : sortedBins,
               disp: skuDispQty,
               oldPrice: item.oldPrice,
               newPrice: item.newPrice,
@@ -493,7 +503,6 @@
             });
           });
         } else if (!onlyDisplayed && item.allSkus.length > 0) {
-          // Mode "Semua Stok" untuk item yang hanya ada di gudang (dispQty == 0)
           item.allSkus.forEach(skuCode => {
             const cleanSku = String(skuCode || "").trim().toUpperCase();
             if (qFilter && !item.generic.includes(qFilter) && !item.title.includes(qFilter) && !cleanSku.includes(qFilter)) {
@@ -503,6 +512,7 @@
               sku: cleanSku,
               name: `${item.title} (Stok Gudang: ${item.whsQty} pcs)`,
               bins: "GUDANG",
+              sortBinKey: "ZZZ_GUDANG",
               disp: 0,
               oldPrice: item.oldPrice,
               newPrice: item.newPrice,
@@ -513,6 +523,14 @@
       });
 
       if (catSkuRows.length === 0) return;
+
+      // 1. Urutkan berdasarkan Bin Code (SA -> SH)
+      // 2. Jika Bin Code sama, urutkan Article Code dari kecil ke besar
+      catSkuRows.sort((a, b) => {
+        const cmpBin = a.sortBinKey.localeCompare(b.sortBinKey, undefined, { numeric: true });
+        if (cmpBin !== 0) return cmpBin;
+        return a.sku.localeCompare(b.sku, undefined, { numeric: true });
+      });
 
       const catDispTotal = catSkuRows.reduce((acc, r) => acc + r.disp, 0);
       totalDispPcs += catDispTotal;
@@ -542,7 +560,7 @@
       <div class="p-doc-header">
         <div>
           <h1>CHECKLIST PERUBAHAN & NAIK HARGA PER SKU (GANTI HANGTAG)</h1>
-          <p>Filter MC 2: <strong>${activeMc2}</strong> • Mode: <strong>${onlyDisplayed ? "Hanya Terpasang di Display" : "Semua Stok (Display + Gudang)"}</strong></p>
+          <p>Filter MC 2: <strong>${activeMc2}</strong> • Urutan: <strong>Bin Code (SA → SH) & Article Code</strong></p>
         </div>
         <div class="p-doc-meta">
           <div>Cetak: ${dateStr}</div>
@@ -667,7 +685,7 @@
 
     sectionsContainer.innerHTML = html;
 
-    // Bangun tabel cetak A4 per SKU ke bawah
+    // Bangun tabel cetak A4 urut Bin SA->SH lalu Article Code
     buildPrintTableHtml(byMc2, q);
   }
 </script>
