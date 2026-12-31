@@ -3,208 +3,53 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cek Promo Satuan - Eigerindo MPI</title>
+  <title>Cek Satuan • Eigerindo MPI</title>
+  <link rel="stylesheet" href="hybrid-theme.css">
   <style>
-    :root, body.theme-light {
-      --eiger-orange: #ff5a00;
-      --bg-main: #f3f5f8;
-      --sidebar-bg: #1e252d;
-      --sidebar-hover: #29323d;
-      --sidebar-border: #2e3844;
-      --card-bg: #ffffff;
-      --card-border: #e2e8f0;
-      --card-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-      --surface-sub: #f8fafc;
-      --divider: #e2e8f0;
-      --text-primary: #0f172a;
-      --text-secondary: #64748b;
-      --green-bg: #f0fdf4;
-      --green-border: #bbf7d0;
-      --green-text: #15803d;
-      --red-bg: #fef2f2;
-      --red-border: #fecaca;
-      --red-text: #dc2626;
-      --amber-bg: #fffbeb;
-      --amber-border: #fde68a;
-      --amber-text: #b45309;
+    .period-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
     }
-
-    body.theme-dark {
-      --eiger-orange: #ff5a00;
-      --bg-main: #0f1319;
-      --sidebar-bg: #181e27;
-      --sidebar-hover: #232b38;
-      --sidebar-border: #283140;
-      --card-bg: #171c26;
-      --card-border: #262e3d;
-      --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-      --surface-sub: #11151d;
-      --divider: #252d3c;
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --green-bg: rgba(34, 197, 94, 0.12);
-      --green-border: rgba(34, 197, 94, 0.32);
-      --green-text: #4ade80;
-      --red-bg: rgba(248, 113, 113, 0.14);
-      --red-border: rgba(248, 113, 113, 0.35);
-      --red-text: #fca5a5;
-      --amber-bg: rgba(251, 191, 36, 0.12);
-      --amber-border: rgba(251, 191, 36, 0.3);
-      --amber-text: #fbbf24;
+    .period-hint { font-size: 12.5px; color: var(--text-secondary); }
+    .hero-result { display: none; margin-top: 8px; }
+    .res-body { padding: 26px 28px; }
+    .res-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .res-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 6px; line-height: 1.25; }
+    .res-meta { font-size: 13px; color: var(--text-secondary); }
+    .res-price-row {
+      margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--divider);
+      display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;
     }
-
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg-main); color: var(--text-primary); margin: 0; display: flex; min-height: 100vh; transition: background 0.2s, color 0.2s; }
-
-    /* ================= SIDEBAR ================= */
-    .sidebar {
-      width: 250px; background: var(--sidebar-bg); border-right: 1px solid var(--sidebar-border);
-      display: flex; flex-direction: column; flex-shrink: 0; transition: width 0.2s ease, transform 0.25s ease; z-index: 50;
-    }
-    .sidebar.collapsed { width: 70px; }
-    .sb-top { display: flex; align-items: center; justify-content: space-between; padding: 18px 16px; border-bottom: 1px solid var(--sidebar-border); min-height: 68px; }
-    .brand-logo { font-size: 20px; font-weight: 800; color: #ffffff; letter-spacing: -0.4px; white-space: nowrap; overflow: hidden; }
-    .brand-logo sup { font-size: 10px; font-weight: 800; color: var(--eiger-orange); margin-left: 2px; }
-    .sidebar.collapsed .brand-logo { display: none; }
-    .btn-collapse { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #e2e8f0; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; font-weight: 700; }
-    .sb-nav { padding: 14px 10px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
-    .nav-parent {
-      display: flex; align-items: center; justify-content: space-between; padding: 11px 12px; border-radius: 8px;
-      background: transparent; border: none; color: #cbd5e1; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; text-align: left;
-    }
-    .nav-parent:hover { background: var(--sidebar-hover); color: #ffffff; }
-    .nav-parent.open { color: #ffffff; background: rgba(255,255,255,0.05); }
-    .nav-left { display: flex; align-items: center; gap: 12px; white-space: nowrap; overflow: hidden; }
-    .nav-icon { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; flex-shrink: 0; color: #94a3b8; }
-    .nav-parent.open .nav-icon { color: var(--eiger-orange); }
-    .chevron { font-size: 11px; color: #94a3b8; transition: transform 0.2s; }
-    .nav-parent.open .chevron { transform: rotate(180deg); color: #fff; }
-    .sidebar.collapsed .nav-label, .sidebar.collapsed .chevron { display: none; }
-    .sub-menu { display: none; flex-direction: column; gap: 3px; padding: 4px 0 4px 32px; margin-top: 2px; }
-    .sub-menu.show { display: flex; }
-    .sidebar.collapsed .sub-menu { padding-left: 0; align-items: center; }
-    .sub-link { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: 7px; text-decoration: none; color: #94a3b8; font-size: 13px; font-weight: 600; white-space: nowrap; }
-    .sub-link:hover { background: var(--sidebar-hover); color: #fff; }
-    .sub-link.active { background: var(--eiger-orange); color: #ffffff; font-weight: 700; }
-    .sidebar.collapsed .sub-text { display: none; }
-    .sb-divider { height: 1px; background: var(--sidebar-border); margin: 10px 6px; }
-
-    .mobile-bar { display: none; align-items: center; justify-content: space-between; background: var(--sidebar-bg); padding: 12px 16px; border-bottom: 1px solid var(--sidebar-border); }
-    .btn-burger { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); color: #fff; padding: 6px 11px; border-radius: 6px; font-size: 16px; cursor: pointer; }
-    .sb-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 40; }
-    @media (max-width: 820px) {
-      body { flex-direction: column; }
-      .mobile-bar { display: flex; }
-      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); width: 250px !important; }
-      .sidebar.mobile-open { transform: translateX(0); }
-      .sb-overlay.show { display: block; }
-    }
-
-    /* ================= KONTEN UTAMA ================= */
-    .main-wrap { flex: 1; padding: 22px; display: flex; justify-content: center; align-items: flex-start; min-width: 0; }
-    .container { width: 100%; max-width: 720px; }
-
-    .top-panel {
-      background: var(--card-bg); border: 1px solid var(--card-border);
-      box-shadow: var(--card-shadow); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px;
-    }
-    .header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    .title-wrap h1 { margin: 0; font-size: 18px; font-weight: 800; color: var(--text-primary); }
-    .title-wrap p { margin: 3px 0 0; font-size: 12px; color: var(--text-secondary); }
-    .stats-row { display: flex; gap: 8px; align-items: center; }
-
-    .stat-pill {
-      background: var(--surface-sub); border: 1px solid var(--card-border); color: var(--text-primary);
-      padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .stat-pill.sync { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-text); }
-
-    /* SAKELAR PERIODE DESEMBER / JANUARI */
-    .period-bar {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: var(--surface-sub); padding: 5px; border-radius: 10px;
-      border: 1px solid var(--card-border); margin-bottom: 12px;
-    }
-    .period-btn {
-      padding: 9px; border-radius: 7px; border: none; background: transparent;
-      color: var(--text-secondary); font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.15s;
-    }
-    .period-btn.active {
-      background: var(--card-bg); color: var(--eiger-orange);
-      border: 1px solid var(--card-border); box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-    }
-
-    .scan-input {
-      width: 100%; padding: 15px; font-size: 17px; font-weight: 700;
-      border-radius: 10px; border: 2px solid var(--eiger-orange);
-      background: var(--surface-sub); color: var(--text-primary); text-align: center; outline: none;
-    }
-    .scan-input::placeholder { font-size: 13.5px; font-weight: 400; color: var(--text-secondary); }
-
-    /* KARTU HASIL SCAN */
-    .result-card {
-      display: none; background: var(--card-bg); border-radius: 14px;
-      border: 1px solid var(--card-border); box-shadow: var(--card-shadow); overflow: hidden;
-    }
-    .result-card.is-promo { border-top: 5px solid var(--green-text); }
-    .result-card.is-tier { border-top: 5px solid var(--eiger-orange); }
-    .result-card.is-err { border-top: 5px solid var(--red-text); }
-
-    .res-head { padding: 18px 20px; border-bottom: 1px solid var(--divider); }
-    .badge-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-    .badge { display: inline-block; font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; }
-    .badge-promo { background: var(--green-bg); color: var(--green-text); border: 1px solid var(--green-border); }
-    .badge-tier { background: rgba(255,90,0,0.12); color: var(--eiger-orange); border: 1px solid rgba(255,90,0,0.35); }
-    .badge-normal { background: var(--surface-sub); color: var(--text-secondary); border: 1px solid var(--card-border); }
-    .badge-err { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); }
-    .period-tag { font-size: 11px; font-weight: 800; color: var(--text-secondary); }
-
-    .item-name { font-size: 18px; font-weight: 800; color: var(--text-primary); margin: 0 0 6px; }
-    .item-meta { font-size: 12.5px; color: var(--text-secondary); }
-
-    .price-strip {
-      padding: 16px 20px; background: var(--surface-sub);
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-    }
-    .price-old { text-decoration: line-through; color: var(--text-secondary); font-size: 13.5px; font-weight: 600; }
-    .price-now { font-size: 28px; font-weight: 900; color: var(--green-text); }
-    .result-card.is-normal .price-now { color: var(--text-primary); }
-    .stock-pill {
-      font-size: 13px; font-weight: 800; padding: 7px 13px; border-radius: 8px;
-      background: var(--card-bg); border: 1px solid var(--card-border);
-    }
-
-    .tier-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
-      padding: 14px 20px; border-top: 1px solid var(--divider); background: var(--card-bg);
-    }
-    .tier-item { background: var(--surface-sub); border: 1px solid var(--divider); padding: 12px; border-radius: 10px; text-align: center; }
-    .tier-lbl { font-size: 11px; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 4px; }
-    .tier-val { font-size: 17px; font-weight: 900; color: var(--green-text); }
-
-    .note-box {
-      padding: 12px 20px; border-top: 1px solid var(--divider);
-      font-size: 12.5px; color: var(--text-secondary); background: var(--card-bg);
-    }
+    .price-strike { font-size: 14px; color: var(--text-secondary); text-decoration: line-through; margin-bottom: 3px; }
+    .price-hero { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+    .tier-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 28px 26px; }
+    .tier-box { background: var(--bg-subtle); border-radius: 14px; padding: 15px; text-align: center; }
+    .tier-box span { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+    .tier-box strong { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--green-text); }
+    .res-note { padding: 13px 28px; background: var(--bg-subtle); font-size: 13px; color: var(--text-tertiary); }
   </style>
 </head>
-<body class="theme-light" id="appBody">
+<body>
 
 <div class="mobile-bar">
   <button class="btn-burger" onclick="toggleMobileSidebar()">☰ Menu</button>
-  <span class="brand-logo" style="font-size:17px;">Eigerindo<sup>MPI</sup></span>
-  <span style="width:40px;"></span>
+  <span class="brand-logo"><span class="brand-dot"></span>Eigerindo<sup>MPI</sup></span>
+  <span style="width:44px;"></span>
 </div>
 <div id="sbOverlay" class="sb-overlay" onclick="toggleMobileSidebar()"></div>
 
 <aside id="sidebar" class="sidebar">
   <div class="sb-top">
-    <div class="brand-logo">Eigerindo<sup>MPI</sup></div>
+    <a href="index.html" class="brand-logo"><span class="brand-dot"></span>Eigerindo<sup>MPI</sup></a>
     <button class="btn-collapse" id="collapseBtn" onclick="toggleSidebar()" title="Lipat / Buka Sidebar">←</button>
   </div>
 
   <nav class="sb-nav">
-    <div class="nav-group">
+    <div>
       <button class="nav-parent open" onclick="toggleDropdown('dd-promo', this)">
         <span class="nav-left">
           <svg class="nav-icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
@@ -220,7 +65,7 @@
       </div>
     </div>
 
-    <div class="nav-group">
+    <div>
       <button class="nav-parent" onclick="toggleDropdown('dd-inv', this)">
         <span class="nav-left">
           <svg class="nav-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
@@ -232,46 +77,47 @@
         <a href="display_check.html" class="sub-link"><span>🧩</span><span class="sub-text">Cek Display</span></a>
       </div>
     </div>
-
     <div class="sb-divider"></div>
   </nav>
 </aside>
 
-<main class="main-wrap">
-  <div class="container">
-    <div class="top-panel">
-      <div class="header-row">
-        <div class="title-wrap">
-          <h1>CEK PROMO SATUAN</h1>
-          <p id="periodSub">Periode Aktif: Promo Desember (Rekap_Aktif)</p>
-        </div>
-        <div class="stats-row">
-          <button id="themeBtn" class="stat-pill" onclick="toggleTheme()">🌑 Dark</button>
-          <button id="syncBtn" class="stat-pill sync" onclick="syncDatabase(true)">⚡ Sync</button>
-        </div>
-      </div>
+<div class="main-stage">
+  <header class="glass-topbar">
+    <div class="topbar-title">
+      <h1>Cek Harga & Promo Satuan</h1>
+      <span id="periodBadge" class="topbar-badge">Desember</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="themeBtn" class="pill-btn" onclick="toggleTheme()">Dark</button>
+      <button id="syncBtn" class="pill-btn primary" onclick="syncDatabase(true)">Sync</button>
+    </div>
+  </header>
 
-      <!-- Sakelar Periode Desember / Januari -->
-      <div class="period-bar">
-        <button id="per-DEC" class="period-btn active" onclick="setPeriod('DEC')">🗓️ Promo Desember</button>
-        <button id="per-JAN" class="period-btn" onclick="setPeriod('JAN')">🎉 Promo Januari</button>
+  <main class="workspace narrow">
+    <div class="period-row">
+      <div class="segmented">
+        <button id="per-DEC" class="seg-btn active" onclick="setPeriod('DEC')">Desember</button>
+        <button id="per-JAN" class="seg-btn" onclick="setPeriod('JAN')">Januari</button>
       </div>
-
-      <input type="text" id="barcodeInput" class="scan-input" name="q_satuan_scan" placeholder="Scan Barcode Honeywell / Ketik Article..." readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" spellcheck="false">
+      <span id="periodHint" class="period-hint">Master Rekap_Aktif</span>
     </div>
 
-    <div id="resultCard" class="result-card"></div>
-  </div>
-</main>
+    <div class="search-stage">
+      <input type="text" id="barcodeInput" class="spotlight-input" placeholder="Scan barcode Honeywell atau ketik Article (9100...)..." readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" spellcheck="false">
+    </div>
+
+    <div id="resultCard" class="apple-card hero-result"></div>
+  </main>
+</div>
 
 <script>
   function applySavedTheme() {
     const saved = localStorage.getItem("EIGER_UI_THEME") || "light";
-    document.getElementById("appBody").className = saved === "dark" ? "theme-dark" : "theme-light";
-    document.getElementById("themeBtn").textContent = saved === "dark" ? "☀️ Light" : "🌑 Dark";
+    document.body.className = saved === "dark" ? "theme-dark" : "";
+    document.getElementById("themeBtn").textContent = saved === "dark" ? "Light" : "Dark";
   }
   function toggleTheme() {
-    const isDark = document.getElementById("appBody").classList.contains("theme-dark");
+    const isDark = document.body.classList.contains("theme-dark");
     localStorage.setItem("EIGER_UI_THEME", isDark ? "light" : "dark");
     applySavedTheme();
   }
@@ -292,8 +138,8 @@
     document.getElementById("sbOverlay").classList.toggle("show");
   }
 
-  const API_URL = "https://script.google.com/macros/s/AKfycbyUUKUiuCpbiJLtMkuTq3BpFhiHAlUaew54YewDX3DE7xudkcLWOboxNxgoqHBwQqd5/exec";
-  const STORAGE_KEY = "EIGER_PROMO_ALL_V21";
+  const API_URL = "https://script.google.com/macros/s/AKfycbwS5t-0yngN8IJ7VRtHdabwtu6pCMwoKerfs6klE5t29TQt-Tpivs92kldMjp3ZsjVb/exec";
+  const STORAGE_KEY = "EIGER_PROMO_ALL_V22";
   const articleMap = new Map();
   let activePeriod = localStorage.getItem("EIGER_ACTIVE_PERIOD") || "DEC";
   let lastScannedCode = "";
@@ -307,9 +153,10 @@
     localStorage.setItem("EIGER_ACTIVE_PERIOD", p);
     document.getElementById("per-DEC").classList.toggle("active", p === "DEC");
     document.getElementById("per-JAN").classList.toggle("active", p === "JAN");
-    document.getElementById("periodSub").textContent = p === "DEC"
-      ? "Periode Aktif: Promo Desember (Rekap_Aktif)"
-      : "Periode Aktif: Promo Januari (Januari_List_Up_to_SMDS & Bertingkat)";
+    document.getElementById("periodBadge").textContent = p === "DEC" ? "Desember" : "Januari";
+    document.getElementById("periodHint").textContent = p === "DEC"
+      ? "Master Rekap_Aktif"
+      : "Januari_List_Up_to_SMDS & Bertingkat";
     if (lastScannedCode) renderResult(lastScannedCode);
   }
 
@@ -346,7 +193,7 @@
         const parsed = JSON.parse(saved);
         if (parsed && Array.isArray(parsed.data)) {
           buildIndex(parsed.data);
-          syncBtn.textContent = `⚡ ${parsed.updatedAt || "Siap"}`;
+          syncBtn.textContent = parsed.updatedAt || "Siap";
           return true;
         }
       }
@@ -355,7 +202,7 @@
   }
 
   async function syncDatabase(manual = false) {
-    if (manual || articleMap.size === 0) syncBtn.textContent = "⏳ Memuat...";
+    if (manual || articleMap.size === 0) syncBtn.textContent = "Syncing...";
     try {
       const ref = manual ? "?refresh=1" : "";
       const res = await fetch(`${API_URL}${ref}`);
@@ -363,11 +210,11 @@
       if (json.status === "success" && Array.isArray(json.data)) {
         buildIndex(json.data);
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ updatedAt: json.updatedAt, data: json.data })); } catch (e) {}
-        syncBtn.textContent = `⚡ ${json.updatedAt || "Sync"}`;
+        syncBtn.textContent = json.updatedAt || "Synced";
         if (lastScannedCode) renderResult(lastScannedCode);
       }
     } catch (e) {
-      syncBtn.textContent = "❌ Ulangi Sync";
+      syncBtn.textContent = "Retry";
     }
   }
 
@@ -396,33 +243,15 @@
 
   function resolveEffectiveItem(raw) {
     if (activePeriod === "DEC") {
-      return {
-        status: raw.status,
-        disc: raw.disc,
-        finalPrice: raw.finalPrice,
-        tier1: raw.tier1,
-        tier2: raw.tier2,
-        note: raw.note
-      };
+      return { status: raw.status, disc: raw.disc, finalPrice: raw.finalPrice, tier1: raw.tier1, tier2: raw.tier2, note: raw.note };
     }
-    // Periode JANUARI
     if (!raw.janPack) {
-      return {
-        status: "HARGA NORMAL",
-        disc: "0%",
-        finalPrice: raw.normalPrice,
-        tier1: 0,
-        tier2: 0,
-        note: "-"
-      };
+      return { status: "HARGA NORMAL", disc: "0%", finalPrice: raw.normalPrice, tier1: 0, tier2: 0, note: "-" };
     }
-    // janPack: [0]status, [1]discLabel, [2]netOrTier1, [3]tier2, [4]note
     return {
-      status: raw.janPack[0],
-      disc: raw.janPack[1],
+      status: raw.janPack[0], disc: raw.janPack[1],
       finalPrice: Number(raw.janPack[2]) || raw.normalPrice,
-      tier1: Number(raw.janPack[2]) || 0,
-      tier2: Number(raw.janPack[3]) || 0,
+      tier1: Number(raw.janPack[2]) || 0, tier2: Number(raw.janPack[3]) || 0,
       note: raw.janPack[4] || "-"
     };
   }
@@ -432,58 +261,63 @@
     resultCard.style.display = "block";
 
     if (!raw) {
-      resultCard.className = "result-card is-err";
-      resultCard.innerHTML = `<div class="res-head"><span class="badge badge-err">Tidak Ditemukan</span><div class="item-name">${code}</div><div class="item-meta">Article tidak terdaftar di database.</div></div>`;
+      resultCard.innerHTML = `
+        <div class="res-body">
+          <div class="res-top"><span class="status-tag tag-red">Tidak Ditemukan</span></div>
+          <h2 class="res-title">${code}</h2>
+          <div class="res-meta">Kode artikel tidak terdaftar di database.</div>
+        </div>`;
       return;
     }
 
     const eff = resolveEffectiveItem(raw);
-    const stockColor = raw.stock > 0 ? "var(--green-text)" : "var(--red-text)";
     const isTier = eff.status === "DISCOUNT BERTINGKAT";
     const isPromo = eff.status !== "HARGA NORMAL";
     const hasNetDiff = isPromo && eff.finalPrice > 0 && eff.finalPrice < raw.normalPrice;
 
-    let cardCls = "is-normal", badgeCls = "badge-normal", badgeTxt = "HARGA NORMAL";
+    let tagClass = "tag-neutral", tagText = "Harga Normal";
     if (isTier) {
-      cardCls = "is-tier"; badgeCls = "badge-tier"; badgeTxt = "DISCOUNT BERTINGKAT (30% / 50%)";
+      tagClass = "tag-amber"; tagText = "Discount Bertingkat 30% / 50%";
     } else if (isPromo) {
-      cardCls = "is-promo"; badgeCls = "badge-promo";
-      badgeTxt = eff.disc === "UP TO SMDS" ? "UP TO SMDS" : `${eff.status} (${formatDisc(eff.disc)})`;
+      tagClass = "tag-green";
+      tagText = eff.disc === "UP TO SMDS" ? "Up to SMDS" : `${eff.status} • ${formatDisc(eff.disc)}`;
     }
-
-    resultCard.className = `result-card ${cardCls}`;
 
     let tierHtml = "";
     if (isTier) {
       const p30 = eff.tier1 || Math.round(raw.normalPrice * 0.7);
       const p50 = eff.tier2 || Math.round(raw.normalPrice * 0.5);
       tierHtml = `
-        <div class="tier-grid">
-          <div class="tier-item"><span class="tier-lbl">Beli 1 (Disc 30%)</span><span class="tier-val">${formatRp(p30)}</span></div>
-          <div class="tier-item"><span class="tier-lbl">Beli 2+ (Disc 50%)</span><span class="tier-val">${formatRp(p50)}</span></div>
+        <div class="tier-cards">
+          <div class="tier-box"><span>Beli 1 (Disc 30%)</span><strong>${formatRp(p30)}</strong></div>
+          <div class="tier-box"><span>Beli 2+ (Disc 50%)</span><strong>${formatRp(p50)}</strong></div>
         </div>`;
     }
 
-    const periodBadgeText = activePeriod === "DEC" ? "🗓️ PROMO DESEMBER" : "🎉 PROMO JANUARI";
+    const stockTag = raw.stock > 0
+      ? `<span class="status-tag tag-green">Stok ${raw.stock.toLocaleString("id-ID")} pcs</span>`
+      : `<span class="status-tag tag-red">Stok Kosong</span>`;
 
     resultCard.innerHTML = `
-      <div class="res-head">
-        <div class="badge-row">
-          <span class="badge ${badgeCls}">${badgeTxt}</span>
-          <span class="period-tag">${periodBadgeText}</span>
+      <div class="res-body">
+        <div class="res-top">
+          <span class="status-tag ${tagClass}">${tagText}</span>
+          ${stockTag}
         </div>
-        <div class="item-name">${raw.name}</div>
-        <div class="item-meta">Article: <strong>${raw.article}</strong> • Generic: <strong>${raw.generic || "-"}</strong> • ${raw.category || "-"}</div>
-      </div>
-      <div class="price-strip">
-        <div>
-          ${hasNetDiff ? `<div class="price-old">Brutto: ${formatRp(raw.normalPrice)}</div>` : ""}
-          <div class="price-now">${formatRp(hasNetDiff ? eff.finalPrice : raw.normalPrice)}</div>
+        <h2 class="res-title">${raw.name}</h2>
+        <div class="res-meta">${raw.article} • Generic ${raw.generic || "-"} • ${raw.category || "-"}</div>
+
+        <div class="res-price-row">
+          <div>
+            ${hasNetDiff ? `<div class="price-strike">Brutto ${formatRp(raw.normalPrice)}</div>` : ""}
+            <div class="price-hero" style="color:${hasNetDiff ? 'var(--green-text)' : 'var(--text-primary)'};">
+              ${formatRp(hasNetDiff ? eff.finalPrice : raw.normalPrice)}
+            </div>
+          </div>
         </div>
-        <div class="stock-pill" style="color:${stockColor};">Stok: ${raw.stock.toLocaleString("id-ID")} pcs</div>
       </div>
       ${tierHtml}
-      ${eff.note && eff.note !== "-" ? `<div class="note-box">📝 ${eff.note}</div>` : ""}
+      ${eff.note && eff.note !== "-" ? `<div class="res-note">${eff.note}</div>` : ""}
     `;
   }
 </script>
