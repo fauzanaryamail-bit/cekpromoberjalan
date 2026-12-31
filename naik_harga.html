@@ -4,16 +4,148 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Naik Harga • Eigerindo MPI</title>
-  <link rel="stylesheet" href="hybrid-theme.css">
   <style>
+    :root {
+      --eiger-orange: #ff5a00;
+      --sidebar-bg: #1c2229;
+      --sidebar-hover: rgba(255, 255, 255, 0.07);
+      --sidebar-border: rgba(255, 255, 255, 0.08);
+      --bg-canvas: #f5f5f7;
+      --bg-elevated: #ffffff;
+      --bg-glass: rgba(245, 245, 247, 0.82);
+      --bg-pill: rgba(118, 118, 128, 0.12);
+      --bg-subtle: #f5f5f7;
+      --text-primary: #1d1d1f;
+      --text-secondary: #86868b;
+      --text-tertiary: #6e6e73;
+      --accent: #0071e3;
+      --amber-text: #b25e09;
+      --red-text: #d70015;
+      --red-bg: rgba(255, 59, 48, 0.12);
+      --divider: rgba(0, 0, 0, 0.06);
+      --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.04);
+      --radius-card: 18px;
+      --radius-pill: 980px;
+    }
+
+    body.theme-dark {
+      --bg-canvas: #0b0d10;
+      --bg-elevated: #181a1f;
+      --bg-glass: rgba(11, 13, 16, 0.82);
+      --bg-pill: rgba(118, 118, 128, 0.24);
+      --bg-subtle: #22252c;
+      --text-primary: #f5f5f7;
+      --text-secondary: #98989d;
+      --text-tertiary: #8e8e93;
+      --accent: #2997ff;
+      --amber-text: #ffd60a;
+      --red-text: #ff453a;
+      --red-bg: rgba(255, 69, 58, 0.16);
+      --divider: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      display: flex;
+      min-height: 100vh;
+      transition: 0.2s ease;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 248px; background: var(--sidebar-bg); border-right: 1px solid var(--sidebar-border);
+      display: flex; flex-direction: column; flex-shrink: 0; transition: 0.22s ease; z-index: 60;
+    }
+    .sidebar.collapsed { width: 70px; }
+    .sb-top { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; height: 60px; border-bottom: 1px solid var(--sidebar-border); }
+    .brand-logo { font-size: 18px; font-weight: 700; color: #fff; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; text-decoration: none; white-space: nowrap; }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--eiger-orange); flex-shrink: 0; }
+    .brand-logo sup { font-size: 9.5px; font-weight: 800; color: var(--eiger-orange); }
+    .sidebar.collapsed .brand-logo { display: none; }
+    .btn-collapse { background: rgba(255,255,255,0.08); border: none; color: #cbd5e1; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+
+    .sb-nav { padding: 14px 10px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .nav-parent { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 10px; background: transparent; border: none; color: #cbd5e1; font-size: 13px; font-weight: 600; cursor: pointer; width: 100%; text-align: left; }
+    .nav-parent:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-parent.open { color: #fff; }
+    .nav-left { display: flex; align-items: center; gap: 11px; white-space: nowrap; overflow: hidden; }
+    .nav-icon { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; flex-shrink: 0; color: #94a3b8; }
+    .nav-parent.open .nav-icon { color: var(--eiger-orange); }
+    .chevron { font-size: 10px; color: #64748b; transition: transform 0.2s; }
+    .nav-parent.open .chevron { transform: rotate(180deg); color: #cbd5e1; }
+    .sidebar.collapsed .nav-label, .sidebar.collapsed .chevron { display: none; }
+    .sub-menu { display: none; flex-direction: column; gap: 3px; padding: 2px 0 4px 28px; }
+    .sub-menu.show { display: flex; }
+    .sidebar.collapsed .sub-menu { padding-left: 0; align-items: center; }
+    .sub-link { display: flex; align-items: center; gap: 9px; padding: 8px 12px; border-radius: 9px; text-decoration: none; color: #94a3b8; font-size: 13px; font-weight: 500; white-space: nowrap; }
+    .sub-link:hover { background: var(--sidebar-hover); color: #fff; }
+    .sub-link.active { background: var(--eiger-orange); color: #fff; font-weight: 600; }
+    .sidebar.collapsed .sub-text { display: none; }
+    .sb-divider { height: 1px; background: var(--sidebar-border); margin: 8px 6px; }
+
+    .mobile-bar { display: none; align-items: center; justify-content: space-between; background: var(--sidebar-bg); padding: 12px 16px; }
+    .btn-burger { background: rgba(255,255,255,0.1); border: none; color: #fff; padding: 7px 12px; border-radius: 8px; font-size: 15px; cursor: pointer; }
+    .sb-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 50; }
+    @media screen and (max-width: 820px) {
+      body { flex-direction: column; }
+      .mobile-bar { display: flex; }
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); width: 248px !important; }
+      .sidebar.mobile-open { transform: translateX(0); }
+      .sb-overlay.show { display: block; }
+    }
+
+    /* ================= MAIN STAGE (TAMPILAN LAYAR) ================= */
+    .main-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .glass-topbar {
+      position: sticky; top: 0; z-index: 40; height: 60px; padding: 0 24px;
+      background: var(--bg-glass); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--divider); display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .topbar-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .topbar-title h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+    .topbar-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--bg-pill); color: var(--text-tertiary); white-space: nowrap; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .pill-btn { border: none; background: var(--bg-pill); color: var(--text-primary); font-size: 12.5px; font-weight: 600; padding: 7px 13px; border-radius: var(--radius-pill); cursor: pointer; white-space: nowrap; }
+    .pill-btn.primary { background: var(--accent); color: #fff; }
+    .pill-btn.orange { background: var(--eiger-orange); color: #fff; }
+
+    .workspace { width: 100%; max-width: 1100px; margin: 0 auto; padding: 24px 24px 60px; }
+
+    .search-stage { background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 6px 8px; display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+    .spotlight-input { flex: 1; border: none; background: transparent; color: var(--text-primary); font-size: 15.5px; font-weight: 500; padding: 12px 14px; outline: none; min-width: 0; }
+    .spotlight-input::placeholder { color: var(--text-secondary); font-weight: 400; }
+
+    .chips-scroll { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 14px; scrollbar-width: none; }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chip-pill { border: none; background: var(--bg-elevated); color: var(--text-tertiary); box-shadow: 0 1px 4px rgba(0,0,0,0.04); font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: var(--radius-pill); cursor: pointer; white-space: nowrap; }
+    .chip-pill.active { background: var(--text-primary); color: var(--bg-elevated); }
+
     .sec-group { margin-bottom: 26px; }
     .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 4px; }
     .sec-head h2 { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; }
     .sec-head span { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
 
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    @media screen and (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .workspace { padding: 18px 16px 48px; }
+      .glass-topbar { padding: 0 16px; }
+    }
+
+    .apple-card { background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card); overflow: hidden; }
     .nh-body { padding: 20px 22px; }
     .nh-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .gen-code { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; color: var(--eiger-orange); }
+    .status-tag { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--red-bg); color: var(--red-text); }
     .nh-title { font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 16px; line-height: 1.35; }
 
     .price-strip {
@@ -26,19 +158,110 @@
 
     .disp-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
     .bin-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .bin-chip {
-      background: var(--bg-subtle); border-radius: 8px; padding: 4px 9px;
-      font-family: ui-monospace, monospace; font-size: 11.5px; font-weight: 600;
-    }
+    .bin-chip { background: var(--bg-subtle); border-radius: 8px; padding: 4px 9px; font-family: ui-monospace, monospace; font-size: 11.5px; font-weight: 600; }
     .sku-list { display: flex; flex-direction: column; gap: 6px; }
-    .sku-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      font-size: 12px; padding: 7px 10px; border-radius: 10px; background: var(--bg-subtle);
-    }
+    .sku-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; padding: 7px 10px; border-radius: 10px; background: var(--bg-subtle); }
     .sku-code { font-family: ui-monospace, monospace; font-weight: 700; }
-    .nh-foot {
-      margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--divider);
-      display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); font-weight: 500;
+    .nh-foot { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--divider); display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+    .empty-box { background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 40px 20px; text-align: center; color: var(--text-secondary); font-size: 14px; display: none; }
+
+    /* Container Tabel Print disembunyikan saat di layar */
+    #printSheetArea { display: none; }
+
+    /* ==========================================================================
+       MODE CETAK A4: TABEL DAFTAR PADAT (30-40 ARTIKEL PER HALAMAN A4)
+       ========================================================================== */
+    @page {
+      size: A4 portrait;
+      margin: 8mm 8mm 8mm 8mm;
+    }
+
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #ffffff !important; color: #000000 !important; display: block !important; margin: 0 !important; padding: 0 !important; }
+
+      /* Sembunyikan seluruh UI layar & kartu */
+      .sidebar, .mobile-bar, .sb-overlay, .glass-topbar, .search-stage, .chips-scroll, #sectionsContainer, #emptyState {
+        display: none !important;
+      }
+
+      .workspace { padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; }
+
+      /* Tampilkan Lembar Tabel Cetak A4 */
+      #printSheetArea {
+        display: block !important;
+        width: 100% !important;
+      }
+
+      .p-doc-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #000000;
+        padding-bottom: 4px;
+        margin-bottom: 8px;
+      }
+      .p-doc-header h1 { margin: 0; font-size: 12pt; font-weight: 800; color: #000; letter-spacing: -0.01em; }
+      .p-doc-header p { margin: 1px 0 0; font-size: 8pt; color: #333; }
+      .p-doc-meta { text-align: right; font-size: 8pt; font-weight: 600; color: #000; line-height: 1.3; }
+
+      .p-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 7.8pt;
+      }
+      .p-table thead { display: table-header-group; }
+      .p-table th {
+        background: #1c2229 !important;
+        color: #ffffff !important;
+        font-weight: 700;
+        text-align: left;
+        padding: 4px 5px;
+        border: 1px solid #1c2229;
+        font-size: 7.5pt;
+        white-space: nowrap;
+      }
+      .p-table th.num, .p-table td.num { text-align: right; }
+      .p-table th.ctr, .p-table td.ctr { text-align: center; }
+
+      .p-cat-row td {
+        background: #e2e8f0 !important;
+        color: #000000 !important;
+        font-weight: 800;
+        font-size: 8pt;
+        padding: 3.5px 6px;
+        border: 1px solid #94a3b8;
+        text-transform: uppercase;
+      }
+
+      .p-table tbody tr.item-row {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .p-table tbody tr.item-row:nth-child(even) {
+        background: #f8fafc !important;
+      }
+      .p-table td {
+        padding: 3.2px 5px;
+        border: 1px solid #cbd5e1;
+        vertical-align: middle;
+        line-height: 1.2;
+        color: #000;
+      }
+
+      .chk-sq {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border: 1.3px solid #000;
+        border-radius: 1.5px;
+        vertical-align: middle;
+      }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 7.5pt; }
+      .old-strike { text-decoration: line-through; color: #555; }
+      .new-bold { font-weight: 800; color: #000; }
+      .diff-bold { font-weight: 700; color: #000; }
+      .sku-sub { display: block; font-size: 7pt; color: #333; margin-top: 1px; }
     }
   </style>
 </head>
@@ -54,9 +277,8 @@
 <aside id="sidebar" class="sidebar">
   <div class="sb-top">
     <a href="index.html" class="brand-logo"><span class="brand-dot"></span>Eigerindo<sup>MPI</sup></a>
-    <button class="btn-collapse" id="collapseBtn" onclick="toggleSidebar()" title="Lipat / Buka Sidebar">←</button>
+    <button class="btn-collapse" id="collapseBtn" onclick="toggleSidebar()">←</button>
   </div>
-
   <nav class="sb-nav">
     <div>
       <button class="nav-parent open" onclick="toggleDropdown('dd-promo', this)">
@@ -73,7 +295,6 @@
         <a href="naik_harga.html" class="sub-link active"><span>📈</span><span class="sub-text">Naik Harga</span></a>
       </div>
     </div>
-
     <div>
       <button class="nav-parent" onclick="toggleDropdown('dd-inv', this)">
         <span class="nav-left">
@@ -97,7 +318,7 @@
       <span id="itemCount" class="topbar-badge">0 Generic</span>
     </div>
     <div class="topbar-actions">
-      <button class="pill-btn" onclick="window.print()">Cetak</button>
+      <button class="pill-btn" onclick="triggerPrintA4()">🖨️ Cetak A4</button>
       <button id="themeBtn" class="pill-btn" onclick="toggleTheme()">Dark</button>
       <button id="syncBtn" class="pill-btn primary" onclick="syncNaikHarga(true)">Sync</button>
     </div>
@@ -112,6 +333,9 @@
     <div id="catBar" class="chips-scroll"></div>
     <div id="emptyState" class="empty-box"></div>
     <div id="sectionsContainer"></div>
+
+    <!-- Area Tabel Khusus Cetak A4 Padat -->
+    <div id="printSheetArea"></div>
   </main>
 </div>
 
@@ -128,20 +352,9 @@
   }
   applySavedTheme();
 
-  function toggleDropdown(id, btn) {
-    const el = document.getElementById(id);
-    const isOpen = el.classList.toggle("show");
-    btn.classList.toggle("open", isOpen);
-  }
-  function toggleSidebar() {
-    const sb = document.getElementById("sidebar");
-    const collapsed = sb.classList.toggle("collapsed");
-    document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←";
-  }
-  function toggleMobileSidebar() {
-    document.getElementById("sidebar").classList.toggle("mobile-open");
-    document.getElementById("sbOverlay").classList.toggle("show");
-  }
+  function toggleDropdown(id, btn) { const el = document.getElementById(id); btn.classList.toggle("open", el.classList.toggle("show")); }
+  function toggleSidebar() { const collapsed = document.getElementById("sidebar").classList.toggle("collapsed"); document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←"; }
+  function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
 
   const API_URL = "https://script.google.com/macros/s/AKfycbwS5t-0yngN8IJ7VRtHdabwtu6pCMwoKerfs6klE5t29TQt-Tpivs92kldMjp3ZsjVb/exec";
   const CACHE_KEY = "EIGER_NAIK_HARGA_V22";
@@ -152,12 +365,14 @@
 
   const searchInput = document.getElementById("searchInput");
   const sectionsContainer = document.getElementById("sectionsContainer");
+  const printSheetArea = document.getElementById("printSheetArea");
   const emptyState = document.getElementById("emptyState");
   const catBar = document.getElementById("catBar");
   const itemCount = document.getElementById("itemCount");
   const syncBtn = document.getElementById("syncBtn");
 
   function formatRp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
+  function formatNum(n) { return Number(n || 0).toLocaleString("id-ID"); }
 
   function parseRows(rows) {
     nhList = rows.map(r => ({
@@ -239,6 +454,86 @@
     if (e.key === "Enter") { e.preventDefault(); applyFilters(); searchInput.select(); }
   });
 
+  function buildPrintTableHtml(byMc2, totalGeneric, totalDispPcs) {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })
+      + " • " + now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+
+    let rowsHtml = "";
+    let rowNum = 0;
+
+    byMc2.forEach((items, mc2Name) => {
+      const catDisp = items.reduce((s, x) => s + x.dispQty, 0);
+      rowsHtml += `
+        <tr class="p-cat-row">
+          <td colspan="9">${mc2Name} — ${items.length} Generic (${catDisp} pcs Display)</td>
+        </tr>`;
+
+      items.forEach(item => {
+        rowNum++;
+        const diff = item.newPrice - item.oldPrice;
+        const diffText = diff >= 0 ? `+${formatNum(diff)}` : formatNum(diff);
+
+        // Rincian SKU & Lokasi Bin Display ringkas dalam 1 baris
+        const skuDetail = item.dispSkus.length > 0
+          ? item.dispSkus.map(s => `${s[0]} (${s[1]}: ${s[2]} pcs @ ${s[3]})`).join(" • ")
+          : (item.dispBins.length > 0 ? item.dispBins.join(", ") : "Stok Gudang");
+
+        rowsHtml += `
+          <tr class="item-row">
+            <td class="ctr"><span class="chk-sq"></span></td>
+            <td class="ctr">${rowNum}</td>
+            <td class="mono"><strong>${item.generic}</strong></td>
+            <td>
+              <strong>${item.title}</strong>
+              <span class="sku-sub">${skuDetail}</span>
+            </td>
+            <td class="ctr"><strong>${item.dispQty}</strong></td>
+            <td class="ctr">${item.whsQty}</td>
+            <td class="num old-strike">${formatNum(item.oldPrice)}</td>
+            <td class="num new-bold">${formatNum(item.newPrice)}</td>
+            <td class="num diff-bold">${diffText}</td>
+          </tr>`;
+      });
+    });
+
+    printSheetArea.innerHTML = `
+      <div class="p-doc-header">
+        <div>
+          <h1>CHECKLIST PERUBAHAN & NAIK HARGA (GANTI HANGTAG)</h1>
+          <p>Filter MC 2: <strong>${activeMc2}</strong> • Mode: <strong>${onlyDisplayed ? "Hanya Terpasang di Display" : "Semua Stok (Display + Gudang)"}</strong></p>
+        </div>
+        <div class="p-doc-meta">
+          <div>Cetak: ${dateStr}</div>
+          <div>Total: ${totalGeneric} Generic • ${totalDispPcs} pcs Display</div>
+        </div>
+      </div>
+
+      <table class="p-table">
+        <thead>
+          <tr>
+            <th class="ctr" style="width:24px;">✓</th>
+            <th class="ctr" style="width:26px;">No</th>
+            <th style="width:78px;">Generic</th>
+            <th>Nama Artikel & Lokasi Bin / SKU Display</th>
+            <th class="ctr" style="width:34px;">Disp</th>
+            <th class="ctr" style="width:34px;">Whs</th>
+            <th class="num" style="width:68px;">Hrg Lama</th>
+            <th class="num" style="width:72px;">Hrg Baru</th>
+            <th class="num" style="width:64px;">Selisih</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function triggerPrintA4() {
+    window.print();
+  }
+
   function applyFilters() {
     const q = searchInput.value.trim().toUpperCase();
     const filtered = nhList.filter(item => {
@@ -257,6 +552,7 @@
 
     if (filtered.length === 0) {
       sectionsContainer.innerHTML = "";
+      printSheetArea.innerHTML = "";
       emptyState.innerHTML = q ? `Tidak ditemukan data naik harga untuk "<strong>${q}</strong>".` : "Tidak ada produk naik harga yang terpasang di display pada kategori ini.";
       emptyState.style.display = "block";
       return;
@@ -269,6 +565,7 @@
       byMc2.get(item.mc2).push(item);
     });
 
+    // Bangun tampilan kartu layar
     let counter = 0;
     let html = "";
 
@@ -295,7 +592,7 @@
             <div class="nh-body">
               <div class="nh-top">
                 <span class="gen-code">#${counter} • ${item.generic}</span>
-                <span class="status-tag tag-red">${diffText}</span>
+                <span class="status-tag">${diffText}</span>
               </div>
               <h3 class="nh-title">${item.title}</h3>
 
@@ -330,6 +627,9 @@
     });
 
     sectionsContainer.innerHTML = html;
+
+    // Bangun tabel cetak A4 padat
+    buildPrintTableHtml(byMc2, filtered.length, totalDispPcs);
   }
 </script>
 </body>
