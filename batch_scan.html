@@ -66,7 +66,6 @@
       transition: 0.2s ease;
     }
 
-    /* ================= SIDEBAR ================= */
     .sidebar {
       width: 248px; background: var(--sidebar-bg); border-right: 1px solid var(--sidebar-border);
       display: flex; flex-direction: column; flex-shrink: 0; transition: 0.22s ease; z-index: 60;
@@ -109,7 +108,6 @@
       .sb-overlay.show { display: block; }
     }
 
-    /* ================= MAIN STAGE ================= */
     .main-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .glass-topbar {
       position: sticky; top: 0; z-index: 40; height: 60px; padding: 0 24px;
@@ -127,7 +125,6 @@
 
     .workspace { width: 100%; max-width: 1100px; margin: 0 auto; padding: 24px 24px 60px; }
 
-    /* INPUT SCAN BERUNTUN */
     .scan-box {
       background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
       padding: 8px 10px; display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
@@ -138,7 +135,6 @@
     }
     .scan-input::placeholder { color: var(--text-secondary); font-weight: 400; }
 
-    /* RINGKASAN TOTAL BATCH */
     .summary-strip {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px;
     }
@@ -153,7 +149,6 @@
     .sum-lbl { font-size: 11px; color: var(--text-secondary); font-weight: 600; display: block; margin-bottom: 4px; }
     .sum-val { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
 
-    /* DAFTAR ITEM BATCH */
     .batch-list { display: flex; flex-direction: column; gap: 10px; }
     .batch-row {
       background: var(--bg-elevated); border-radius: 16px; box-shadow: var(--shadow-card);
@@ -291,11 +286,11 @@
   function toggleSidebar() { const collapsed = document.getElementById("sidebar").classList.toggle("collapsed"); document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←"; }
   function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
 
-  const API_URL = "https://script.google.com/macros/s/AKfycbwOsymi9LBVBNZdFBBtrzqWnYkaGcc_x-OkDN83KSu0lTgn7wQRpsT__3M-KvuAlQ5l/exec";
-  const CACHE_KEY = "EIGER_BATCH_MASTER_V25";
+  const API_URL = "https://script.google.com/macros/s/AKfycbzFtu6aIWLFppXBfqFtbS7UwM2SPvkfXcSsIgwFex_l7pmCKZtGD2s-3jlj2stISJix/exec";
+  const CACHE_KEY = "EIGER_BATCH_MASTER_V26";
 
   let masterLookup = new Map();
-  let batchItems = []; // [{ code, item, qty }]
+  let batchItems = [];
 
   const scanInput = document.getElementById("scanInput");
   const batchContainer = document.getElementById("batchContainer");
@@ -321,7 +316,7 @@
       const barcode = String(r[6] || "").trim().toUpperCase();
       const stockQty = Number(r[7]) || 0;
       const dispQty = Number(r[8]) || 0;
-      const promoStatus = String(r[9] || "NORMAL").trim().toUpperCase(); // PROMO | EX_PROMO | NORMAL
+      const promoStatus = String(r[9] || "NORMAL").trim().toUpperCase();
       const activeDisc = Number(r[10]) || 0;
       const netPrice = Number(r[11]) || price;
       const dispBins = String(r[12] || "").trim();
@@ -444,7 +439,7 @@
                 <span class="br-sku">${entry.scannedCode}</span>
                 <span class="br-badge unknown">TIDAK DITEMUKAN</span>
               </div>
-              <div class="br-title">Kode barcode / SKU belum terdaftar di MasterData</div>
+              <div class="br-title">Kode barcode / SKU belum terdaftar di Rekap Aktif</div>
             </div>
             <div class="br-right">
               <div class="qty-ctrl">
@@ -460,12 +455,14 @@
       let priceHtml = `<span class="br-net" style="color:var(--text-primary);">${formatRp(it.price * entry.qty)}</span>`;
 
       if (it.promoStatus === "PROMO") {
-        badgeHtml = `<span class="br-badge promo">DISC ${it.activeDisc}%</span>`;
+        const promoLbl = it.activeDisc > 0 ? `DISC ${it.activeDisc}%` : `PROMO AKTIF`;
+        badgeHtml = `<span class="br-badge promo">${promoLbl}</span>`;
         priceHtml = `
-          <span class="br-old">${formatRp(it.price * entry.qty)}</span>
+          ${it.activeDisc > 0 ? `<span class="br-old">${formatRp(it.price * entry.qty)}</span>` : ""}
           <span class="br-net">${formatRp(it.netPrice * entry.qty)}</span>`;
       } else if (it.promoStatus === "EX_PROMO") {
-        badgeHtml = `<span class="br-badge expromo">EX-PROMO DES (${it.activeDisc}%) → NORMAL</span>`;
+        const exText = it.activeDisc > 0 ? `EX-PROMO DES (${it.activeDisc}%) → NORMAL` : `EX-PROMO DES → NORMAL`;
+        badgeHtml = `<span class="br-badge expromo">${exText}</span>`;
         priceHtml = `<span class="br-net" style="color:var(--text-primary);">${formatRp(it.price * entry.qty)}</span>`;
       }
 
