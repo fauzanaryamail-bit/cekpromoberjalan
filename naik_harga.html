@@ -312,14 +312,14 @@
   function toggleSidebar() { const collapsed = document.getElementById("sidebar").classList.toggle("collapsed"); document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←"; }
   function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
 
-  const API_URL = "https://script.google.com/macros/s/AKfycbzHNxWkAuNfgJKR1dlSHKEyB_4C88kfULZFr7svrwTkLBM9s2mJJl7NtN-uTb2RtwLK/exec";
-  const CACHE_KEY = "EIGER_NAIK_HARGA_V35";
+  const API_URL = "https://script.google.com/macros/s/AKfycbytFmW-ehT3nFfnDpan7AWCZRx-8d4REY1CB914-MNDSlENVQEAaC8J_xEuv6DyNmRR/exec";
+  const CACHE_KEY = "EIGER_NAIK_HARGA_V36";
 
   let rawList = [];
-  let activeZone = "all"; // Default: Semua Daftar
+  let activeZone = "all";
   let activeMc2 = "SEMUA";
   let activeMc3 = "SEMUA";
-  let onlyInStock = false; // Default tampilkan semua agar stok 0 di InventoryBin tidak tersembunyi
+  let onlyInStock = false;
 
   const searchInput = document.getElementById("searchInput");
   const clearBtn = document.getElementById("clearBtn");
