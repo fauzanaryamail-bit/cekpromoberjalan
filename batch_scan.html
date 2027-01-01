@@ -250,7 +250,7 @@
         <span id="sumQty" class="sum-val">0 pcs</span>
       </div>
       <div class="sum-card">
-        <span class="sum-lbl">Total Harga Normal</span>
+        <span class="sum-lbl">Total Harga Before (Normal)</span>
         <span id="sumNormal" class="sum-val">Rp 0</span>
       </div>
       <div class="sum-card">
@@ -258,7 +258,7 @@
         <span id="sumSaving" class="sum-val" style="color:var(--green-text);">Rp 0</span>
       </div>
       <div class="sum-card">
-        <span class="sum-lbl">Total Net Bayar</span>
+        <span class="sum-lbl">Total Harga After (Net Bayar)</span>
         <span id="sumNet" class="sum-val" style="color:var(--eiger-orange);">Rp 0</span>
       </div>
     </div>
@@ -286,8 +286,8 @@
   function toggleSidebar() { const collapsed = document.getElementById("sidebar").classList.toggle("collapsed"); document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←"; }
   function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
 
-  const API_URL = "https://script.google.com/macros/s/AKfycbyKxNk1o3gLO6NOnlw3tx-7JCYGASUYsrBfZd3ZQ3pObcff7pc7F4sH0foDM5rt5ifq/exec";
-  const CACHE_KEY = "EIGER_CEK_SATUAN_V27";
+  const API_URL = "https://script.google.com/macros/s/AKfycbzwFGMEQEyXOlqOSPTCbAb9pCC6qml6NIp95GDO39TYpuJf90HqxQV3NvYpCfLKCjeP/exec";
+  const CACHE_KEY = "EIGER_BATCH_MASTER_V28";
 
   let masterLookup = new Map();
   let batchItems = [];
@@ -317,9 +317,14 @@
       const stockQty = Number(r[7]) || 0;
       const dispQty = Number(r[8]) || 0;
       const promoStatus = String(r[9] || "NORMAL").trim().toUpperCase();
-      const activeDisc = Number(r[10]) || 0;
+      let activeDisc = Number(r[10]) || 0;
+      if (activeDisc > 0 && activeDisc < 1) activeDisc = Math.round(activeDisc * 100);
       const netPrice = Number(r[11]) || price;
       const dispBins = String(r[12] || "").trim();
+
+      if (activeDisc <= 0 && price > 0 && netPrice > 0 && netPrice < price) {
+        activeDisc = Math.round(((price - netPrice) / price) * 100);
+      }
 
       const obj = {
         sku, generic, title, price, mc2, mc3, barcode,
@@ -451,17 +456,20 @@
           </div>`;
       }
 
+      const hasCut = it.price > 0 && it.netPrice > 0 && it.netPrice < it.price;
+      const effDisc = it.activeDisc > 0 ? it.activeDisc : (hasCut ? Math.round(((it.price - it.netPrice) / it.price) * 100) : 0);
+
       let badgeHtml = `<span class="br-badge normal">HARGA NORMAL</span>`;
       let priceHtml = `<span class="br-net" style="color:var(--text-primary);">${formatRp(it.price * entry.qty)}</span>`;
 
-      if (it.promoStatus === "PROMO") {
-        const promoLbl = it.activeDisc > 0 ? `DISC ${it.activeDisc}%` : `PROMO AKTIF`;
+      if (it.promoStatus === "PROMO" || hasCut) {
+        const promoLbl = effDisc > 0 ? `🏷️ DISC ${effDisc}%` : `🏷️ BERTINGKAT`;
         badgeHtml = `<span class="br-badge promo">${promoLbl}</span>`;
         priceHtml = `
-          ${it.activeDisc > 0 ? `<span class="br-old">${formatRp(it.price * entry.qty)}</span>` : ""}
+          ${hasCut ? `<span class="br-old">${formatRp(it.price * entry.qty)}</span>` : ""}
           <span class="br-net">${formatRp(it.netPrice * entry.qty)}</span>`;
       } else if (it.promoStatus === "EX_PROMO") {
-        const exText = it.activeDisc > 0 ? `EX-PROMO DES (${it.activeDisc}%) → NORMAL` : `EX-PROMO DES → NORMAL`;
+        const exText = effDisc > 0 ? `🏷️ EX-DISC ${effDisc}% → NORMAL` : `🏷️ EX-BERTINGKAT → NORMAL`;
         badgeHtml = `<span class="br-badge expromo">${exText}</span>`;
         priceHtml = `<span class="br-net" style="color:var(--text-primary);">${formatRp(it.price * entry.qty)}</span>`;
       }
