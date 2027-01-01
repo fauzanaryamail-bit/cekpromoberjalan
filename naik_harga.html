@@ -275,11 +275,11 @@
 
     <div class="mode-bar">
       <div class="segmented-pill">
-        <button id="zoneAll" class="seg-btn active" onclick="selectZone('all')">Semua Display</button>
-        <button id="zoneReg" class="seg-btn" onclick="selectZone('reg')">Display Reguler</button>
-        <button id="zoneDisc" class="seg-btn" onclick="selectZone('disc')">Rak Discount (SX-05-00-00)</button>
-        <button id="zoneStock" class="seg-btn" onclick="selectZone('stock')">Semua Stok (+Gudang)</button>
-      </div>
+  <button id="zoneAll" class="seg-btn" onclick="selectZone('all')">Semua Daftar</button>
+  <button id="zoneReg" class="seg-btn" onclick="selectZone('reg')">Display Reguler</button>
+  <button id="zoneDisc" class="seg-btn" onclick="selectZone('disc')">Rak Discount (SX-05-00-00)</button>
+  <button id="zoneStock" class="seg-btn active" onclick="selectZone('stock')">Ada Stok (+Gudang)</button>
+</div>
       <span id="zoneSummary" style="font-size:12px; font-weight:700; color:var(--text-secondary);">Display Reguler: 0 pcs • Rak Disc (-05): 0 pcs</span>
     </div>
 
@@ -314,10 +314,10 @@
   function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
 
   const API_URL = "https://script.google.com/macros/s/AKfycbyRI2d0CA5tq-TuZooW_y-qSvpgfKszfo4tq8eOaZMpymgCjuTdU9WdAftWXYrobPDL/exec";
-  const CACHE_KEY = "EIGER_NAIK_HARGA_V30";
+  const CACHE_KEY = "EIGER_NAIK_HARGA_V32";
 
   let rawList = [];
-  let activeZone = "all";
+  let activeZone = "stock"; // Default: Ada Stok (+Gudang)
   let activeMc2 = "SEMUA";
   let activeMc3 = "SEMUA";
 
