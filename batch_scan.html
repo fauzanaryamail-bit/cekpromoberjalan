@@ -182,7 +182,7 @@
 <body>
 
 <div class="mobile-bar">
-  <button class="btn-burger" onclick="toggleMobileSidebar()">☰ Menu</button>
+  <button class="btn-burger" type="button" onclick="toggleMobileSidebar()">☰ Menu</button>
   <span class="brand-logo"><span class="brand-dot"></span>Eigerindo<sup>MPI</sup></span>
   <span style="width:44px;"></span>
 </div>
@@ -191,11 +191,11 @@
 <aside id="sidebar" class="sidebar">
   <div class="sb-top">
     <a href="index.html" class="brand-logo"><span class="brand-dot"></span>Eigerindo<sup>MPI</sup></a>
-    <button class="btn-collapse" id="collapseBtn" onclick="toggleSidebar()">←</button>
+    <button class="btn-collapse" type="button" id="collapseBtn" onclick="toggleSidebar()">←</button>
   </div>
   <nav class="sb-nav">
     <div>
-      <button class="nav-parent open" onclick="toggleDropdown('dd-promo', this)">
+      <button class="nav-parent open" type="button" onclick="toggleDropdown('dd-promo', this)">
         <span class="nav-left">
           <svg class="nav-icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
           <span class="nav-label">Cek Promo & Harga</span>
@@ -210,7 +210,7 @@
       </div>
     </div>
     <div>
-      <button class="nav-parent" onclick="toggleDropdown('dd-inv', this)">
+      <button class="nav-parent" type="button" onclick="toggleDropdown('dd-inv', this)">
         <span class="nav-left">
           <svg class="nav-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
           <span class="nav-label">Inventory & Bin</span>
@@ -232,16 +232,16 @@
       <span id="dbBadge" class="topbar-badge">0 SKU DB</span>
     </div>
     <div class="topbar-actions">
-      <button class="pill-btn danger" onclick="clearBatch()">Hapus Semua</button>
-      <button id="themeBtn" class="pill-btn" onclick="toggleTheme()">Dark</button>
-      <button id="syncBtn" class="pill-btn primary" onclick="syncMaster(true)">Sync</button>
+      <button type="button" class="pill-btn danger" onclick="clearBatch()">Hapus Semua</button>
+      <button id="themeBtn" type="button" class="pill-btn" onclick="toggleTheme()">Dark</button>
+      <button id="syncBtn" type="button" class="pill-btn primary" onclick="syncMaster(true)">Sync</button>
     </div>
   </header>
 
   <main class="workspace">
     <div class="scan-box">
       <input type="text" id="scanInput" class="scan-input" placeholder="Scan barcode beruntun atau ketik SKU / Generic lalu tekan Enter..." autofocus autocomplete="off" spellcheck="false">
-      <button class="pill-btn orange" onclick="handleScanEnter()">Tambah</button>
+      <button type="button" class="pill-btn orange" onclick="handleScanEnter()">Tambah</button>
     </div>
 
     <div class="summary-strip">
@@ -286,8 +286,8 @@
   function toggleSidebar() { const collapsed = document.getElementById("sidebar").classList.toggle("collapsed"); document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←"; }
   function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
 
-  const API_URL = "https://script.google.com/macros/s/AKfycbzwFGMEQEyXOlqOSPTCbAb9pCC6qml6NIp95GDO39TYpuJf90HqxQV3NvYpCfLKCjeP/exec";
-  const const CACHE_KEY = "EIGER_CEK_SATUAN_V33";
+  const API_URL = "https://script.google.com/macros/s/AKfycbzHNxWkAuNfgJKR1dlSHKEyB_4C88kfULZFr7svrwTkLBM9s2mJJl7NtN-uTb2RtwLK/exec";
+  const CACHE_KEY = "EIGER_BATCH_MASTER_V33";
 
   let masterLookup = new Map();
   let batchItems = [];
@@ -448,9 +448,9 @@
             </div>
             <div class="br-right">
               <div class="qty-ctrl">
-                <button class="qty-btn" onclick="updateQty(${idx}, -1)">-</button>
+                <button type="button" class="qty-btn" onclick="updateQty(${idx}, -1)">-</button>
                 <span class="qty-num">${entry.qty}</span>
-                <button class="qty-btn" onclick="updateQty(${idx}, 1)">+</button>
+                <button type="button" class="qty-btn" onclick="updateQty(${idx}, 1)">+</button>
               </div>
             </div>
           </div>`;
@@ -488,9 +488,9 @@
           <div class="br-right">
             <div class="br-prices">${priceHtml}</div>
             <div class="qty-ctrl">
-              <button class="qty-btn" onclick="updateQty(${idx}, -1)">-</button>
+              <button type="button" class="qty-btn" onclick="updateQty(${idx}, -1)">-</button>
               <span class="qty-num">${entry.qty}</span>
-              <button class="qty-btn" onclick="updateQty(${idx}, 1)">+</button>
+              <button type="button" class="qty-btn" onclick="updateQty(${idx}, 1)">+</button>
             </div>
           </div>
         </div>`;
