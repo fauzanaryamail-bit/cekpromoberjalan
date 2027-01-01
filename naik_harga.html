@@ -145,7 +145,7 @@
     }
     .seg-btn {
       border: none; background: transparent; color: var(--text-tertiary);
-      font-size: 12px; font-weight: 700; padding: 7px 14px; border-radius: var(--radius-pill);
+      font-size: 12.5px; font-weight: 700; padding: 7px 16px; border-radius: var(--radius-pill);
       cursor: pointer; transition: 0.15s ease; white-space: nowrap;
     }
     .seg-btn.active { background: var(--eiger-orange); color: #fff; }
@@ -270,16 +270,16 @@
     <div class="search-stage">
       <input type="text" id="searchInput" class="spotlight-input" placeholder="Scan barcode atau ketik Generic, SKU, Bin (SA..SH), MC 2, atau MC 3..." autocomplete="off" spellcheck="false">
       <button id="clearBtn" type="button" class="pill-btn" style="display:none;" onclick="clearSearch()">Reset</button>
+      <button id="onlyStockBtn" type="button" class="pill-btn orange" onclick="toggleOnlyStock()">Ada Stok</button>
     </div>
 
     <div class="mode-bar">
       <div class="segmented-pill">
-        <button id="zoneAll" type="button" class="seg-btn" onclick="selectZone('all')">Semua Daftar</button>
+        <button id="zoneAll" type="button" class="seg-btn active" onclick="selectZone('all')">Semua Daftar</button>
         <button id="zoneReg" type="button" class="seg-btn" onclick="selectZone('reg')">Display Reguler</button>
-        <button id="zoneDisc" type="button" class="seg-btn" onclick="selectZone('disc')">Rak Discount (SX-05-00-00)</button>
-        <button id="zoneStock" type="button" class="seg-btn active" onclick="selectZone('stock')">Ada Stok (+Gudang)</button>
+        <button id="zoneDisc" type="button" class="seg-btn" onclick="selectZone('disc')">Rak Diskon</button>
       </div>
-      <span id="zoneSummary" style="font-size:12px; font-weight:700; color:var(--text-secondary);">Display Reguler: 0 pcs • Rak Disc (-05): 0 pcs</span>
+      <span id="zoneSummary" style="font-size:12px; font-weight:700; color:var(--text-secondary);">Display Reguler: 0 pcs • Rak Diskon: 0 pcs</span>
     </div>
 
     <span class="filter-label">Kategori MC 2</span>
@@ -313,12 +313,13 @@
   function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
 
   const API_URL = "https://script.google.com/macros/s/AKfycbzHNxWkAuNfgJKR1dlSHKEyB_4C88kfULZFr7svrwTkLBM9s2mJJl7NtN-uTb2RtwLK/exec";
-  const CACHE_KEY = "EIGER_NAIK_HARGA_V33";
+  const CACHE_KEY = "EIGER_NAIK_HARGA_V34";
 
   let rawList = [];
-  let activeZone = "stock"; // Default: Ada Stok (+Gudang)
+  let activeZone = "all"; // Default: Semua Daftar
   let activeMc2 = "SEMUA";
   let activeMc3 = "SEMUA";
+  let onlyInStock = true;
 
   const searchInput = document.getElementById("searchInput");
   const clearBtn = document.getElementById("clearBtn");
@@ -331,6 +332,11 @@
   const syncBtn = document.getElementById("syncBtn");
 
   function formatRp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
+
+  function isDiscBinCode(binStr) {
+    const b = String(binStr || "").toUpperCase();
+    return /-05-00-00/.test(b) || b.includes("DISC") || b.includes("SALE");
+  }
 
   function normalizeRows(rows) {
     if (!Array.isArray(rows)) return [];
@@ -346,24 +352,27 @@
       const dispSkus = Array.isArray(r[8]) ? r[8] : [];
       const skus = Array.isArray(r[9]) ? r[9].map(s => String(s).trim().toUpperCase()) : [generic];
       const mc3 = String(r[10] || mc2).trim().toUpperCase();
-      const regDispQty = Number(r[11]) || 0;
-      const discBinQty = Number(r[12]) || 0;
+      const rawRegQty = Number(r[11]) || 0;
+      const rawDiscQty = Number(r[12]) || 0;
 
-      let calcReg = regDispQty;
-      let calcDisc = discBinQty;
-      if (calcReg === 0 && calcDisc === 0 && dispBins.length > 0) {
-        dispBins.forEach(bStr => {
-          const m = String(bStr).match(/\(([0-9]+)\)/);
-          const q = m ? Number(m[1]) : 1;
-          if (/^S[A-H]-05-00-00/i.test(String(bStr))) calcDisc += q;
-          else calcReg += q;
-        });
-      }
+      let binRegQty = 0;
+      let binDiscQty = 0;
+      dispBins.forEach(bStr => {
+        const m = String(bStr).match(/\(([0-9]+)\)/);
+        const q = m ? Number(m[1]) : 1;
+        if (isDiscBinCode(bStr)) binDiscQty += q;
+        else binRegQty += q;
+      });
+
+      const discBinQty = Math.max(rawDiscQty, binDiscQty);
+      const regDispQty = Math.max(rawRegQty, binRegQty);
+      const hasDiscBin = discBinQty > 0 || dispBins.some(isDiscBinCode);
+      const hasRegBin = regDispQty > 0 || dispBins.some(b => !isDiscBinCode(b));
 
       return {
         generic, title, oldPrice, newPrice, mc2, mc3,
         dispQty, whsQty, totalQty: dispQty + whsQty,
-        regDispQty: calcReg, discBinQty: calcDisc,
+        regDispQty, discBinQty, hasDiscBin, hasRegBin,
         dispBins, dispSkus, skus
       };
     });
@@ -374,16 +383,24 @@
     document.getElementById("zoneAll").className = "seg-btn" + (z === "all" ? " active" : "");
     document.getElementById("zoneReg").className = "seg-btn" + (z === "reg" ? " active" : "");
     document.getElementById("zoneDisc").className = "seg-btn" + (z === "disc" ? " active-purple" : "");
-    document.getElementById("zoneStock").className = "seg-btn" + (z === "stock" ? " active" : "");
+    renderChips();
+    renderList();
+  }
+
+  function toggleOnlyStock() {
+    onlyInStock = !onlyInStock;
+    const btn = document.getElementById("onlyStockBtn");
+    btn.classList.toggle("orange", onlyInStock);
+    btn.textContent = onlyInStock ? "Ada Stok" : "Semua Stok";
     renderChips();
     renderList();
   }
 
   function getZoneFiltered() {
     return rawList.filter(item => {
-      if (activeZone === "reg") return item.regDispQty > 0;
-      if (activeZone === "disc") return item.discBinQty > 0;
-      if (activeZone === "stock") return item.totalQty > 0;
+      if (onlyInStock && item.totalQty <= 0) return false;
+      if (activeZone === "reg") return item.hasRegBin;
+      if (activeZone === "disc") return item.hasDiscBin;
       return true;
     });
   }
@@ -438,7 +455,7 @@
   function renderList() {
     const totalRegAll = rawList.reduce((acc, x) => acc + x.regDispQty, 0);
     const totalDiscAll = rawList.reduce((acc, x) => acc + x.discBinQty, 0);
-    zoneSummary.textContent = `Display Reguler: ${totalRegAll.toLocaleString("id-ID")} pcs • Rak Disc (-05): ${totalDiscAll.toLocaleString("id-ID")} pcs`;
+    zoneSummary.textContent = `Display Reguler: ${totalRegAll.toLocaleString("id-ID")} pcs • Rak Diskon: ${totalDiscAll.toLocaleString("id-ID")} pcs`;
 
     const items = getFilteredItems();
     countBadge.textContent = `${items.length} Generic`;
