@@ -205,9 +205,9 @@
     .cc-disc-pill.exp { background: var(--purple-bg); color: var(--purple-text); }
     .cc-title { font-size: 14px; font-weight: 700; margin: 0 0 8px; line-height: 1.35; }
     .cc-bin-note { font-family: ui-monospace, monospace; font-size: 11px; color: var(--text-secondary); margin-bottom: 8px; }
-    .cc-price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
-    .cc-old { font-size: 11.5px; color: var(--text-secondary); text-decoration: line-through; }
-    .cc-new { font-size: 14.5px; font-weight: 800; color: var(--eiger-orange); }
+    .cc-price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .cc-old { font-size: 12px; color: var(--text-secondary); text-decoration: line-through; font-weight: 600; }
+    .cc-new { font-size: 15px; font-weight: 800; color: var(--eiger-orange); }
     .cc-foot {
       padding-top: 10px; border-top: 1px solid var(--divider);
       display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--text-secondary); font-weight: 600;
@@ -296,7 +296,7 @@
     <div id="mc3Bar" class="chips-scroll"></div>
 
     <div id="infoBanner" class="info-banner">
-      <span><strong>Katalog Artikel Diskon per MC 3:</strong> Menampilkan artikel promo yang sedang berjalan saat ini dari Rekap Aktif.</span>
+      <span><strong>Katalog Artikel Diskon per MC 3:</strong> Menampilkan artikel promo yang sedang berjalan saat ini dari Rekap Aktif. Klik kartu untuk melihat rincian harga before/after.</span>
     </div>
 
     <div id="emptyState" class="empty-box"></div>
@@ -321,8 +321,8 @@
   function toggleSidebar() { const collapsed = document.getElementById("sidebar").classList.toggle("collapsed"); document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←"; }
   function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
 
-  const API_URL = "https://script.google.com/macros/s/AKfycbyKxNk1o3gLO6NOnlw3tx-7JCYGASUYsrBfZd3ZQ3pObcff7pc7F4sH0foDM5rt5ifq/exec";
-  const CACHE_KEY = "EIGER_CEK_SATUAN_V27";
+  const API_URL = "https://script.google.com/macros/s/AKfycbzwFGMEQEyXOlqOSPTCbAb9pCC6qml6NIp95GDO39TYpuJf90HqxQV3NvYpCfLKCjeP/exec";
+  const CACHE_KEY = "EIGER_CEK_SATUAN_V28";
 
   let activePromoList = [];
   let exPromoList = [];
@@ -355,7 +355,14 @@
       let discPct = Number(r[5]) || 0;
       if (discPct > 0 && discPct < 1) discPct = Math.round(discPct * 100);
       if (discPct > 100) discPct = 0;
-      const altPrice = Number(r[6]) || (discPct > 0 ? Math.round(normalPrice * (1 - discPct / 100)) : normalPrice);
+
+      let altPrice = Number(r[6]) || (discPct > 0 ? Math.round(normalPrice * (1 - discPct / 100)) : normalPrice);
+
+      // Auto-hitung % diskon jika harga after < harga before
+      if (discPct <= 0 && normalPrice > 0 && altPrice > 0 && altPrice < normalPrice) {
+        discPct = Math.round(((normalPrice - altPrice) / normalPrice) * 100);
+      }
+
       const skuCount = Number(r[7]) || 1;
       const totalQty = Number(r[8]) || 0;
       const skus = Array.isArray(r[9]) ? r[9].map(s => String(s).trim().toUpperCase()) : [generic];
@@ -386,7 +393,7 @@
 
     if (tab === "active") {
       infoBanner.className = "info-banner";
-      infoBanner.innerHTML = `<span><strong>Katalog Artikel Diskon per MC 3:</strong> Menampilkan artikel promo yang sedang berjalan saat ini dari Rekap Aktif.</span>`;
+      infoBanner.innerHTML = `<span><strong>Katalog Artikel Diskon per MC 3:</strong> Menampilkan artikel promo yang sedang berjalan saat ini dari Rekap Aktif. Klik kartu untuk melihat rincian harga before/after.</span>`;
     } else {
       infoBanner.className = "info-banner purple";
       infoBanner.innerHTML = `<span><strong>Ex-Promo Desember (Kembali Harga Normal):</strong> Artikel di bawah ini masuk daftar promo Desember, namun <strong>saat ini harga normal</strong>. Cabut POP diskon & tarik stok dari rak <code>SX-05-00-00</code>.</span>`;
@@ -455,8 +462,11 @@
       || activePromoList.find(x => x.generic.includes(q) || x.title.includes(q) || x.skus.some(s => s.includes(q)));
 
     if (match) {
-      const saving = match.normalPrice - match.altPrice;
-      const badgeLabel = match.discPct > 0 ? `PROMO DISC ${match.discPct}%` : `PROMO AKTIF`;
+      const hasCut = match.normalPrice > 0 && match.altPrice > 0 && match.altPrice < match.normalPrice;
+      const effDisc = match.discPct > 0 ? match.discPct : (hasCut ? Math.round(((match.normalPrice - match.altPrice) / match.normalPrice) * 100) : 0);
+      const saving = Math.max(0, match.normalPrice - match.altPrice);
+      const badgeLabel = effDisc > 0 ? `🏷️ DISC ${effDisc}%` : `🏷️ PROMO BERTINGKAT`;
+
       scanResultWrap.style.display = "block";
       scanResultWrap.innerHTML = `
         <div class="scan-card">
@@ -470,7 +480,7 @@
           <h2 class="scan-title">${match.title}</h2>
           <div class="scan-price-grid">
             <div>
-              <span class="sp-lbl">Harga Normal</span>
+              <span class="sp-lbl">Harga Before (Normal)</span>
               <span class="sp-old">${formatRp(match.normalPrice)}</span>
             </div>
             <div>
@@ -478,7 +488,7 @@
               <strong style="font-size:15px; color:var(--green-text);">-${formatRp(saving)}</strong>
             </div>
             <div style="text-align:right;">
-              <span class="sp-lbl">Harga Net Promo</span>
+              <span class="sp-lbl">Harga After (Net Promo)</span>
               <span class="sp-new">${formatRp(match.altPrice)}</span>
             </div>
           </div>
@@ -490,7 +500,10 @@
       || exPromoList.find(x => x.generic.includes(q) || x.title.includes(q) || x.skus.some(s => s.includes(q)));
 
     if (exMatch) {
-      const exBadge = exMatch.discPct > 0 ? `EX-PROMO DES (${exMatch.discPct}%) → BALIK NORMAL` : `EX-PROMO DES → BALIK NORMAL`;
+      const hasExCut = exMatch.normalPrice > 0 && exMatch.altPrice > 0 && exMatch.altPrice < exMatch.normalPrice;
+      const exDisc = exMatch.discPct > 0 ? exMatch.discPct : (hasExCut ? Math.round(((exMatch.normalPrice - exMatch.altPrice) / exMatch.normalPrice) * 100) : 0);
+      const exBadge = exDisc > 0 ? `🏷️ EX-DISC ${exDisc}% → BALIK NORMAL` : `🏷️ EX-BERTINGKAT → BALIK NORMAL`;
+
       scanResultWrap.style.display = "block";
       scanResultWrap.innerHTML = `
         <div class="scan-card" style="border-left-color: #7e22ce;">
@@ -504,15 +517,15 @@
           <h2 class="scan-title">${exMatch.title}</h2>
           <div class="scan-price-grid">
             <div>
-              <span class="sp-lbl">Status Sebelumnya</span>
-              <strong style="font-size:13.5px; color:var(--purple-text);">${exMatch.discPct > 0 ? `Diskon ${exMatch.discPct}% (${formatRp(exMatch.altPrice)})` : "Promo Bertingkat Des"}</strong>
+              <span class="sp-lbl">Harga Promo Desember (Before)</span>
+              <strong style="font-size:14px; color:var(--purple-text);">${exDisc > 0 ? `Disc ${exDisc}% (${formatRp(exMatch.altPrice)})` : "Promo Bertingkat Des"}</strong>
             </div>
             <div>
               <span class="sp-lbl">Lokasi Bin Display</span>
               <strong style="font-size:12.5px;">${exMatch.dispBins || "Tidak di Display"}</strong>
             </div>
             <div style="text-align:right;">
-              <span class="sp-lbl">Harga Normal Berlaku Sekarang</span>
+              <span class="sp-lbl">Harga Berlaku Sekarang (After)</span>
               <span class="sp-new" style="color:var(--text-primary);">${formatRp(exMatch.normalPrice)}</span>
             </div>
           </div>
@@ -601,18 +614,20 @@
         const stockClass = g.totalQty > 0 ? "in-stock" : "empty";
 
         if (currentTab === "active") {
-          const isHot = g.discPct >= 20;
-          const badgeTxt = g.discPct > 0 ? `DISC ${g.discPct}%` : `PROMO`;
+          const hasPriceCut = g.normalPrice > 0 && g.altPrice > 0 && g.altPrice < g.normalPrice;
+          const effDisc = g.discPct > 0 ? g.discPct : (hasPriceCut ? Math.round(((g.normalPrice - g.altPrice) / g.normalPrice) * 100) : 0);
+          const badgeTxt = effDisc > 0 ? `🏷️ DISC ${effDisc}%` : `🏷️ BERTINGKAT`;
+
           return `
             <div class="cat-card" onclick="inspectArticle('${g.generic}')">
               <div>
                 <div class="cc-top">
                   <span class="cc-gen">#${globalIdx} • ${g.generic}</span>
-                  <span class="cc-disc-pill ${isHot ? 'hot' : ''}">${badgeTxt}</span>
+                  <span class="cc-disc-pill ${effDisc > 0 ? 'hot' : ''}">${badgeTxt}</span>
                 </div>
                 <h3 class="cc-title">${g.title}</h3>
                 <div class="cc-price-row">
-                  ${g.discPct > 0 ? `<span class="cc-old">${formatRp(g.normalPrice)}</span>` : ""}
+                  ${hasPriceCut ? `<span class="cc-old">${formatRp(g.normalPrice)}</span>` : ""}
                   <span class="cc-new">${formatRp(g.altPrice)}</span>
                 </div>
               </div>
@@ -622,7 +637,10 @@
               </div>
             </div>`;
         } else {
-          const exLabel = g.discPct > 0 ? `EX-DISC ${g.discPct}% → NORMAL` : `EX-PROMO DES → NORMAL`;
+          const hasExCut = g.normalPrice > 0 && g.altPrice > 0 && g.altPrice < g.normalPrice;
+          const exDisc = g.discPct > 0 ? g.discPct : (hasExCut ? Math.round(((g.normalPrice - g.altPrice) / g.normalPrice) * 100) : 0);
+          const exLabel = exDisc > 0 ? `🏷️ EX-DISC ${exDisc}% → NORMAL` : `🏷️ EX-BERTINGKAT → NORMAL`;
+
           return `
             <div class="cat-card" onclick="inspectArticle('${g.generic}')">
               <div>
@@ -633,7 +651,7 @@
                 <h3 class="cc-title">${g.title}</h3>
                 ${g.dispBins ? `<div class="cc-bin-note">📍 ${g.dispBins}</div>` : ""}
                 <div class="cc-price-row">
-                  ${g.discPct > 0 ? `<span class="cc-old">${formatRp(g.altPrice)}</span>` : ""}
+                  ${hasExCut ? `<span class="cc-old">${formatRp(g.altPrice)}</span>` : ""}
                   <span class="cc-new" style="color:var(--text-primary);">${formatRp(g.normalPrice)}</span>
                 </div>
               </div>
@@ -680,33 +698,25 @@
     }
     try {
       const ref = manual ? "&refresh=1" : "";
-      const [resPromo, resAll] = await Promise.all([
-        fetch(`${API_URL}?mode=diskonmc3${ref}`),
-        fetch(`${API_URL}?mode=all${ref}`).catch(() => null)
-      ]);
-
+      const resPromo = await fetch(`${API_URL}?mode=diskonmc3${ref}`);
       const jsonPromo = await resPromo.json();
-      let masterRows = allMasterList;
-
-      if (resAll && resAll.ok) {
-        const jsonAll = await resAll.json();
-        if (jsonAll.status === "success" && Array.isArray(jsonAll.data)) {
-          masterRows = jsonAll.data.map(r => ({
-            sku: String(r[0] || "").trim().toUpperCase(),
-            generic: String(r[1] || "").trim().toUpperCase(),
-            title: String(r[2] || "").trim().toUpperCase(),
-            price: Number(r[3]) || 0,
-            mc2: String(r[4] || "").trim().toUpperCase(),
-            mc3: String(r[5] || "").trim().toUpperCase(),
-            barcode: String(r[6] || "").trim().toUpperCase(),
-            stockQty: Number(r[7]) || 0,
-            dispQty: Number(r[8]) || 0
-          }));
-          allMasterList = masterRows;
-        }
-      }
 
       if (jsonPromo.status === "success") {
+        const masterRows = Array.isArray(jsonPromo.quick)
+          ? jsonPromo.quick.map(r => ({
+              sku: String(r[0] || "").trim().toUpperCase(),
+              generic: String(r[1] || "").trim().toUpperCase(),
+              title: String(r[2] || "").trim().toUpperCase(),
+              price: Number(r[3]) || 0,
+              mc3: String(r[4] || "").trim().toUpperCase(),
+              barcode: String(r[5] || "").trim().toUpperCase(),
+              stockQty: Number(r[6]) || 0,
+              dispQty: Number(r[7]) || 0
+            }))
+          : allMasterList;
+
+        allMasterList = masterRows;
+
         try {
           localStorage.setItem(CACHE_KEY, JSON.stringify({
             updatedAt: jsonPromo.updatedAt,
