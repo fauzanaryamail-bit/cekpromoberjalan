@@ -70,7 +70,6 @@
       transition: 0.2s ease;
     }
 
-    /* ================= SIDEBAR ================= */
     .sidebar {
       width: 248px; background: var(--sidebar-bg); border-right: 1px solid var(--sidebar-border);
       display: flex; flex-direction: column; flex-shrink: 0; transition: 0.22s ease; z-index: 60;
@@ -113,7 +112,6 @@
       .sb-overlay.show { display: block; }
     }
 
-    /* ================= MAIN STAGE ================= */
     .main-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .glass-topbar {
       position: sticky; top: 0; z-index: 40; height: 60px; padding: 0 24px;
@@ -321,7 +319,7 @@
   function toggleSidebar() { const collapsed = document.getElementById("sidebar").classList.toggle("collapsed"); document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←"; }
   function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
 
-  const API_URL = "https://script.google.com/macros/s/AKfycbyRI2d0CA5tq-TuZooW_y-qSvpgfKszfo4tq8eOaZMpymgCjuTdU9WdAftWXYrobPDL/exec";
+  const API_URL = "https://script.google.com/macros/s/AKfycbzHNxWkAuNfgJKR1dlSHKEyB_4C88kfULZFr7svrwTkLBM9s2mJJl7NtN-uTb2RtwLK/exec";
   const CACHE_KEY = "EIGER_CEK_SATUAN_V33";
 
   let activePromoList = [];
