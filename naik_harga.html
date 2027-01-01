@@ -270,7 +270,7 @@
     <div class="search-stage">
       <input type="text" id="searchInput" class="spotlight-input" placeholder="Scan barcode atau ketik Generic, SKU, Bin (SA..SH), MC 2, atau MC 3..." autocomplete="off" spellcheck="false">
       <button id="clearBtn" type="button" class="pill-btn" style="display:none;" onclick="clearSearch()">Reset</button>
-      <button id="onlyStockBtn" type="button" class="pill-btn orange" onclick="toggleOnlyStock()">Ada Stok</button>
+      <button id="onlyStockBtn" type="button" class="pill-btn" onclick="toggleOnlyStock()">Semua Stok</button>
     </div>
 
     <div class="mode-bar">
@@ -313,13 +313,13 @@
   function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
 
   const API_URL = "https://script.google.com/macros/s/AKfycbzHNxWkAuNfgJKR1dlSHKEyB_4C88kfULZFr7svrwTkLBM9s2mJJl7NtN-uTb2RtwLK/exec";
-  const CACHE_KEY = "EIGER_NAIK_HARGA_V34";
+  const CACHE_KEY = "EIGER_NAIK_HARGA_V35";
 
   let rawList = [];
   let activeZone = "all"; // Default: Semua Daftar
   let activeMc2 = "SEMUA";
   let activeMc3 = "SEMUA";
-  let onlyInStock = true;
+  let onlyInStock = false; // Default tampilkan semua agar stok 0 di InventoryBin tidak tersembunyi
 
   const searchInput = document.getElementById("searchInput");
   const clearBtn = document.getElementById("clearBtn");
