@@ -14,6 +14,7 @@
       --bg-elevated: #ffffff;
       --bg-glass: rgba(245, 245, 247, 0.82);
       --bg-pill: rgba(118, 118, 128, 0.12);
+      --bg-subtle: #f5f5f7;
       --text-primary: #1d1d1f;
       --text-secondary: #86868b;
       --text-tertiary: #6e6e73;
@@ -37,6 +38,7 @@
       --bg-elevated: #181a1f;
       --bg-glass: rgba(11, 13, 16, 0.82);
       --bg-pill: rgba(118, 118, 128, 0.24);
+      --bg-subtle: #22252c;
       --text-primary: #f5f5f7;
       --text-secondary: #98989d;
       --text-tertiary: #8e8e93;
@@ -183,10 +185,9 @@
     .nh-new { font-size: 15.5px; font-weight: 800; color: var(--eiger-orange); }
     .nh-foot {
       padding-top: 10px; border-top: 1px solid var(--divider);
-      display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--text-secondary); font-weight: 600; gap: 8px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--text-secondary); font-weight: 600;
     }
-    .qty-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--green-bg); color: var(--green-text); white-space: nowrap; }
-    .qty-pill.purple { background: var(--purple-bg); color: var(--purple-text); }
+    .qty-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--green-bg); color: var(--green-text); }
     .qty-pill.empty { background: var(--red-bg); color: var(--red-text); }
 
     .empty-box {
@@ -267,9 +268,9 @@
 
   <main class="workspace">
     <div class="search-stage">
-      <input type="text" id="searchInput" class="spotlight-input" placeholder="Scan barcode atau ketik Generic, SKU, Bin (SX-XX-00-00), MC 2, atau MC 3..." autocomplete="off" spellcheck="false">
+      <input type="text" id="searchInput" class="spotlight-input" placeholder="Scan barcode atau ketik Generic, SKU, Bin (SA..SH), MC 2, atau MC 3..." autocomplete="off" spellcheck="false">
       <button id="clearBtn" type="button" class="pill-btn" style="display:none;" onclick="clearSearch()">Reset</button>
-      <button id="onlyStockBtn" type="button" class="pill-btn" onclick="toggleOnlyStock()">Semua Display</button>
+      <button id="onlyStockBtn" type="button" class="pill-btn" onclick="toggleOnlyStock()">Semua Stok</button>
     </div>
 
     <div class="mode-bar">
@@ -287,7 +288,7 @@
     <span class="filter-label">Sub-Kategori MC 3</span>
     <div id="mc3Bar" class="chips-scroll"></div>
 
-    <div id="emptyState" class="empty-box">Tidak ada artikel naik harga pada zona display / kategori MC 3 yang dipilih.</div>
+    <div id="emptyState" class="empty-box">Tidak ada artikel naik harga pada zona rak / kategori MC 3 yang dipilih.</div>
     <div id="listContainer"></div>
   </main>
 </div>
@@ -311,10 +312,8 @@
   function toggleSidebar() { const collapsed = document.getElementById("sidebar").classList.toggle("collapsed"); document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←"; }
   function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
 
-  const API_URL = "https://script.google.com/macros/s/AKfycbxGDE7M9h8Qkv6s5oNsGI5-KVLMW2El7FLfUO6HT5v5NItIWWFExG7ovLK5WjrbQtoM/exec";
-  const CACHE_KEY = "EIGER_NAIK_HARGA_V37";
-  const DISP_BIN_RE = /^S[A-H]-[A-Z0-9]{2}-00-00$/i;
-  const DISC_BIN_RE = /^S[A-H]-05-00-00$/i;
+  const API_URL = "https://script.google.com/macros/s/AKfycbzM_towP5_t5W8NlkfIw-Acxpx2lSOO_2cje9HyGtnZVJY74bO1F4smrBCwhnfNmQRC/exec";
+  const CACHE_KEY = "EIGER_NAIK_HARGA_V36";
 
   let rawList = [];
   let activeZone = "all";
@@ -334,57 +333,47 @@
 
   function formatRp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
 
-  function parseBinItem(binStr) {
-    const s = String(binStr || "").trim().toUpperCase();
-    const m = s.match(/^([A-Z0-9-]+)(?:\s*\((\d+)\))?$/);
-    const code = m ? m[1] : s;
-    const qty  = m && m[2] ? Number(m[2]) : 0;
-    return { code, qty };
+  function isDiscBinCode(binStr) {
+    const b = String(binStr || "").toUpperCase();
+    return /-05-00-00/.test(b) || b.includes("DISC") || b.includes("SALE");
   }
 
   function normalizeRows(rows) {
     if (!Array.isArray(rows)) return [];
     return rows.map(r => {
-      const generic  = String(r[0] || "").trim().toUpperCase();
-      const title    = String(r[1] || generic).trim().toUpperCase();
+      const generic = String(r[0] || "").trim().toUpperCase();
+      const title = String(r[1] || generic).trim().toUpperCase();
       const oldPrice = Number(r[2]) || 0;
       const newPrice = Number(r[3]) || 0;
-      const mc2      = String(r[4] || "LAINNYA").trim().toUpperCase();
-      const rawBins  = Array.isArray(r[7]) ? r[7] : (r[7] ? [String(r[7])] : []);
+      const mc2 = String(r[4] || "LAINNYA").trim().toUpperCase();
+      const dispQty = Number(r[5]) || 0;
+      const whsQty = Number(r[6]) || 0;
+      const dispBins = Array.isArray(r[7]) ? r[7] : (r[7] ? [String(r[7])] : []);
       const dispSkus = Array.isArray(r[8]) ? r[8] : [];
-      const skus     = Array.isArray(r[9]) ? r[9].map(s => String(s).trim().toUpperCase()) : [generic];
-      const mc3      = String(r[10] || mc2).trim().toUpperCase();
+      const skus = Array.isArray(r[9]) ? r[9].map(s => String(s).trim().toUpperCase()) : [generic];
+      const mc3 = String(r[10] || mc2).trim().toUpperCase();
+      const rawRegQty = Number(r[11]) || 0;
+      const rawDiscQty = Number(r[12]) || 0;
 
-      const regBins = [];
-      const discBins = [];
-      let regDispQty = 0;
-      let discBinQty = 0;
-
-      rawBins.forEach(bStr => {
-        const p = parseBinItem(bStr);
-        if (!DISP_BIN_RE.test(p.code)) return;
-        if (DISC_BIN_RE.test(p.code)) {
-          discBins.push(`${p.code} (${p.qty})`);
-          discBinQty += p.qty;
-        } else {
-          regBins.push(`${p.code} (${p.qty})`);
-          regDispQty += p.qty;
-        }
+      let binRegQty = 0;
+      let binDiscQty = 0;
+      dispBins.forEach(bStr => {
+        const m = String(bStr).match(/\(([0-9]+)\)/);
+        const q = m ? Number(m[1]) : 1;
+        if (isDiscBinCode(bStr)) binDiscQty += q;
+        else binRegQty += q;
       });
 
-      if (regDispQty === 0 && Number(r[11]) > 0 && regBins.length === 0) regDispQty = Number(r[11]);
-      if (discBinQty === 0 && Number(r[12]) > 0 && discBins.length === 0) discBinQty = Number(r[12]);
-
-      const dispQty = regDispQty + discBinQty;
-      const dispBins = [...regBins, ...discBins];
+      const discBinQty = Math.max(rawDiscQty, binDiscQty);
+      const regDispQty = Math.max(rawRegQty, binRegQty);
+      const hasDiscBin = discBinQty > 0 || dispBins.some(isDiscBinCode);
+      const hasRegBin = regDispQty > 0 || dispBins.some(b => !isDiscBinCode(b));
 
       return {
         generic, title, oldPrice, newPrice, mc2, mc3,
-        dispQty, regDispQty, discBinQty,
-        regBins, discBins, dispBins,
-        hasReg: regDispQty > 0 || regBins.length > 0,
-        hasDisc: discBinQty > 0 || discBins.length > 0,
-        dispSkus, skus
+        dispQty, whsQty, totalQty: dispQty + whsQty,
+        regDispQty, discBinQty, hasDiscBin, hasRegBin,
+        dispBins, dispSkus, skus
       };
     });
   }
@@ -402,16 +391,16 @@
     onlyInStock = !onlyInStock;
     const btn = document.getElementById("onlyStockBtn");
     btn.classList.toggle("orange", onlyInStock);
-    btn.textContent = onlyInStock ? "Ada Display" : "Semua Display";
+    btn.textContent = onlyInStock ? "Ada Stok" : "Semua Stok";
     renderChips();
     renderList();
   }
 
   function getZoneFiltered() {
     return rawList.filter(item => {
-      if (onlyInStock && item.dispQty <= 0) return false;
-      if (activeZone === "reg")  return item.hasReg;
-      if (activeZone === "disc") return item.hasDisc;
+      if (onlyInStock && item.totalQty <= 0) return false;
+      if (activeZone === "reg") return item.hasRegBin;
+      if (activeZone === "disc") return item.hasDiscBin;
       return true;
     });
   }
@@ -494,20 +483,7 @@
         const diff = it.newPrice - it.oldPrice;
         const pct = it.oldPrice > 0 ? Math.round((Math.abs(diff) / it.oldPrice) * 100) : 0;
         const badgeTxt = diff >= 0 ? `📈 +${formatRp(diff)} (${pct}%)` : `📉 -${formatRp(Math.abs(diff))}`;
-
-        let shownBins = it.dispBins;
-        let stockTxt = `Display: ${it.dispQty} pcs`;
-        let pillCls = it.dispQty > 0 ? "" : "empty";
-
-        if (activeZone === "reg") {
-          shownBins = it.regBins;
-          stockTxt = `Reguler: ${it.regDispQty} pcs`;
-          pillCls = it.regDispQty > 0 ? "" : "empty";
-        } else if (activeZone === "disc") {
-          shownBins = it.discBins;
-          stockTxt = `Rak Diskon: ${it.discBinQty} pcs`;
-          pillCls = it.discBinQty > 0 ? "purple" : "empty";
-        }
+        const stockTxt = it.dispQty > 0 ? `Disp: ${it.dispQty} • Whs: ${it.whsQty}` : (it.whsQty > 0 ? `Gudang: ${it.whsQty} pcs` : "Stok 0");
 
         return `
           <div class="nh-card">
@@ -517,7 +493,7 @@
                 <span class="nh-delta ${diff < 0 ? 'down' : ''}">${badgeTxt}</span>
               </div>
               <h3 class="nh-title">${it.title}</h3>
-              ${shownBins.length > 0 ? `<div class="nh-bins">📍 ${shownBins.join(", ")}</div>` : ""}
+              ${it.dispBins.length > 0 ? `<div class="nh-bins">📍 ${it.dispBins.join(", ")}</div>` : ""}
               <div class="nh-prices">
                 ${it.oldPrice > 0 && it.oldPrice !== it.newPrice ? `<span class="nh-old">${formatRp(it.oldPrice)}</span>` : ""}
                 <span class="nh-new">${formatRp(it.newPrice)}</span>
@@ -525,7 +501,7 @@
             </div>
             <div class="nh-foot">
               <span>${it.mc2}</span>
-              <span class="qty-pill ${pillCls}">${stockTxt}</span>
+              <span class="qty-pill ${it.totalQty > 0 ? '' : 'empty'}">${stockTxt}</span>
             </div>
           </div>`;
       }).join("");
@@ -555,17 +531,17 @@
     const rowsHtml = items.map((it, i) => `
       <tr>
         <td>${i + 1}</td>
-        <td><strong>${it.dispBins.join(", ") || "-"}</strong></td>
+        <td><strong>${it.dispBins.join(", ") || "Gudang"}</strong></td>
         <td><strong>${it.generic}</strong><br><small>${it.mc3}</small></td>
         <td>${it.title}</td>
         <td>${formatRp(it.oldPrice)}</td>
         <td><strong>${formatRp(it.newPrice)}</strong></td>
-        <td>Reg ${it.regDispQty} / Disc ${it.discBinQty}</td>
+        <td>${it.dispQty} / ${it.whsQty}</td>
       </tr>`).join("");
 
     document.getElementById("printSheet").innerHTML = `
       <div class="ps-head">
-        <strong>CHECKLIST REVISI HARGA DISPLAY (SX-XX-00-00) • EIGER SUMATERA</strong>
+        <strong>CHECKLIST REVISI HARGA (SORTIR BIN & ARTIKEL) • EIGER SUMATERA</strong>
         <span>Total: ${items.length} Generic • ${new Date().toLocaleDateString("id-ID")}</span>
       </div>
       <table class="ps-tbl">
@@ -577,7 +553,7 @@
             <th>Nama Artikel</th>
             <th>Harga Lama</th>
             <th>Harga Baru</th>
-            <th>Display Qty</th>
+            <th>Disp/Whs</th>
           </tr>
         </thead>
         <tbody>${rowsHtml}</tbody>
