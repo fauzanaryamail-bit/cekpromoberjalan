@@ -1,9 +1,10 @@
+v26 naik 
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cek Kenaikan Harga • Eigerindo MPI</title>
+  <title>Naik Harga • Eigerindo MPI</title>
   <style>
     :root {
       --eiger-orange: #ff5a00;
@@ -19,14 +20,12 @@
       --text-secondary: #86868b;
       --text-tertiary: #6e6e73;
       --accent: #0071e3;
-      --green-text: #16a34a;
-      --green-bg: rgba(34, 197, 94, 0.14);
       --amber-text: #b25e09;
       --amber-bg: rgba(245, 158, 11, 0.14);
       --purple-text: #7e22ce;
       --purple-bg: rgba(168, 85, 247, 0.14);
       --red-text: #d70015;
-      --red-bg: rgba(255, 59, 48, 0.14);
+      --red-bg: rgba(255, 59, 48, 0.12);
       --divider: rgba(0, 0, 0, 0.06);
       --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.04);
       --radius-card: 18px;
@@ -43,10 +42,8 @@
       --text-secondary: #98989d;
       --text-tertiary: #8e8e93;
       --accent: #2997ff;
-      --green-text: #4ade80;
-      --green-bg: rgba(34, 197, 94, 0.16);
       --amber-text: #ffd60a;
-      --amber-bg: rgba(255, 214, 10, 0.12);
+      --amber-bg: rgba(255, 214, 10, 0.14);
       --purple-text: #d8b4fe;
       --purple-bg: rgba(168, 85, 247, 0.2);
       --red-text: #ff453a;
@@ -126,91 +123,175 @@
     .pill-btn.primary { background: var(--accent); color: #fff; }
     .pill-btn.orange { background: var(--eiger-orange); color: #fff; }
 
-    .workspace { width: 100%; max-width: 1140px; margin: 0 auto; padding: 24px 24px 60px; }
+    .workspace { width: 100%; max-width: 1120px; margin: 0 auto; padding: 24px 24px 60px; }
 
-    .search-stage {
-      background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
-      padding: 6px 8px; display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
-    }
-    .spotlight-input {
-      flex: 1; border: none; background: transparent; color: var(--text-primary);
-      font-size: 15px; font-weight: 500; padding: 12px 14px; outline: none; min-width: 0;
-    }
+    .search-stage { background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 6px 8px; display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .spotlight-input { flex: 1; border: none; background: transparent; color: var(--text-primary); font-size: 15.5px; font-weight: 500; padding: 12px 14px; outline: none; min-width: 0; }
     .spotlight-input::placeholder { color: var(--text-secondary); font-weight: 400; }
 
-    .mode-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-    .segmented-pill {
-      display: inline-flex; background: var(--bg-elevated); padding: 4px; border-radius: var(--radius-pill);
-      box-shadow: var(--shadow-card); flex-wrap: wrap; gap: 2px;
-    }
+    .zona-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .segmented-pill { display: inline-flex; background: var(--bg-elevated); padding: 4px; border-radius: var(--radius-pill); box-shadow: var(--shadow-card); overflow-x: auto; max-width: 100%; }
     .seg-btn {
       border: none; background: transparent; color: var(--text-tertiary);
-      font-size: 12.5px; font-weight: 700; padding: 7px 16px; border-radius: var(--radius-pill);
-      cursor: pointer; transition: 0.15s ease; white-space: nowrap;
+      font-size: 12px; font-weight: 700; padding: 7px 14px; border-radius: var(--radius-pill);
+      cursor: pointer; white-space: nowrap; transition: 0.15s ease;
     }
     .seg-btn.active { background: var(--eiger-orange); color: #fff; }
     .seg-btn.active-purple { background: #7e22ce; color: #fff; }
 
-    .filter-label { font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; color: var(--text-secondary); text-transform: uppercase; margin: 8px 4px 6px; display: block; }
-    .chips-scroll { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 10px; scrollbar-width: none; }
+    .filter-label { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; margin: 4px 4px 6px; }
+    .chips-scroll { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: none; }
     .chips-scroll::-webkit-scrollbar { display: none; }
     .chip-pill { border: none; background: var(--bg-elevated); color: var(--text-tertiary); box-shadow: 0 1px 4px rgba(0,0,0,0.04); font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: var(--radius-pill); cursor: pointer; white-space: nowrap; }
     .chip-pill.active { background: var(--text-primary); color: var(--bg-elevated); }
 
-    .sec-group { margin-top: 18px; margin-bottom: 26px; }
-    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 4px; }
-    .sec-head h2 { margin: 0; font-size: 14px; font-weight: 800; text-transform: uppercase; }
+    .sec-group { margin-bottom: 28px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 4px; border-bottom: 1px solid var(--divider); padding-bottom: 8px; }
+    .sec-head h2 { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; }
     .sec-head span { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
 
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    @media screen and (max-width: 980px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
-    @media screen and (max-width: 640px) {
-      .grid-3 { grid-template-columns: 1fr; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    @media screen and (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
       .workspace { padding: 18px 16px 48px; }
       .glass-topbar { padding: 0 16px; }
     }
 
-    .nh-card {
-      background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
-      padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .nh-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .nh-gen { font-family: ui-monospace, monospace; font-size: 11.5px; font-weight: 700; color: var(--eiger-orange); }
-    .nh-delta { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--amber-bg); color: var(--amber-text); }
-    .nh-delta.down { background: var(--green-bg); color: var(--green-text); }
-    .nh-title { font-size: 14px; font-weight: 700; margin: 0 0 8px; line-height: 1.35; }
-    .nh-bins { font-family: ui-monospace, monospace; font-size: 11px; color: var(--text-secondary); margin-bottom: 10px; }
-    .nh-prices { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .nh-old { font-size: 12px; color: var(--text-secondary); text-decoration: line-through; font-weight: 600; }
-    .nh-new { font-size: 15.5px; font-weight: 800; color: var(--eiger-orange); }
-    .nh-foot {
-      padding-top: 10px; border-top: 1px solid var(--divider);
-      display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--text-secondary); font-weight: 600;
-    }
-    .qty-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--green-bg); color: var(--green-text); }
-    .qty-pill.empty { background: var(--red-bg); color: var(--red-text); }
+    .apple-card { background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card); overflow: hidden; }
+    .nh-body { padding: 20px 22px; }
+    .nh-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .gen-code { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; color: var(--eiger-orange); }
+    .mc3-tag { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--bg-pill); color: var(--text-tertiary); }
+    .status-tag { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--red-bg); color: var(--red-text); }
+    .nh-title { font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 14px; line-height: 1.35; }
 
-    .empty-box {
-      background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
-      padding: 44px 20px; text-align: center; color: var(--text-secondary); font-size: 14px; display: none; margin-top: 14px;
+    .price-strip {
+      background: var(--bg-subtle); border-radius: 14px; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;
+    }
+    .p-lbl { display: block; font-size: 11px; color: var(--text-secondary); margin-bottom: 2px; }
+    .p-old { font-size: 15px; font-weight: 600; color: var(--text-secondary); text-decoration: line-through; }
+    .p-new { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--eiger-orange); }
+
+    .zone-box { border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 12px; }
+    .zone-reg { background: var(--amber-bg); }
+    .zone-disc { background: var(--purple-bg); }
+    .zone-title { font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .zone-reg .zone-title { color: var(--amber-text); }
+    .zone-disc .zone-title { color: var(--purple-text); }
+
+    .sku-list { display: flex; flex-direction: column; gap: 5px; }
+    .sku-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; padding: 6px 9px; border-radius: 8px; background: var(--bg-elevated); }
+    .sku-code { font-family: ui-monospace, monospace; font-weight: 700; }
+
+    .nh-foot { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--divider); display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-secondary); font-weight: 600; flex-wrap: wrap; gap: 6px; }
+    .empty-box { background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 40px 20px; text-align: center; color: var(--text-secondary); font-size: 14px; display: none; }
+
+    #printSheetArea { display: none; }
+
+    @page {
+      size: A4 portrait;
+      margin: 8mm 8mm 8mm 8mm;
     }
 
-    .print-sheet { display: none; }
     @media print {
-      body { background: #fff !important; color: #000 !important; display: block !important; }
-      .sidebar, .mobile-bar, .glass-topbar, .workspace { display: none !important; }
-      .print-sheet { display: block !important; padding: 8mm; font-size: 9pt; }
-      .ps-head { display: flex; justify-content: space-between; border-bottom: 1.5px solid #000; padding-bottom: 4px; margin-bottom: 8px; }
-      table.ps-tbl { width: 100%; border-collapse: collapse; }
-      table.ps-tbl th, table.ps-tbl td { border: 1px solid #333; padding: 4px 6px; text-align: left; vertical-align: top; }
-      table.ps-tbl th { background: #eee; font-weight: 800; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #ffffff !important; color: #000000 !important; display: block !important; margin: 0 !important; padding: 0 !important; }
+
+      .sidebar, .mobile-bar, .sb-overlay, .glass-topbar, .search-stage, .zona-bar, .filter-label, .chips-scroll, #sectionsContainer, #emptyState {
+        display: none !important;
+      }
+
+      .workspace { padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; }
+
+      #printSheetArea {
+        display: block !important;
+        width: 100% !important;
+      }
+
+      .p-doc-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #000000;
+        padding-bottom: 4px;
+        margin-bottom: 7px;
+      }
+      .p-doc-header h1 { margin: 0; font-size: 11pt; font-weight: 800; color: #000; letter-spacing: -0.01em; }
+      .p-doc-header p { margin: 1px 0 0; font-size: 7.8pt; color: #333; }
+      .p-doc-meta { text-align: right; font-size: 7.8pt; font-weight: 600; color: #000; line-height: 1.3; }
+
+      .p-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 7.5pt;
+      }
+      .p-table thead { display: table-header-group; }
+      .p-table th {
+        background: #1c2229 !important;
+        color: #ffffff !important;
+        font-weight: 700;
+        text-align: left;
+        padding: 4px 5px;
+        border: 1px solid #1c2229;
+        font-size: 7.3pt;
+        white-space: nowrap;
+      }
+      .p-table th.num, .p-table td.num { text-align: right; }
+      .p-table th.ctr, .p-table td.ctr { text-align: center; }
+
+      .p-cat-row td {
+        background: #e2e8f0 !important;
+        color: #000000 !important;
+        font-weight: 800;
+        font-size: 7.8pt;
+        padding: 3.5px 6px;
+        border: 1px solid #94a3b8;
+        text-transform: uppercase;
+      }
+
+      .p-table tbody tr.item-row {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .p-table tbody tr.item-row:nth-child(even) {
+        background: #f8fafc !important;
+      }
+      .p-table td {
+        padding: 3px 5px;
+        border: 1px solid #cbd5e1;
+        vertical-align: middle;
+        line-height: 1.2;
+        color: #000;
+      }
+
+      .chk-sq {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border: 1.3px solid #000;
+        border-radius: 1.5px;
+        vertical-align: middle;
+      }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 7.3pt; }
+      .old-strike { text-decoration: line-through; color: #555; }
+      .new-bold { font-weight: 800; color: #000; }
+      .disc-tag-print {
+        display: inline-block;
+        font-size: 6.5pt;
+        font-weight: 800;
+        padding: 1px 4px;
+        border: 1px solid #000;
+        border-radius: 3px;
+        margin-left: 3px;
+      }
     }
   </style>
 </head>
 <body>
 
 <div class="mobile-bar">
-  <button class="btn-burger" type="button" onclick="toggleMobileSidebar()">☰ Menu</button>
+  <button class="btn-burger" onclick="toggleMobileSidebar()">☰ Menu</button>
   <span class="brand-logo"><span class="brand-dot"></span>Eigerindo<sup>MPI</sup></span>
   <span style="width:44px;"></span>
 </div>
@@ -219,11 +300,11 @@
 <aside id="sidebar" class="sidebar">
   <div class="sb-top">
     <a href="index.html" class="brand-logo"><span class="brand-dot"></span>Eigerindo<sup>MPI</sup></a>
-    <button class="btn-collapse" type="button" id="collapseBtn" onclick="toggleSidebar()">←</button>
+    <button class="btn-collapse" id="collapseBtn" onclick="toggleSidebar()">←</button>
   </div>
   <nav class="sb-nav">
     <div>
-      <button class="nav-parent open" type="button" onclick="toggleDropdown('dd-promo', this)">
+      <button class="nav-parent open" onclick="toggleDropdown('dd-promo', this)">
         <span class="nav-left">
           <svg class="nav-icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
           <span class="nav-label">Cek Promo & Harga</span>
@@ -238,7 +319,7 @@
       </div>
     </div>
     <div>
-      <button class="nav-parent" type="button" onclick="toggleDropdown('dd-inv', this)">
+      <button class="nav-parent" onclick="toggleDropdown('dd-inv', this)">
         <span class="nav-left">
           <svg class="nav-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
           <span class="nav-label">Inventory & Bin</span>
@@ -256,44 +337,43 @@
 <div class="main-stage">
   <header class="glass-topbar">
     <div class="topbar-title">
-      <h1>Cek Kenaikan Harga</h1>
-      <span id="countBadge" class="topbar-badge">0 Generic</span>
+      <h1>Perubahan & Naik Harga</h1>
+      <span id="itemCount" class="topbar-badge">0 Generic</span>
     </div>
     <div class="topbar-actions">
-      <button type="button" class="pill-btn orange" onclick="printA4Sheet()">Print A4</button>
-      <button id="themeBtn" type="button" class="pill-btn" onclick="toggleTheme()">Dark</button>
-      <button id="syncBtn" type="button" class="pill-btn primary" onclick="syncNaikHarga(true)">Sync</button>
+      <button class="pill-btn" onclick="triggerPrintA4()">🖨️ Cetak A4</button>
+      <button id="themeBtn" class="pill-btn" onclick="toggleTheme()">Dark</button>
+      <button id="syncBtn" class="pill-btn primary" onclick="syncNaikHarga(true)">Sync</button>
     </div>
   </header>
 
   <main class="workspace">
     <div class="search-stage">
-      <input type="text" id="searchInput" class="spotlight-input" placeholder="Scan barcode atau ketik Generic, SKU, Bin (SA..SH), MC 2, atau MC 3..." autocomplete="off" spellcheck="false">
-      <button id="clearBtn" type="button" class="pill-btn" style="display:none;" onclick="clearSearch()">Reset</button>
-      <button id="onlyStockBtn" type="button" class="pill-btn" onclick="toggleOnlyStock()">Semua Stok</button>
+      <input type="text" id="searchInput" class="spotlight-input" placeholder="Scan barcode atau ketik Generic, SKU, Bin (SA..SH), MC 2, atau MC 3..." readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" spellcheck="false">
     </div>
 
-    <div class="mode-bar">
+    <div class="zona-bar">
       <div class="segmented-pill">
-        <button id="zoneAll" type="button" class="seg-btn active" onclick="selectZone('all')">Semua Daftar</button>
-        <button id="zoneReg" type="button" class="seg-btn" onclick="selectZone('reg')">Display Reguler</button>
-        <button id="zoneDisc" type="button" class="seg-btn" onclick="selectZone('disc')">Rak Diskon</button>
+        <button id="zAllDisp" class="seg-btn active" onclick="selectZone('ALL_DISP')">Semua Display</button>
+        <button id="zRegDisp" class="seg-btn" onclick="selectZone('REG_DISP')">Display Reguler</button>
+        <button id="zDisc05" class="seg-btn" onclick="selectZone('DISC_05')">Rak Discount (SX-05-00-00)</button>
+        <button id="zAllStock" class="seg-btn" onclick="selectZone('ALL_STOCK')">Semua Stok (+Gudang)</button>
       </div>
-      <span id="zoneSummary" style="font-size:12px; font-weight:700; color:var(--text-secondary);">Display Reguler: 0 pcs • Rak Diskon: 0 pcs</span>
+      <span id="zoneSummaryText" style="font-size:12px; font-weight:600; color:var(--text-secondary);">-</span>
     </div>
 
-    <span class="filter-label">Kategori MC 2</span>
+    <div class="filter-label">Kategori MC 2</div>
     <div id="mc2Bar" class="chips-scroll"></div>
 
-    <span class="filter-label">Sub-Kategori MC 3</span>
+    <div class="filter-label">Sub-Kategori MC 3</div>
     <div id="mc3Bar" class="chips-scroll"></div>
 
-    <div id="emptyState" class="empty-box">Tidak ada artikel naik harga pada zona rak / kategori MC 3 yang dipilih.</div>
-    <div id="listContainer"></div>
+    <div id="emptyState" class="empty-box"></div>
+    <div id="sectionsContainer"></div>
+
+    <div id="printSheetArea"></div>
   </main>
 </div>
-
-<div id="printSheet" class="print-sheet"></div>
 
 <script>
   function applySavedTheme() {
@@ -312,265 +392,177 @@
   function toggleSidebar() { const collapsed = document.getElementById("sidebar").classList.toggle("collapsed"); document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←"; }
   function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
 
-  const API_URL = "https://script.google.com/macros/s/AKfycbzM_towP5_t5W8NlkfIw-Acxpx2lSOO_2cje9HyGtnZVJY74bO1F4smrBCwhnfNmQRC/exec";
-  const CACHE_KEY = "EIGER_NAIK_HARGA_V36";
+  const API_URL = "https://script.google.com/macros/s/AKfycbwIazzEVMkODuRoBrRmB4y879iPy8eD_vprep7-M0uA-QM5tJ7pjB5u1xRf3rS0hOdu/exec";
+  const CACHE_KEY = "EIGER_NAIK_HARGA_V26";
 
-  let rawList = [];
-  let activeZone = "all";
+  let nhList = [];
+  let activeZone = "ALL_DISP";
   let activeMc2 = "SEMUA";
   let activeMc3 = "SEMUA";
-  let onlyInStock = false;
 
   const searchInput = document.getElementById("searchInput");
-  const clearBtn = document.getElementById("clearBtn");
+  const sectionsContainer = document.getElementById("sectionsContainer");
+  const printSheetArea = document.getElementById("printSheetArea");
+  const emptyState = document.getElementById("emptyState");
   const mc2Bar = document.getElementById("mc2Bar");
   const mc3Bar = document.getElementById("mc3Bar");
-  const listContainer = document.getElementById("listContainer");
-  const emptyState = document.getElementById("emptyState");
-  const countBadge = document.getElementById("countBadge");
-  const zoneSummary = document.getElementById("zoneSummary");
+  const itemCount = document.getElementById("itemCount");
+  const zoneSummaryText = document.getElementById("zoneSummaryText");
   const syncBtn = document.getElementById("syncBtn");
 
   function formatRp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
+  function formatNum(n) { return Number(n || 0).toLocaleString("id-ID"); }
 
-  function isDiscBinCode(binStr) {
-    const b = String(binStr || "").toUpperCase();
-    return /-05-00-00/.test(b) || b.includes("DISC") || b.includes("SALE");
+  function isDisc05Bin(binToken) {
+    const clean = String(binToken || "").split("(")[0].trim().toUpperCase();
+    return /^S[A-H]-05-00-00$/.test(clean);
   }
 
-  function normalizeRows(rows) {
-    if (!Array.isArray(rows)) return [];
-    return rows.map(r => {
-      const generic = String(r[0] || "").trim().toUpperCase();
-      const title = String(r[1] || generic).trim().toUpperCase();
-      const oldPrice = Number(r[2]) || 0;
-      const newPrice = Number(r[3]) || 0;
-      const mc2 = String(r[4] || "LAINNYA").trim().toUpperCase();
-      const dispQty = Number(r[5]) || 0;
-      const whsQty = Number(r[6]) || 0;
-      const dispBins = Array.isArray(r[7]) ? r[7] : (r[7] ? [String(r[7])] : []);
-      const dispSkus = Array.isArray(r[8]) ? r[8] : [];
-      const skus = Array.isArray(r[9]) ? r[9].map(s => String(s).trim().toUpperCase()) : [generic];
-      const mc3 = String(r[10] || mc2).trim().toUpperCase();
-      const rawRegQty = Number(r[11]) || 0;
-      const rawDiscQty = Number(r[12]) || 0;
+  function normalizeAndSortBins(binsStr) {
+    if (!binsStr || binsStr === "-") return "-";
+    const parts = String(binsStr)
+      .split(",")
+      .map(s => s.trim().toUpperCase())
+      .filter(Boolean);
+    if (parts.length <= 1) return parts[0] || "-";
+    parts.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    return parts.join(", ");
+  }
 
-      let binRegQty = 0;
-      let binDiscQty = 0;
-      dispBins.forEach(bStr => {
-        const m = String(bStr).match(/\(([0-9]+)\)/);
-        const q = m ? Number(m[1]) : 1;
-        if (isDiscBinCode(bStr)) binDiscQty += q;
-        else binRegQty += q;
+  function splitSkuBins(binStr) {
+    const tokens = String(binStr || "").split(",").map(s => s.trim().toUpperCase()).filter(Boolean);
+    const regBins = [];
+    const discBins = [];
+    let regQty = 0;
+    let discQty = 0;
+
+    tokens.forEach(tok => {
+      const m = tok.match(/\((\d+)\)/);
+      const q = m ? Number(m[1]) : 0;
+      if (isDisc05Bin(tok)) {
+        discBins.push(tok);
+        discQty += q;
+      } else {
+        regBins.push(tok);
+        regQty += q;
+      }
+    });
+
+    regBins.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    discBins.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+    return { regBins, discBins, regQty, discQty };
+  }
+
+  function parseRows(rows) {
+    nhList = rows.map(r => {
+      const dispBins = Array.isArray(r[7]) ? r[7] : [];
+      const dispSkusRaw = Array.isArray(r[8]) ? r[8] : [];
+
+      let calcRegQty = 0;
+      let calcDiscQty = 0;
+
+      const parsedDispSkus = dispSkusRaw.map(s => {
+        const sku = String(s[0] || "").trim().toUpperCase();
+        const variant = String(s[1] || "-").trim().toUpperCase();
+        const totalSkuDisp = Number(s[2]) || 0;
+        const rawBinStr = String(s[3] || "-").trim().toUpperCase();
+        const split = splitSkuBins(rawBinStr);
+
+        const rQty = split.regBins.length > 0 ? (split.regQty || (split.discBins.length === 0 ? totalSkuDisp : 0)) : 0;
+        const dQty = split.discBins.length > 0 ? (split.discQty || (split.regBins.length === 0 ? totalSkuDisp : 0)) : 0;
+
+        calcRegQty += rQty;
+        calcDiscQty += dQty;
+
+        return {
+          sku,
+          variant,
+          totalDisp: totalSkuDisp,
+          allBinsStr: normalizeAndSortBins(rawBinStr),
+          regBinsStr: split.regBins.join(", "),
+          discBinsStr: split.discBins.join(", "),
+          regQty: rQty,
+          discQty: dQty
+        };
       });
 
-      const discBinQty = Math.max(rawDiscQty, binDiscQty);
-      const regDispQty = Math.max(rawRegQty, binRegQty);
-      const hasDiscBin = discBinQty > 0 || dispBins.some(isDiscBinCode);
-      const hasRegBin = regDispQty > 0 || dispBins.some(b => !isDiscBinCode(b));
+      const mc2 = String(r[4] || "LAINNYA").trim().toUpperCase();
+      const mc3 = String(r[10] || mc2 || "LAINNYA").trim().toUpperCase();
 
       return {
-        generic, title, oldPrice, newPrice, mc2, mc3,
-        dispQty, whsQty, totalQty: dispQty + whsQty,
-        regDispQty, discBinQty, hasDiscBin, hasRegBin,
-        dispBins, dispSkus, skus
+        generic: String(r[0] || "").trim().toUpperCase(),
+        title: String(r[1] || r[0] || "").trim().toUpperCase(),
+        oldPrice: Number(r[2]) || 0,
+        newPrice: Number(r[3]) || 0,
+        mc2: mc2,
+        mc3: mc3,
+        dispQty: Number(r[5]) || 0,
+        whsQty: Number(r[6]) || 0,
+        regDispQty: Number(r[11]) || calcRegQty,
+        discBinQty: Number(r[12]) || calcDiscQty,
+        dispBins: dispBins,
+        dispSkus: parsedDispSkus,
+        allSkus: Array.isArray(r[9]) ? r[9] : []
       };
+    }).sort((a, b) => {
+      const cmpMc2 = a.mc2.localeCompare(b.mc2);
+      if (cmpMc2 !== 0) return cmpMc2;
+      const cmpMc3 = a.mc3.localeCompare(b.mc3);
+      if (cmpMc3 !== 0) return cmpMc3;
+      return a.title.localeCompare(b.title);
     });
+
+    renderCategoryChips();
+    applyFilters();
   }
 
-  function selectZone(z) {
-    activeZone = z;
-    document.getElementById("zoneAll").className = "seg-btn" + (z === "all" ? " active" : "");
-    document.getElementById("zoneReg").className = "seg-btn" + (z === "reg" ? " active" : "");
-    document.getElementById("zoneDisc").className = "seg-btn" + (z === "disc" ? " active-purple" : "");
-    renderChips();
-    renderList();
+  function getZonePool() {
+    if (activeZone === "REG_DISP") return nhList.filter(x => x.regDispQty > 0);
+    if (activeZone === "DISC_05") return nhList.filter(x => x.discBinQty > 0);
+    if (activeZone === "ALL_DISP") return nhList.filter(x => x.dispQty > 0);
+    return nhList;
   }
 
-  function toggleOnlyStock() {
-    onlyInStock = !onlyInStock;
-    const btn = document.getElementById("onlyStockBtn");
-    btn.classList.toggle("orange", onlyInStock);
-    btn.textContent = onlyInStock ? "Ada Stok" : "Semua Stok";
-    renderChips();
-    renderList();
-  }
+  function renderCategoryChips() {
+    const pool = getZonePool();
 
-  function getZoneFiltered() {
-    return rawList.filter(item => {
-      if (onlyInStock && item.totalQty <= 0) return false;
-      if (activeZone === "reg") return item.hasRegBin;
-      if (activeZone === "disc") return item.hasDiscBin;
-      return true;
-    });
-  }
-
-  function renderChips() {
-    const pool = getZoneFiltered();
-    const mc2List = ["SEMUA", ...new Set(pool.map(x => x.mc2).filter(Boolean))]
+    const mc2s = ["SEMUA", ...new Set(pool.map(g => g.mc2).filter(c => c && c !== "-"))]
       .sort((a, b) => a === "SEMUA" ? -1 : (b === "SEMUA" ? 1 : a.localeCompare(b)));
-
-    if (!mc2List.includes(activeMc2)) activeMc2 = "SEMUA";
-    mc2Bar.innerHTML = mc2List.map(c =>
-      `<button type="button" class="chip-pill ${c === activeMc2 ? 'active' : ''}" onclick="selectMc2('${c}')">${c}</button>`
+    if (!mc2s.includes(activeMc2)) activeMc2 = "SEMUA";
+    mc2Bar.innerHTML = mc2s.map(c =>
+      `<button class="chip-pill ${c === activeMc2 ? 'active' : ''}" onclick="selectMc2('${c}')">${c}</button>`
     ).join("");
 
-    const mc3Pool = activeMc2 === "SEMUA" ? pool : pool.filter(x => x.mc2 === activeMc2);
-    const mc3List = ["SEMUA", ...new Set(mc3Pool.map(x => x.mc3).filter(Boolean))]
+    const poolMc3 = activeMc2 === "SEMUA" ? pool : pool.filter(g => g.mc2 === activeMc2);
+    const mc3s = ["SEMUA", ...new Set(poolMc3.map(g => g.mc3).filter(c => c && c !== "-"))]
       .sort((a, b) => a === "SEMUA" ? -1 : (b === "SEMUA" ? 1 : a.localeCompare(b)));
-
-    if (!mc3List.includes(activeMc3)) activeMc3 = "SEMUA";
-    mc3Bar.innerHTML = mc3List.map(c =>
-      `<button type="button" class="chip-pill ${c === activeMc3 ? 'active' : ''}" onclick="selectMc3('${c}')">${c}</button>`
+    if (!mc3s.includes(activeMc3)) activeMc3 = "SEMUA";
+    mc3Bar.innerHTML = mc3s.map(c =>
+      `<button class="chip-pill ${c === activeMc3 ? 'active' : ''}" onclick="selectMc3('${c}')">${c}</button>`
     ).join("");
   }
 
-  function selectMc2(val) { activeMc2 = val; activeMc3 = "SEMUA"; renderChips(); renderList(); }
-  function selectMc3(val) { activeMc3 = val; renderChips(); renderList(); }
-
-  function clearSearch() {
-    searchInput.value = "";
-    clearBtn.style.display = "none";
-    renderList();
-    searchInput.focus();
+  function selectZone(zone) {
+    activeZone = zone;
+    document.getElementById("zAllDisp").className = "seg-btn" + (zone === "ALL_DISP" ? " active" : "");
+    document.getElementById("zRegDisp").className = "seg-btn" + (zone === "REG_DISP" ? " active" : "");
+    document.getElementById("zDisc05").className = "seg-btn" + (zone === "DISC_05" ? " active-purple" : "");
+    document.getElementById("zAllStock").className = "seg-btn" + (zone === "ALL_STOCK" ? " active" : "");
+    renderCategoryChips();
+    applyFilters();
   }
 
-  function getFilteredItems() {
-    const q = searchInput.value.trim().toUpperCase();
-    clearBtn.style.display = q ? "inline-block" : "none";
-
-    return getZoneFiltered().filter(item => {
-      if (activeMc2 !== "SEMUA" && item.mc2 !== activeMc2) return false;
-      if (activeMc3 !== "SEMUA" && item.mc3 !== activeMc3) return false;
-      if (!q) return true;
-      return item.generic.includes(q)
-        || item.title.includes(q)
-        || item.mc2.includes(q)
-        || item.mc3.includes(q)
-        || item.dispBins.some(b => String(b).toUpperCase().includes(q))
-        || item.skus.some(s => s.includes(q));
-    });
-  }
-
-  function renderList() {
-    const totalRegAll = rawList.reduce((acc, x) => acc + x.regDispQty, 0);
-    const totalDiscAll = rawList.reduce((acc, x) => acc + x.discBinQty, 0);
-    zoneSummary.textContent = `Display Reguler: ${totalRegAll.toLocaleString("id-ID")} pcs • Rak Diskon: ${totalDiscAll.toLocaleString("id-ID")} pcs`;
-
-    const items = getFilteredItems();
-    countBadge.textContent = `${items.length} Generic`;
-
-    if (items.length === 0) {
-      listContainer.innerHTML = "";
-      emptyState.style.display = "block";
-      return;
-    }
-
-    emptyState.style.display = "none";
-
-    const byMc3 = new Map();
-    items.forEach(it => {
-      if (!byMc3.has(it.mc3)) byMc3.set(it.mc3, []);
-      byMc3.get(it.mc3).push(it);
-    });
-
-    let idx = 0;
-    let html = "";
-
-    byMc3.forEach((group, mc3Name) => {
-      const cards = group.map(it => {
-        idx++;
-        const diff = it.newPrice - it.oldPrice;
-        const pct = it.oldPrice > 0 ? Math.round((Math.abs(diff) / it.oldPrice) * 100) : 0;
-        const badgeTxt = diff >= 0 ? `📈 +${formatRp(diff)} (${pct}%)` : `📉 -${formatRp(Math.abs(diff))}`;
-        const stockTxt = it.dispQty > 0 ? `Disp: ${it.dispQty} • Whs: ${it.whsQty}` : (it.whsQty > 0 ? `Gudang: ${it.whsQty} pcs` : "Stok 0");
-
-        return `
-          <div class="nh-card">
-            <div>
-              <div class="nh-top">
-                <span class="nh-gen">#${idx} • ${it.generic}</span>
-                <span class="nh-delta ${diff < 0 ? 'down' : ''}">${badgeTxt}</span>
-              </div>
-              <h3 class="nh-title">${it.title}</h3>
-              ${it.dispBins.length > 0 ? `<div class="nh-bins">📍 ${it.dispBins.join(", ")}</div>` : ""}
-              <div class="nh-prices">
-                ${it.oldPrice > 0 && it.oldPrice !== it.newPrice ? `<span class="nh-old">${formatRp(it.oldPrice)}</span>` : ""}
-                <span class="nh-new">${formatRp(it.newPrice)}</span>
-              </div>
-            </div>
-            <div class="nh-foot">
-              <span>${it.mc2}</span>
-              <span class="qty-pill ${it.totalQty > 0 ? '' : 'empty'}">${stockTxt}</span>
-            </div>
-          </div>`;
-      }).join("");
-
-      html += `
-        <section class="sec-group">
-          <div class="sec-head">
-            <h2>${mc3Name}</h2>
-            <span>${group.length} Generic</span>
-          </div>
-          <div class="grid-3">${cards}</div>
-        </section>`;
-    });
-
-    listContainer.innerHTML = html;
-  }
-
-  function printA4Sheet() {
-    const items = getFilteredItems().slice().sort((a, b) => {
-      const binA = a.dispBins[0] || "ZZZ";
-      const binB = b.dispBins[0] || "ZZZ";
-      const cmpBin = binA.localeCompare(binB, undefined, { numeric: true });
-      if (cmpBin !== 0) return cmpBin;
-      return a.generic.localeCompare(b.generic);
-    });
-
-    const rowsHtml = items.map((it, i) => `
-      <tr>
-        <td>${i + 1}</td>
-        <td><strong>${it.dispBins.join(", ") || "Gudang"}</strong></td>
-        <td><strong>${it.generic}</strong><br><small>${it.mc3}</small></td>
-        <td>${it.title}</td>
-        <td>${formatRp(it.oldPrice)}</td>
-        <td><strong>${formatRp(it.newPrice)}</strong></td>
-        <td>${it.dispQty} / ${it.whsQty}</td>
-      </tr>`).join("");
-
-    document.getElementById("printSheet").innerHTML = `
-      <div class="ps-head">
-        <strong>CHECKLIST REVISI HARGA (SORTIR BIN & ARTIKEL) • EIGER SUMATERA</strong>
-        <span>Total: ${items.length} Generic • ${new Date().toLocaleDateString("id-ID")}</span>
-      </div>
-      <table class="ps-tbl">
-        <thead>
-          <tr>
-            <th>No</th>
-            <th>Bin Display</th>
-            <th>Generic / MC3</th>
-            <th>Nama Artikel</th>
-            <th>Harga Lama</th>
-            <th>Harga Baru</th>
-            <th>Disp/Whs</th>
-          </tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>`;
-
-    window.print();
-  }
+  function selectMc2(mc2) { activeMc2 = mc2; activeMc3 = "SEMUA"; renderCategoryChips(); applyFilters(); }
+  function selectMc3(mc3) { activeMc3 = mc3; renderCategoryChips(); applyFilters(); }
 
   function loadCache() {
     try {
       const raw = localStorage.getItem(CACHE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.data)) {
-          rawList = normalizeRows(parsed.data);
-          renderChips();
-          renderList();
+        if (parsed && Array.isArray(parsed.data) && parsed.data.length > 0) {
+          parseRows(parsed.data);
           syncBtn.textContent = parsed.updatedAt || "Siap";
           return true;
         }
@@ -580,16 +572,14 @@
   }
 
   async function syncNaikHarga(manual = false) {
-    if (manual || rawList.length === 0) syncBtn.textContent = "Syncing...";
+    if (manual || nhList.length === 0) syncBtn.textContent = "Syncing...";
     try {
       const ref = manual ? "&refresh=1" : "";
       const res = await fetch(`${API_URL}?mode=naikharga${ref}`);
       const json = await res.json();
       if (json.status === "success" && Array.isArray(json.data)) {
         try { localStorage.setItem(CACHE_KEY, JSON.stringify({ updatedAt: json.updatedAt, data: json.data })); } catch (e) {}
-        rawList = normalizeRows(json.data);
-        renderChips();
-        renderList();
+        parseRows(json.data);
         syncBtn.textContent = json.updatedAt || "Synced";
       }
     } catch (err) {
@@ -600,7 +590,290 @@
   loadCache();
   syncNaikHarga(false);
 
-  searchInput.addEventListener("input", renderList);
+  searchInput.addEventListener("input", () => applyFilters());
+  searchInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); applyFilters(); searchInput.select(); }
+  });
+
+  function buildPrintTableHtml(groupedMap, qFilter) {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })
+      + " • " + now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+
+    const zoneLabelMap = {
+      ALL_DISP: "Semua Display (Reguler + Rak Disc SX-05-00-00)",
+      REG_DISP: "Khusus Display Reguler (Non SX-05-00-00)",
+      DISC_05: "Khusus Rak Discount (SX-05-00-00)",
+      ALL_STOCK: "Semua Stok (Display + Gudang)"
+    };
+
+    let rowsHtml = "";
+    let totalSkuRows = 0;
+    let totalDispPcs = 0;
+
+    groupedMap.forEach((items, groupKey) => {
+      const catSkuRows = [];
+
+      items.forEach(item => {
+        const diff = item.newPrice - item.oldPrice;
+        const diffText = diff >= 0 ? `+${formatNum(diff)}` : formatNum(diff);
+
+        if (item.dispSkus.length > 0) {
+          item.dispSkus.forEach(s => {
+            let targetBins = s.allBinsStr;
+            let targetQty = s.totalDisp;
+            let isDiscZoneRow = s.discQty > 0 && s.regQty === 0;
+
+            if (activeZone === "REG_DISP") {
+              if (s.regQty <= 0) return;
+              targetBins = s.regBinsStr;
+              targetQty = s.regQty;
+              isDiscZoneRow = false;
+            } else if (activeZone === "DISC_05") {
+              if (s.discQty <= 0) return;
+              targetBins = s.discBinsStr;
+              targetQty = s.discQty;
+              isDiscZoneRow = true;
+            }
+
+            if (qFilter && !item.generic.includes(qFilter) && !item.title.includes(qFilter) && !item.mc2.includes(qFilter) && !item.mc3.includes(qFilter)) {
+              if (!s.sku.includes(qFilter) && !s.variant.includes(qFilter) && !targetBins.includes(qFilter)) {
+                return;
+              }
+            }
+
+            catSkuRows.push({
+              sku: s.sku,
+              name: `${item.title} (${s.variant})`,
+              bins: targetBins || "-",
+              sortBinKey: !targetBins || targetBins === "-" ? "ZZZ" : targetBins,
+              disp: targetQty,
+              isDiscTag: isDiscZoneRow || (activeZone === "ALL_DISP" && s.discQty > 0),
+              oldPrice: item.oldPrice,
+              newPrice: item.newPrice,
+              diffText: diffText
+            });
+          });
+        } else if (activeZone === "ALL_STOCK" && item.allSkus.length > 0) {
+          item.allSkus.forEach(skuCode => {
+            const cleanSku = String(skuCode || "").trim().toUpperCase();
+            if (qFilter && !item.generic.includes(qFilter) && !item.title.includes(qFilter) && !cleanSku.includes(qFilter)) {
+              return;
+            }
+            catSkuRows.push({
+              sku: cleanSku,
+              name: `${item.title} (Stok Gudang: ${item.whsQty} pcs)`,
+              bins: "GUDANG",
+              sortBinKey: "ZZZ_GUDANG",
+              disp: 0,
+              isDiscTag: false,
+              oldPrice: item.oldPrice,
+              newPrice: item.newPrice,
+              diffText: diffText
+            });
+          });
+        }
+      });
+
+      if (catSkuRows.length === 0) return;
+
+      catSkuRows.sort((a, b) => {
+        const cmpBin = a.sortBinKey.localeCompare(b.sortBinKey, undefined, { numeric: true });
+        if (cmpBin !== 0) return cmpBin;
+        return a.sku.localeCompare(b.sku, undefined, { numeric: true });
+      });
+
+      const catDispTotal = catSkuRows.reduce((acc, r) => acc + r.disp, 0);
+      totalDispPcs += catDispTotal;
+
+      rowsHtml += `
+        <tr class="p-cat-row">
+          <td colspan="8">${groupKey} — ${catSkuRows.length} SKU (${catDispTotal} pcs)</td>
+        </tr>`;
+
+      catSkuRows.forEach(r => {
+        totalSkuRows++;
+        const discBadge = r.isDiscTag ? `<span class="disc-tag-print">DISC -05</span>` : "";
+        rowsHtml += `
+          <tr class="item-row">
+            <td class="ctr"><span class="chk-sq"></span></td>
+            <td class="ctr">${totalSkuRows}</td>
+            <td class="mono"><strong>${r.sku}</strong></td>
+            <td><strong>${r.name}</strong>${discBadge}</td>
+            <td class="mono">${r.bins}</td>
+            <td class="ctr"><strong>${r.disp}</strong></td>
+            <td class="num old-strike">${formatNum(r.oldPrice)}</td>
+            <td class="num new-bold">${formatNum(r.newPrice)} <span style="font-weight:600; font-size:6.7pt;">(${r.diffText})</span></td>
+          </tr>`;
+      });
+    });
+
+    printSheetArea.innerHTML = `
+      <div class="p-doc-header">
+        <div>
+          <h1>CHECKLIST NAIK HARGA PER SKU (GANTI HANGTAG)</h1>
+          <p>Zona: <strong>${zoneLabelMap[activeZone]}</strong> • MC 2: <strong>${activeMc2}</strong> • MC 3: <strong>${activeMc3}</strong></p>
+        </div>
+        <div class="p-doc-meta">
+          <div>Cetak: ${dateStr}</div>
+          <div>Total: ${totalSkuRows} SKU • ${totalDispPcs} pcs</div>
+        </div>
+      </div>
+
+      <table class="p-table">
+        <thead>
+          <tr>
+            <th class="ctr" style="width:22px;">✓</th>
+            <th class="ctr" style="width:24px;">No</th>
+            <th style="width:88px;">SKU / Article</th>
+            <th>Nama Artikel & Varian</th>
+            <th style="width:98px;">Lokasi Bin</th>
+            <th class="ctr" style="width:32px;">Qty</th>
+            <th class="num" style="width:60px;">Hrg Lama</th>
+            <th class="num" style="width:94px;">Hrg Baru (Selisih)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function triggerPrintA4() {
+    window.print();
+  }
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toUpperCase();
+    const pool = getZonePool();
+
+    const filtered = pool.filter(item => {
+      if (activeMc2 !== "SEMUA" && item.mc2 !== activeMc2) return false;
+      if (activeMc3 !== "SEMUA" && item.mc3 !== activeMc3) return false;
+      if (!q) return true;
+      return item.generic.includes(q)
+        || item.title.includes(q)
+        || item.mc2.includes(q)
+        || item.mc3.includes(q)
+        || item.dispBins.some(b => b.includes(q))
+        || item.allSkus.some(s => s.includes(q));
+    });
+
+    const totalReg = filtered.reduce((acc, x) => acc + x.regDispQty, 0);
+    const totalDisc05 = filtered.reduce((acc, x) => acc + x.discBinQty, 0);
+    itemCount.textContent = `${filtered.length} Generic`;
+    zoneSummaryText.textContent = `Display Reguler: ${totalReg} pcs • Rak Disc (-05): ${totalDisc05} pcs`;
+
+    if (filtered.length === 0) {
+      sectionsContainer.innerHTML = "";
+      printSheetArea.innerHTML = "";
+      emptyState.innerHTML = q
+        ? `Tidak ditemukan data naik harga untuk "<strong>${q}</strong>" pada filter ini.`
+        : "Tidak ada artikel naik harga pada zona rak / kategori MC 3 yang dipilih.";
+      emptyState.style.display = "block";
+      return;
+    }
+
+    emptyState.style.display = "none";
+
+    const groupedMap = new Map();
+    filtered.forEach(item => {
+      const key = `${item.mc2} • ${item.mc3}`;
+      if (!groupedMap.has(key)) groupedMap.set(key, []);
+      groupedMap.get(key).push(item);
+    });
+
+    let counter = 0;
+    let html = "";
+
+    groupedMap.forEach((items, groupKey) => {
+      const cardsHtml = items.map(item => {
+        counter++;
+        const diff = item.newPrice - item.oldPrice;
+        const diffText = diff >= 0 ? `+${formatRp(diff)}` : formatRp(diff);
+
+        const regSkus = item.dispSkus.filter(s => s.regQty > 0);
+        const discSkus = item.dispSkus.filter(s => s.discQty > 0);
+
+        const regHtml = (regSkus.length > 0 && activeZone !== "DISC_05") ? `
+          <div class="zone-box zone-reg">
+            <div class="zone-title">
+              <span>Display Reguler</span>
+              <span>${item.regDispQty} pcs</span>
+            </div>
+            <div class="sku-list">
+              ${regSkus.map(s => `
+                <div class="sku-row">
+                  <span><span class="sku-code">${s.sku}</span> • ${s.variant}</span>
+                  <strong>${s.regQty} pcs (${s.regBinsStr})</strong>
+                </div>`).join("")}
+            </div>
+          </div>` : "";
+
+        const discHtml = (discSkus.length > 0 && activeZone !== "REG_DISP") ? `
+          <div class="zone-box zone-disc">
+            <div class="zone-title">
+              <span>Rak Discount (SX-05-00-00)</span>
+              <span>${item.discBinQty} pcs</span>
+            </div>
+            <div class="sku-list">
+              ${discSkus.map(s => `
+                <div class="sku-row">
+                  <span><span class="sku-code">${s.sku}</span> • ${s.variant}</span>
+                  <strong>${s.discQty} pcs (${s.discBinsStr})</strong>
+                </div>`).join("")}
+            </div>
+          </div>` : "";
+
+        return `
+          <div class="apple-card">
+            <div class="nh-body">
+              <div class="nh-top">
+                <span class="gen-code">#${counter} • ${item.generic}</span>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <span class="mc3-tag">${item.mc3}</span>
+                  <span class="status-tag">${diffText}</span>
+                </div>
+              </div>
+              <h3 class="nh-title">${item.title}</h3>
+
+              <div class="price-strip">
+                <div>
+                  <span class="p-lbl">Harga Lama</span>
+                  <span class="p-old">${formatRp(item.oldPrice)}</span>
+                </div>
+                <div style="text-align:right;">
+                  <span class="p-lbl">Harga Baru</span>
+                  <span class="p-new">${formatRp(item.newPrice)}</span>
+                </div>
+              </div>
+
+              ${regHtml}
+              ${discHtml}
+
+              <div class="nh-foot">
+                <span>Disp Reg: ${item.regDispQty} pcs</span>
+                <span>Rak Disc (-05): ${item.discBinQty} pcs</span>
+                <span>Gudang: ${item.whsQty} pcs</span>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+
+      html += `
+        <section class="sec-group">
+          <div class="sec-head">
+            <h2>${groupKey}</h2>
+            <span>${items.length} Generic</span>
+          </div>
+          <div class="grid-2">${cardsHtml}</div>
+        </section>`;
+    });
+
+    sectionsContainer.innerHTML = html;
+    buildPrintTableHtml(groupedMap, q);
+  }
 </script>
 </body>
 </html>
