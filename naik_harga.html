@@ -195,7 +195,6 @@
       padding: 44px 20px; text-align: center; color: var(--text-secondary); font-size: 14px; display: none; margin-top: 14px;
     }
 
-    /* ================= PRINT A4 COMPACT ================= */
     .print-sheet { display: none; }
     @media print {
       body { background: #fff !important; color: #000 !important; display: block !important; }
@@ -211,7 +210,7 @@
 <body>
 
 <div class="mobile-bar">
-  <button class="btn-burger" onclick="toggleMobileSidebar()">☰ Menu</button>
+  <button class="btn-burger" type="button" onclick="toggleMobileSidebar()">☰ Menu</button>
   <span class="brand-logo"><span class="brand-dot"></span>Eigerindo<sup>MPI</sup></span>
   <span style="width:44px;"></span>
 </div>
@@ -220,11 +219,11 @@
 <aside id="sidebar" class="sidebar">
   <div class="sb-top">
     <a href="index.html" class="brand-logo"><span class="brand-dot"></span>Eigerindo<sup>MPI</sup></a>
-    <button class="btn-collapse" id="collapseBtn" onclick="toggleSidebar()">←</button>
+    <button class="btn-collapse" type="button" id="collapseBtn" onclick="toggleSidebar()">←</button>
   </div>
   <nav class="sb-nav">
     <div>
-      <button class="nav-parent open" onclick="toggleDropdown('dd-promo', this)">
+      <button class="nav-parent open" type="button" onclick="toggleDropdown('dd-promo', this)">
         <span class="nav-left">
           <svg class="nav-icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
           <span class="nav-label">Cek Promo & Harga</span>
@@ -239,7 +238,7 @@
       </div>
     </div>
     <div>
-      <button class="nav-parent" onclick="toggleDropdown('dd-inv', this)">
+      <button class="nav-parent" type="button" onclick="toggleDropdown('dd-inv', this)">
         <span class="nav-left">
           <svg class="nav-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
           <span class="nav-label">Inventory & Bin</span>
@@ -261,25 +260,25 @@
       <span id="countBadge" class="topbar-badge">0 Generic</span>
     </div>
     <div class="topbar-actions">
-      <button class="pill-btn orange" onclick="printA4Sheet()">Print A4</button>
-      <button id="themeBtn" class="pill-btn" onclick="toggleTheme()">Dark</button>
-      <button id="syncBtn" class="pill-btn primary" onclick="syncNaikHarga(true)">Sync</button>
+      <button type="button" class="pill-btn orange" onclick="printA4Sheet()">Print A4</button>
+      <button id="themeBtn" type="button" class="pill-btn" onclick="toggleTheme()">Dark</button>
+      <button id="syncBtn" type="button" class="pill-btn primary" onclick="syncNaikHarga(true)">Sync</button>
     </div>
   </header>
 
   <main class="workspace">
     <div class="search-stage">
       <input type="text" id="searchInput" class="spotlight-input" placeholder="Scan barcode atau ketik Generic, SKU, Bin (SA..SH), MC 2, atau MC 3..." autocomplete="off" spellcheck="false">
-      <button id="clearBtn" class="pill-btn" style="display:none;" onclick="clearSearch()">Reset</button>
+      <button id="clearBtn" type="button" class="pill-btn" style="display:none;" onclick="clearSearch()">Reset</button>
     </div>
 
     <div class="mode-bar">
       <div class="segmented-pill">
-  <button id="zoneAll" class="seg-btn" onclick="selectZone('all')">Semua Daftar</button>
-  <button id="zoneReg" class="seg-btn" onclick="selectZone('reg')">Display Reguler</button>
-  <button id="zoneDisc" class="seg-btn" onclick="selectZone('disc')">Rak Discount (SX-05-00-00)</button>
-  <button id="zoneStock" class="seg-btn active" onclick="selectZone('stock')">Ada Stok (+Gudang)</button>
-</div>
+        <button id="zoneAll" type="button" class="seg-btn" onclick="selectZone('all')">Semua Daftar</button>
+        <button id="zoneReg" type="button" class="seg-btn" onclick="selectZone('reg')">Display Reguler</button>
+        <button id="zoneDisc" type="button" class="seg-btn" onclick="selectZone('disc')">Rak Discount (SX-05-00-00)</button>
+        <button id="zoneStock" type="button" class="seg-btn active" onclick="selectZone('stock')">Ada Stok (+Gudang)</button>
+      </div>
       <span id="zoneSummary" style="font-size:12px; font-weight:700; color:var(--text-secondary);">Display Reguler: 0 pcs • Rak Disc (-05): 0 pcs</span>
     </div>
 
@@ -313,8 +312,8 @@
   function toggleSidebar() { const collapsed = document.getElementById("sidebar").classList.toggle("collapsed"); document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←"; }
   function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
 
-  const API_URL = "https://script.google.com/macros/s/AKfycbyRI2d0CA5tq-TuZooW_y-qSvpgfKszfo4tq8eOaZMpymgCjuTdU9WdAftWXYrobPDL/exec";
-  const CACHE_KEY = "EIGER_CEK_SATUAN_V33"";
+  const API_URL = "https://script.google.com/macros/s/AKfycbzHNxWkAuNfgJKR1dlSHKEyB_4C88kfULZFr7svrwTkLBM9s2mJJl7NtN-uTb2RtwLK/exec";
+  const CACHE_KEY = "EIGER_NAIK_HARGA_V33";
 
   let rawList = [];
   let activeZone = "stock"; // Default: Ada Stok (+Gudang)
@@ -350,7 +349,6 @@
       const regDispQty = Number(r[11]) || 0;
       const discBinQty = Number(r[12]) || 0;
 
-      // Fallback hitungan zona dari dispBins jika r[11]/r[12] kosong
       let calcReg = regDispQty;
       let calcDisc = discBinQty;
       if (calcReg === 0 && calcDisc === 0 && dispBins.length > 0) {
@@ -397,7 +395,7 @@
 
     if (!mc2List.includes(activeMc2)) activeMc2 = "SEMUA";
     mc2Bar.innerHTML = mc2List.map(c =>
-      `<button class="chip-pill ${c === activeMc2 ? 'active' : ''}" onclick="selectMc2('${c}')">${c}</button>`
+      `<button type="button" class="chip-pill ${c === activeMc2 ? 'active' : ''}" onclick="selectMc2('${c}')">${c}</button>`
     ).join("");
 
     const mc3Pool = activeMc2 === "SEMUA" ? pool : pool.filter(x => x.mc2 === activeMc2);
@@ -406,7 +404,7 @@
 
     if (!mc3List.includes(activeMc3)) activeMc3 = "SEMUA";
     mc3Bar.innerHTML = mc3List.map(c =>
-      `<button class="chip-pill ${c === activeMc3 ? 'active' : ''}" onclick="selectMc3('${c}')">${c}</button>`
+      `<button type="button" class="chip-pill ${c === activeMc3 ? 'active' : ''}" onclick="selectMc3('${c}')">${c}</button>`
     ).join("");
   }
 
