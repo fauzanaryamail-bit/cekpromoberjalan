@@ -124,7 +124,7 @@
     .topbar-title h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
     .topbar-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--bg-pill); color: var(--text-tertiary); white-space: nowrap; }
     .topbar-actions { display: flex; align-items: center; gap: 8px; }
-    .pill-btn { border: none; background: var(--bg-pill); color: var(--text-primary); font-size: 12.5px; font-weight: 600; padding: 7px 13px; border-radius: var(--radius-pill); cursor: pointer; white-space: nowrap; }
+    .pill-btn { border: none; background: var(--bg-pill); color: var(--text-primary); font-size: 12.5px; font-weight: 600; padding: 7px 13px; border-radius: var(--radius-pill); cursor: pointer; white-space: nowrap; transition: 0.15s ease; }
     .pill-btn.primary { background: var(--accent); color: #fff; }
     .pill-btn.orange { background: var(--eiger-orange); color: #fff; }
 
@@ -222,7 +222,7 @@
 <body>
 
 <div class="mobile-bar">
-  <button class="btn-burger" onclick="toggleMobileSidebar()">☰ Menu</button>
+  <button class="btn-burger" type="button" onclick="toggleMobileSidebar()">☰ Menu</button>
   <span class="brand-logo"><span class="brand-dot"></span>Eigerindo<sup>MPI</sup></span>
   <span style="width:44px;"></span>
 </div>
@@ -231,11 +231,11 @@
 <aside id="sidebar" class="sidebar">
   <div class="sb-top">
     <a href="index.html" class="brand-logo"><span class="brand-dot"></span>Eigerindo<sup>MPI</sup></a>
-    <button class="btn-collapse" id="collapseBtn" onclick="toggleSidebar()">←</button>
+    <button class="btn-collapse" type="button" id="collapseBtn" onclick="toggleSidebar()">←</button>
   </div>
   <nav class="sb-nav">
     <div>
-      <button class="nav-parent open" onclick="toggleDropdown('dd-promo', this)">
+      <button class="nav-parent open" type="button" onclick="toggleDropdown('dd-promo', this)">
         <span class="nav-left">
           <svg class="nav-icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
           <span class="nav-label">Cek Promo & Harga</span>
@@ -250,7 +250,7 @@
       </div>
     </div>
     <div>
-      <button class="nav-parent" onclick="toggleDropdown('dd-inv', this)">
+      <button class="nav-parent" type="button" onclick="toggleDropdown('dd-inv', this)">
         <span class="nav-left">
           <svg class="nav-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
           <span class="nav-label">Inventory & Bin</span>
@@ -272,22 +272,22 @@
       <span id="itemCount" class="topbar-badge">0 Generic</span>
     </div>
     <div class="topbar-actions">
-      <button id="themeBtn" class="pill-btn" onclick="toggleTheme()">Dark</button>
-      <button id="syncBtn" class="pill-btn primary" onclick="syncAllData(true)">Sync</button>
+      <button id="themeBtn" type="button" class="pill-btn" onclick="toggleTheme()">Dark</button>
+      <button id="syncBtn" type="button" class="pill-btn primary" onclick="syncAllData(true)">Sync</button>
     </div>
   </header>
 
   <main class="workspace">
     <div class="search-stage">
       <input type="text" id="searchInput" class="spotlight-input" placeholder="Scan barcode / ketik Generic, SKU, atau nama artikel..." readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" spellcheck="false">
-      <button id="clearBtn" class="pill-btn" style="display:none;" onclick="clearSearch()">Reset</button>
-      <button id="onlyStockBtn" class="pill-btn" onclick="toggleOnlyStock()">Semua Stok</button>
+      <button id="clearBtn" type="button" class="pill-btn" style="display:none;" onclick="clearSearch()">Reset</button>
+      <button id="onlyStockBtn" type="button" class="pill-btn orange" onclick="toggleOnlyStock()">Ada Stok</button>
     </div>
 
     <div class="mode-bar">
       <div class="segmented-pill">
-        <button id="tabActive" class="seg-btn active" onclick="selectCatalogTab('active')">Promo Aktif</button>
-        <button id="tabExPromo" class="seg-btn" onclick="selectCatalogTab('expromo')">Ex-Promo Des (Balik Normal)</button>
+        <button id="tabActive" type="button" class="seg-btn active" onclick="selectCatalogTab('active')">Promo Aktif</button>
+        <button id="tabExPromo" type="button" class="seg-btn" onclick="selectCatalogTab('expromo')">Ex-Promo Des (Balik Normal)</button>
       </div>
       <span id="summaryPill" style="font-size:12px; font-weight:700; color:var(--text-secondary);">0 Generic • 0 pcs</span>
     </div>
@@ -296,7 +296,7 @@
     <div id="mc3Bar" class="chips-scroll"></div>
 
     <div id="infoBanner" class="info-banner">
-      <span><strong>Katalog Artikel Diskon per MC 3:</strong> Menampilkan artikel promo yang sedang berjalan saat ini dari Rekap Aktif. Klik kartu untuk melihat rincian harga before/after.</span>
+      <span><strong>Katalog Artikel Diskon per MC 3:</strong> Menampilkan artikel promo yang memiliki stok di toko (klik <strong>Ada Stok</strong> untuk tampilkan semua katalog).</span>
     </div>
 
     <div id="emptyState" class="empty-box"></div>
@@ -321,15 +321,15 @@
   function toggleSidebar() { const collapsed = document.getElementById("sidebar").classList.toggle("collapsed"); document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←"; }
   function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
 
-  const API_URL = "https://script.google.com/macros/s/AKfycbzwFGMEQEyXOlqOSPTCbAb9pCC6qml6NIp95GDO39TYpuJf90HqxQV3NvYpCfLKCjeP/exec";
-  const CACHE_KEY = "EIGER_BATCH_MASTER_V29";
+  const API_URL = "https://script.google.com/macros/s/AKfycbyRI2d0CA5tq-TuZooW_y-qSvpgfKszfo4tq8eOaZMpymgCjuTdU9WdAftWXYrobPDL/exec";
+  const CACHE_KEY = "EIGER_CEK_SATUAN_V30";
 
   let activePromoList = [];
   let exPromoList = [];
   let allMasterList = [];
   let currentTab = "active";
   let activeMc3 = "SEMUA";
-  let onlyInStock = false;
+  let onlyInStock = true;
 
   const searchInput = document.getElementById("searchInput");
   const clearBtn = document.getElementById("clearBtn");
@@ -343,6 +343,19 @@
   const syncBtn = document.getElementById("syncBtn");
 
   function formatRp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
+
+  function updateStockButtonUI() {
+    const btn = document.getElementById("onlyStockBtn");
+    if (!btn) return;
+    if (onlyInStock) {
+      btn.classList.add("orange");
+      btn.textContent = "Ada Stok";
+    } else {
+      btn.classList.remove("orange");
+      btn.textContent = "Semua Stok";
+    }
+  }
+  updateStockButtonUI();
 
   function normalizeList(rows) {
     if (!Array.isArray(rows)) return [];
@@ -358,13 +371,12 @@
 
       let altPrice = Number(r[6]) || (discPct > 0 ? Math.round(normalPrice * (1 - discPct / 100)) : normalPrice);
 
-      // Auto-hitung % diskon jika harga after < harga before
       if (discPct <= 0 && normalPrice > 0 && altPrice > 0 && altPrice < normalPrice) {
         discPct = Math.round(((normalPrice - altPrice) / normalPrice) * 100);
       }
 
       const skuCount = Number(r[7]) || 1;
-      const totalQty = Number(r[8]) || 0;
+      const totalQty = Number(String(r[8] || 0).replace(/[^\d.-]/g, "")) || 0;
       const skus = Array.isArray(r[9]) ? r[9].map(s => String(s).trim().toUpperCase()) : [generic];
       const dispBins = String(r[10] || "").trim();
       const dispQty = Number(r[11]) || 0;
@@ -393,7 +405,7 @@
 
     if (tab === "active") {
       infoBanner.className = "info-banner";
-      infoBanner.innerHTML = `<span><strong>Katalog Artikel Diskon per MC 3:</strong> Menampilkan artikel promo yang sedang berjalan saat ini dari Rekap Aktif. Klik kartu untuk melihat rincian harga before/after.</span>`;
+      infoBanner.innerHTML = `<span><strong>Katalog Artikel Diskon per MC 3:</strong> Menampilkan artikel promo yang memiliki stok di toko (klik <strong>Ada Stok</strong> untuk tampilkan semua katalog).</span>`;
     } else {
       infoBanner.className = "info-banner purple";
       infoBanner.innerHTML = `<span><strong>Ex-Promo Desember (Kembali Harga Normal):</strong> Artikel di bawah ini masuk daftar promo Desember, namun <strong>saat ini harga normal</strong>. Cabut POP diskon & tarik stok dari rak <code>SX-05-00-00</code>.</span>`;
@@ -415,7 +427,7 @@
 
     if (!mc3List.includes(activeMc3)) activeMc3 = "SEMUA";
     mc3Bar.innerHTML = mc3List.map(c =>
-      `<button class="chip-pill ${c === activeMc3 ? 'active' : ''}" onclick="selectMc3('${c}')">${c}</button>`
+      `<button type="button" class="chip-pill ${c === activeMc3 ? 'active' : ''}" onclick="selectMc3('${c}')">${c}</button>`
     ).join("");
   }
 
@@ -427,9 +439,7 @@
 
   function toggleOnlyStock() {
     onlyInStock = !onlyInStock;
-    const btn = document.getElementById("onlyStockBtn");
-    btn.classList.toggle("orange", onlyInStock);
-    btn.textContent = onlyInStock ? "Ada Stok" : "Semua Stok";
+    updateStockButtonUI();
     renderMc3Chips();
     renderCatalog();
   }
@@ -471,7 +481,7 @@
       scanResultWrap.innerHTML = `
         <div class="scan-card">
           <div class="scan-head">
-            <span class="scan-code">GENERIC: ${match.generic} • ${match.skuCount} SKU</span>
+            <span class="scan-code">GENERIC: ${match.generic} • ${match.skuCount} SKU • Stok: ${match.totalQty} pcs</span>
             <div class="scan-badges">
               <span class="badge-chip">${match.mc3}</span>
               <span class="badge-chip badge-disc">${badgeLabel}</span>
@@ -508,7 +518,7 @@
       scanResultWrap.innerHTML = `
         <div class="scan-card" style="border-left-color: #7e22ce;">
           <div class="scan-head">
-            <span class="scan-code">GENERIC: ${exMatch.generic} • ${exMatch.skuCount} SKU</span>
+            <span class="scan-code">GENERIC: ${exMatch.generic} • ${exMatch.skuCount} SKU • Stok: ${exMatch.totalQty} pcs</span>
             <div class="scan-badges">
               <span class="badge-chip">${exMatch.mc3}</span>
               <span class="badge-chip badge-expromo">${exBadge}</span>
@@ -590,8 +600,10 @@
     if (filtered.length === 0) {
       catalogContainer.innerHTML = "";
       emptyState.innerHTML = q
-        ? `Tidak ditemukan artikel untuk "<strong>${q}</strong>" pada tab ini.`
-        : "Belum ada data artikel pada kategori MC 3 ini.";
+        ? `Tidak ditemukan artikel untuk "<strong>${q}</strong>" pada filter ini.`
+        : (onlyInStock
+            ? `Tidak ada artikel dengan stok > 0 pada kategori ini. Klik tombol <strong>Ada Stok</strong> untuk melihat semua katalog.`
+            : "Belum ada data artikel pada kategori MC 3 ini.");
       emptyState.style.display = "block";
       return;
     }
