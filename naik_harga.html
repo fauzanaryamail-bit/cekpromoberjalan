@@ -36,7 +36,6 @@
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg-canvas); color: var(--text-primary); display: flex; min-height: 100vh; }
 
-    /* Sidebar selaras index.html & batch_scan.html */
     .sidebar {
       width: 248px; background: var(--sidebar-bg); border-right: 1px solid var(--sidebar-border);
       display: flex; flex-direction: column; flex-shrink: 0; transition: 0.22s ease; z-index: 60;
@@ -189,8 +188,8 @@
   <div id="printSheet" class="print-sheet"></div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxt7Yi0sEzSM-IyPAUiYM9rQOA8b25ZAXTCuDYT6-cuYCucDiVzdhA118f68w6syt4/exec";
-    const CACHE_KEY = "EIGER_NAIK_HARGA_CLEAN_V1";
+    const API_URL = "https://script.google.com/macros/s/AKfycbwIEy3ArxoY6qd4skiD9sUJLMqUB1CGzz3gzkOvqSNUFa5T9vo936b551Qf8C07d_AG/exec";
+    const CACHE_KEY = "EIGER_NAIK_HARGA_DISP_V2";
 
     let items = [];
     let activeMc2 = "SEMUA";
@@ -198,6 +197,12 @@
     let dispOnly = true;
 
     const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+    const isDisplayBinCode = code => {
+      const c = String(code || "").trim().toUpperCase().replace(/\s+/g, "");
+      if (!c || /^W[A-Z0-9]-/i.test(c) || /^WD/i.test(c)) return false;
+      return /^S[A-H]-[A-Z0-9-]+$/i.test(c);
+    };
 
     function applyTheme() {
       const saved = localStorage.getItem("EIGER_UI_THEME") || "dark";
@@ -226,8 +231,52 @@
       render();
     }
 
+    function sanitizeDisplayItem(it) {
+      const dispSkus = (it.dispSkus || [])
+        .map(s => {
+          const [sku, color, size, qty, binStr] = s;
+          const validBins = String(binStr || "")
+            .split(",")
+            .map(b => b.trim())
+            .filter(b => isDisplayBinCode(b.replace(/\(.*\)$/, "")));
+          const q = validBins.length ? (Number(qty) || 0) : 0;
+          return [sku, color, size, q, validBins.join(", ")];
+        })
+        .filter(s => s[3] > 0 || s[4]);
+
+      const binMap = {};
+      dispSkus.forEach(s => {
+        String(s[4] || "")
+          .split(",")
+          .map(x => x.trim())
+          .filter(Boolean)
+          .forEach(b => {
+            binMap[b] = (binMap[b] || 0) + (Number(s[3]) || 0);
+          });
+      });
+
+      (it.dispBins || []).forEach(raw => {
+        const m = String(raw || "").trim().toUpperCase().match(/^([A-Z0-9-]+)\s*\((\d+)\)$/);
+        const code = m ? m[1] : String(raw || "").trim().toUpperCase();
+        const q = m ? Number(m[2]) : 0;
+        if (isDisplayBinCode(code) && !binMap[code]) {
+          binMap[code] = q;
+        }
+      });
+
+      const dispBins = Object.keys(binMap)
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        .map(b => `${b}(${binMap[b]})`);
+
+      const dispQty = dispSkus.length
+        ? dispSkus.reduce((acc, s) => acc + (Number(s[3]) || 0), 0)
+        : Object.values(binMap).reduce((acc, q) => acc + q, 0);
+
+      return { ...it, dispBins, dispSkus, dispQty };
+    }
+
     function normalize(rows) {
-      return (rows || []).map(r => ({
+      return (rows || []).map(r => sanitizeDisplayItem({
         generic:  String(r[0] || "").trim().toUpperCase(),
         title:    String(r[1] || r[0] || "").trim().toUpperCase(),
         oldPrice: Number(r[2]) || 0,
@@ -236,15 +285,13 @@
         dispQty:  Number(r[5]) || 0,
         whsQty:   Number(r[6]) || 0,
         dispBins: Array.isArray(r[7]) ? r[7] : [],
-        dispSkus: Array.isArray(r[8]) ? r[8] : [], // [sku, color, size, qty, bins]
+        dispSkus: Array.isArray(r[8]) ? r[8] : [],
         arts:     Array.isArray(r[9]) ? r[9] : [],
         mc3:      String(r[10] || r[4] || "LAINNYA").trim().toUpperCase()
       }));
     }
 
-    function pool() {
-      return items.filter(it => !dispOnly || it.dispQty > 0);
-    }
+    function pool() { return items.filter(it => !dispOnly || it.dispQty > 0); }
 
     function filtered() {
       const q = document.getElementById("qInput").value.trim().toUpperCase();
@@ -311,7 +358,7 @@
             ${skuRows ? `<div class="sku-list">${skuRows}</div>` : ""}
             <div class="foot"><span>Display: ${it.dispQty} pcs</span><span>Gudang: ${it.whsQty} pcs</span></div>
           </article>`;
-      }).join("") || `<div class="card" style="text-align:center;color:var(--text-secondary);">Tidak ada data naik harga untuk filter ini.</div>`;
+      }).join("") || `<div class="card" style="text-align:center;color:var(--text-secondary);">Tidak ada data display untuk filter ini.</div>`;
     }
 
     function printA4() {
@@ -332,9 +379,9 @@
         if (it.dispSkus.length > 0) {
           it.dispSkus.forEach(s => {
             const [sku, color, size, qty, binCode] = s;
-            flat.push({ sku, name: `${it.title} • ${color || "-"} • ${size || "-"}`, bin: binCode || it.dispBins.join(", ") || "-", qty: qty || 0, oldStr, newStr });
+            flat.push({ sku, name: `${it.title} • ${color || "-"} • ${size || "-"}`, bin: binCode || "-", qty: qty || 0, oldStr, newStr });
           });
-        } else {
+        } else if (it.dispQty > 0) {
           flat.push({ sku: it.generic, name: it.title, bin: it.dispBins.join(", ") || "-", qty: it.dispQty, oldStr, newStr });
         }
       });
@@ -347,7 +394,7 @@
         <div class="ps-head">
           <div>
             <div style="font-size:11pt;font-weight:800;">CHECKLIST PERUBAHAN &amp; NAIK HARGA PER SKU (GANTI HANGTAG)</div>
-            <div style="font-size:7.5pt;">MC 2: ${activeMc2} • MC 3: ${activeMc3} • Urutan: Bin Code &amp; SKU</div>
+            <div style="font-size:7.5pt;">MC 2: ${activeMc2} • MC 3: ${activeMc3} • Display Saja (S[A-H]-)</div>
           </div>
           <div style="text-align:right;font-size:7.5pt;">
             <div>Cetak: ${stamp}</div>
