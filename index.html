@@ -133,6 +133,7 @@
     .spotlight-input::placeholder { color: var(--text-secondary); font-weight: 400; }
 
     .mode-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .mode-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .segmented-pill { display: inline-flex; background: var(--bg-elevated); padding: 4px; border-radius: var(--radius-pill); box-shadow: var(--shadow-card); }
     .seg-btn {
       border: none; background: transparent; color: var(--text-tertiary);
@@ -141,6 +142,7 @@
     }
     .seg-btn.active { background: var(--eiger-orange); color: #fff; }
     .seg-btn.active-purple { background: #7e22ce; color: #fff; }
+    .seg-btn.active-dark { background: var(--text-primary); color: var(--bg-elevated); }
 
     .scan-result-wrap { margin-bottom: 22px; display: none; }
     .scan-card {
@@ -203,7 +205,8 @@
     .cc-disc-pill { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--bg-pill); color: var(--text-primary); }
     .cc-disc-pill.hot { background: var(--red-bg); color: var(--red-text); }
     .cc-disc-pill.exp { background: var(--purple-bg); color: var(--purple-text); }
-    .cc-title { font-size: 14px; font-weight: 700; margin: 0 0 8px; line-height: 1.35; }
+    .cc-title { font-size: 14px; font-weight: 700; margin: 0 0 6px; line-height: 1.35; }
+    .cc-sub { font-family: ui-monospace, monospace; font-size: 11px; color: var(--text-secondary); margin-bottom: 8px; }
     .cc-bin-note { font-family: ui-monospace, monospace; font-size: 11px; color: var(--text-secondary); margin-bottom: 8px; }
     .cc-price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .cc-old { font-size: 12px; color: var(--text-secondary); text-decoration: line-through; font-weight: 600; }
@@ -284,7 +287,7 @@
   <header class="glass-topbar">
     <div class="topbar-title">
       <h1>Cek Satuan & Katalog Diskon</h1>
-      <span id="itemCount" class="topbar-badge">0 Generic</span>
+      <span id="itemCount" class="topbar-badge">0 SKU</span>
     </div>
     <div class="topbar-actions">
       <button type="button" class="pill-btn orange" onclick="printA4()">Cetak A4</button>
@@ -295,17 +298,23 @@
 
   <main class="workspace">
     <div class="search-stage">
-      <input type="text" id="searchInput" class="spotlight-input" placeholder="Scan barcode / ketik Generic, SKU, atau nama artikel..." readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" spellcheck="false">
+      <input type="text" id="searchInput" class="spotlight-input" placeholder="Scan barcode / ketik SKU, Generic, warna, atau nama artikel..." readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" spellcheck="false">
       <button id="clearBtn" type="button" class="pill-btn" style="display:none;" onclick="clearSearch()">Reset</button>
       <button id="onlyStockBtn" type="button" class="pill-btn orange" onclick="toggleOnlyStock()">Ada Stok</button>
     </div>
 
     <div class="mode-bar">
-      <div class="segmented-pill">
-        <button id="tabActive" type="button" class="seg-btn active" onclick="selectCatalogTab('active')">Promo Aktif</button>
-        <button id="tabExPromo" type="button" class="seg-btn" onclick="selectCatalogTab('expromo')">Ex-Promo Des (Balik Normal)</button>
+      <div class="mode-left">
+        <div class="segmented-pill">
+          <button id="tabActive" type="button" class="seg-btn active" onclick="selectCatalogTab('active')">Promo Aktif</button>
+          <button id="tabExPromo" type="button" class="seg-btn" onclick="selectCatalogTab('expromo')">Ex-Promo Des (Balik Normal)</button>
+        </div>
+        <div class="segmented-pill">
+          <button id="viewSku" type="button" class="seg-btn active-dark" onclick="setViewMode('sku')">Per SKU</button>
+          <button id="viewGen" type="button" class="seg-btn" onclick="setViewMode('generic')">Generic</button>
+        </div>
       </div>
-      <span id="summaryPill" style="font-size:12px; font-weight:700; color:var(--text-secondary);">0 Generic • 0 pcs</span>
+      <span id="summaryPill" style="font-size:12px; font-weight:700; color:var(--text-secondary);">0 SKU • 0 pcs</span>
     </div>
 
     <div id="scanResultWrap" class="scan-result-wrap"></div>
@@ -316,7 +325,7 @@
     </div>
 
     <div id="infoBanner" class="info-banner">
-      <span><strong>Katalog Artikel Diskon per MC 3:</strong> Menampilkan artikel promo yang memiliki stok di toko (klik <strong>Ada Stok</strong> untuk tampilkan semua katalog).</span>
+      <span><strong>Katalog Diskon per SKU (MC 3):</strong> Menampilkan tiap SKU agar perbedaan diskon per warna/ukuran langsung terlihat.</span>
     </div>
 
     <div id="emptyState" class="empty-box"></div>
@@ -344,12 +353,13 @@
   function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
 
   const API_URL = "https://script.google.com/macros/s/AKfycbzHNxWkAuNfgJKR1dlSHKEyB_4C88kfULZFr7svrwTkLBM9s2mJJl7NtN-uTb2RtwLK/exec";
-  const CACHE_KEY = "EIGER_CEK_SATUAN_V33";
+  const CACHE_KEY = "EIGER_CEK_SATUAN_SKU_V1";
 
   let activePromoList = [];
   let exPromoList = [];
   let allMasterList = [];
   let currentTab = "active";
+  let viewMode = "sku"; // "sku" | "generic"
   let activeMc3 = "SEMUA";
   let onlyInStock = true;
 
@@ -366,20 +376,42 @@
 
   function formatRp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
 
+  function parseDiscPct(val, normalPrice, netPrice) {
+    let d = Number(val) || 0;
+    if (d > 0 && d < 1) d = Math.round(d * 100);
+    if (d > 100) d = 0;
+    if (d <= 0 && normalPrice > 0 && netPrice > 0 && netPrice < normalPrice) {
+      d = Math.round(((normalPrice - netPrice) / normalPrice) * 100);
+    }
+    return d;
+  }
+
+  function parseColorSizeFromDesc(desc) {
+    const clean = String(desc || "").trim().toUpperCase();
+    if (!clean) return { color: "", size: "" };
+    const parts = clean.split(",").map(s => s.trim()).filter(Boolean);
+    if (parts.length >= 3) return { color: parts[parts.length - 2], size: parts[parts.length - 1] };
+    if (parts.length === 2) return { color: parts[1], size: "" };
+    return { color: "", size: "" };
+  }
+
   function updateStockButtonUI() {
     const btn = document.getElementById("onlyStockBtn");
     if (!btn) return;
-    if (onlyInStock) {
-      btn.classList.add("orange");
-      btn.textContent = "Ada Stok";
-    } else {
-      btn.classList.remove("orange");
-      btn.textContent = "Semua Stok";
-    }
+    btn.classList.toggle("orange", onlyInStock);
+    btn.textContent = onlyInStock ? "Ada Stok" : "Semua Stok";
   }
   updateStockButtonUI();
 
-  function normalizeList(rows) {
+  function setViewMode(mode) {
+    viewMode = mode;
+    document.getElementById("viewSku").className = "seg-btn" + (mode === "sku" ? " active-dark" : "");
+    document.getElementById("viewGen").className = "seg-btn" + (mode === "generic" ? " active-dark" : "");
+    renderMc3Chips();
+    renderCatalog();
+  }
+
+  function normalizeGenericList(rows) {
     if (!Array.isArray(rows)) return [];
     return rows.map(r => {
       const generic = String(r[0] || "").trim().toUpperCase();
@@ -387,16 +419,9 @@
       const mc2 = String(r[2] || "LAINNYA").trim().toUpperCase();
       const mc3 = String(r[3] || "LAINNYA").trim().toUpperCase();
       const normalPrice = Number(r[4]) || 0;
-      let discPct = Number(r[5]) || 0;
-      if (discPct > 0 && discPct < 1) discPct = Math.round(discPct * 100);
-      if (discPct > 100) discPct = 0;
-
-      let altPrice = Number(r[6]) || (discPct > 0 ? Math.round(normalPrice * (1 - discPct / 100)) : normalPrice);
-
-      if (discPct <= 0 && normalPrice > 0 && altPrice > 0 && altPrice < normalPrice) {
-        discPct = Math.round(((normalPrice - altPrice) / normalPrice) * 100);
-      }
-
+      const rawDisc = r[5];
+      const altPrice = Number(r[6]) || (Number(rawDisc) > 0 ? Math.round(normalPrice * (1 - (Number(rawDisc) < 1 ? Number(rawDisc) : Number(rawDisc) / 100))) : normalPrice);
+      const discPct = parseDiscPct(rawDisc, normalPrice, altPrice);
       const skuCount = Number(r[7]) || 1;
       const totalQty = Number(String(r[8] || 0).replace(/[^\d.-]/g, "")) || 0;
       const skus = Array.isArray(r[9]) ? r[9].map(s => String(s).trim().toUpperCase()) : [generic];
@@ -404,17 +429,63 @@
       const dispQty = Number(r[11]) || 0;
       const discBinQty = Number(r[12]) || 0;
 
-      return { generic, title, mc2, mc3, normalPrice, discPct, altPrice, skuCount, totalQty, skus, dispBins, dispQty, discBinQty };
-    }).sort((a, b) => {
-      const cmpMc3 = a.mc3.localeCompare(b.mc3);
-      if (cmpMc3 !== 0) return cmpMc3;
-      return a.title.localeCompare(b.title);
+      // Dukungan opsional bila backend mengirim skuDetails di r[13]
+      const rawSkuDetails = Array.isArray(r[13]) ? r[13] : [];
+      const skuDetails = rawSkuDetails.length > 0
+        ? rawSkuDetails.map(d => {
+            const skuCode = String(d.sku || d[0] || "").trim().toUpperCase();
+            const dTitle = String(d.title || d[1] || title).trim().toUpperCase();
+            const dNorm = Number(d.normalPrice ?? d[2] ?? normalPrice) || 0;
+            const dNet = Number(d.netPrice ?? d[3] ?? altPrice) || 0;
+            const dDisc = parseDiscPct(d.discPct ?? d[4] ?? discPct, dNorm, dNet);
+            const dQty = Number(d.qty ?? d[5] ?? 0) || 0;
+            const dBin = String(d.bin ?? d[6] ?? dispBins).trim();
+            const cs = parseColorSizeFromDesc(dTitle);
+            return {
+              code: skuCode,
+              generic,
+              title: dTitle,
+              color: String(d.color || cs.color || "").trim().toUpperCase(),
+              size: String(d.size || cs.size || "").trim().toUpperCase(),
+              mc2,
+              mc3,
+              normalPrice: dNorm,
+              altPrice: dNet,
+              discPct: dDisc,
+              totalQty: dQty,
+              dispBins: dBin,
+              discBinQty
+            };
+          })
+        : skus.map(skuCode => {
+            const master = allMasterList.find(m => m.sku === skuCode);
+            const mNorm = (master && master.price) || normalPrice;
+            const mQty = master ? master.stockQty : (skus.length === 1 ? totalQty : 0);
+            const cs = parseColorSizeFromDesc((master && master.title) || title);
+            return {
+              code: skuCode,
+              generic,
+              title: (master && master.title) || title,
+              color: cs.color,
+              size: cs.size,
+              mc2,
+              mc3,
+              normalPrice: mNorm,
+              altPrice,
+              discPct,
+              totalQty: mQty,
+              dispBins,
+              discBinQty
+            };
+          });
+
+      return { generic, title, mc2, mc3, normalPrice, discPct, altPrice, skuCount, totalQty, skus, dispBins, dispQty, discBinQty, skuDetails };
     });
   }
 
   function applyPayload(json) {
-    activePromoList = normalizeList(json.active || []);
-    exPromoList = normalizeList(json.expromo || []);
+    activePromoList = normalizeGenericList(json.active || []);
+    exPromoList = normalizeGenericList(json.expromo || []);
     renderMc3Chips();
     renderCatalog();
     if (searchInput.value.trim()) showScanDetail(searchInput.value);
@@ -427,24 +498,65 @@
 
     if (tab === "active") {
       infoBanner.className = "info-banner";
-      infoBanner.innerHTML = `<span><strong>Katalog Artikel Diskon per MC 3:</strong> Menampilkan artikel promo yang memiliki stok di toko (klik <strong>Ada Stok</strong> untuk tampilkan semua katalog).</span>`;
+      infoBanner.innerHTML = `<span><strong>Katalog Diskon per SKU (MC 3):</strong> Menampilkan tiap SKU agar perbedaan diskon per warna/ukuran langsung terlihat.</span>`;
     } else {
       infoBanner.className = "info-banner purple";
-      infoBanner.innerHTML = `<span><strong>Ex-Promo Desember (Kembali Harga Normal):</strong> Artikel di bawah ini masuk daftar promo Desember, namun <strong>saat ini harga normal</strong>. Cabut POP diskon & tarik stok dari rak <code>SX-05-00-00</code>.</span>`;
+      infoBanner.innerHTML = `<span><strong>Ex-Promo Desember (Kembali Harga Normal):</strong> Cabut POP diskon & tarik stok dari rak <code>SX-05-00-00</code>.</span>`;
     }
 
     renderMc3Chips();
     renderCatalog();
   }
 
-  function getCurrentPool() {
+  function getCurrentGenericPool() {
     return currentTab === "active" ? activePromoList : exPromoList;
   }
 
+  function getCurrentSkuPool() {
+    const out = [];
+    getCurrentGenericPool().forEach(g => {
+      (g.skuDetails || []).forEach(s => out.push(s));
+    });
+    return out;
+  }
+
+  function getFilteredItems() {
+    const q = searchInput.value.trim().toUpperCase();
+    if (viewMode === "sku") {
+      return getCurrentSkuPool()
+        .filter(s => {
+          if (activeMc3 !== "SEMUA" && s.mc3 !== activeMc3) return false;
+          if (onlyInStock && s.totalQty <= 0) return false;
+          if (!q) return true;
+          return s.code.includes(q)
+            || s.generic.includes(q)
+            || s.title.includes(q)
+            || s.color.includes(q)
+            || s.size.includes(q)
+            || s.mc3.includes(q)
+            || s.dispBins.toUpperCase().includes(q);
+        })
+        .sort((a, b) => a.mc3.localeCompare(b.mc3) || a.code.localeCompare(b.code));
+    }
+
+    return getCurrentGenericPool()
+      .filter(g => {
+        if (activeMc3 !== "SEMUA" && g.mc3 !== activeMc3) return false;
+        if (onlyInStock && g.totalQty <= 0) return false;
+        if (!q) return true;
+        return g.generic.includes(q)
+          || g.title.includes(q)
+          || g.mc3.includes(q)
+          || g.dispBins.toUpperCase().includes(q)
+          || g.skus.some(s => s.includes(q));
+      })
+      .sort((a, b) => a.mc3.localeCompare(b.mc3) || a.title.localeCompare(b.title));
+  }
+
   function renderMc3Chips() {
-    const rawPool = getCurrentPool();
-    const pool = onlyInStock ? rawPool.filter(g => g.totalQty > 0) : rawPool;
-    const mc3List = ["SEMUA", ...new Set(pool.map(g => g.mc3).filter(c => c && c !== "-"))]
+    const pool = viewMode === "sku" ? getCurrentSkuPool() : getCurrentGenericPool();
+    const filteredPool = onlyInStock ? pool.filter(x => x.totalQty > 0) : pool;
+    const mc3List = ["SEMUA", ...new Set(filteredPool.map(x => x.mc3).filter(c => c && c !== "-"))]
       .sort((a, b) => a === "SEMUA" ? -1 : (b === "SEMUA" ? 1 : a.localeCompare(b)));
 
     if (!mc3List.includes(activeMc3)) activeMc3 = "SEMUA";
@@ -485,133 +597,36 @@
 
   function showScanDetail(query) {
     const q = query.trim().toUpperCase();
-    if (!q) {
-      scanResultWrap.style.display = "none";
-      return;
-    }
+    if (!q) { scanResultWrap.style.display = "none"; return; }
 
-    let match = activePromoList.find(x => x.generic === q || x.skus.includes(q))
-      || activePromoList.find(x => x.generic.includes(q) || x.title.includes(q) || x.skus.some(s => s.includes(q)));
+    const skuMatch = activePromoList.flatMap(g => g.skuDetails || []).find(s => s.code === q || s.generic === q)
+      || activePromoList.flatMap(g => g.skuDetails || []).find(s => s.code.includes(q) || s.title.includes(q));
 
-    if (match) {
-      const hasCut = match.normalPrice > 0 && match.altPrice > 0 && match.altPrice < match.normalPrice;
-      const effDisc = match.discPct > 0 ? match.discPct : (hasCut ? Math.round(((match.normalPrice - match.altPrice) / match.normalPrice) * 100) : 0);
-      const saving = Math.max(0, match.normalPrice - match.altPrice);
-      const badgeLabel = effDisc > 0 ? `🏷️ DISC ${effDisc}%` : `🏷️ PROMO BERTINGKAT`;
-
+    if (skuMatch) {
+      const hasCut = skuMatch.normalPrice > 0 && skuMatch.altPrice > 0 && skuMatch.altPrice < skuMatch.normalPrice;
+      const saving = Math.max(0, skuMatch.normalPrice - skuMatch.altPrice);
       scanResultWrap.style.display = "block";
       scanResultWrap.innerHTML = `
         <div class="scan-card">
           <div class="scan-head">
-            <span class="scan-code">GENERIC: ${match.generic} • ${match.skuCount} SKU • Stok: ${match.totalQty} pcs</span>
+            <span class="scan-code">SKU: ${skuMatch.code} • GEN: ${skuMatch.generic} • Stok: ${skuMatch.totalQty} pcs</span>
             <div class="scan-badges">
-              <span class="badge-chip">${match.mc3}</span>
-              <span class="badge-chip badge-disc">${badgeLabel}</span>
+              <span class="badge-chip">${skuMatch.mc3}</span>
+              <span class="badge-chip badge-disc">${skuMatch.discPct > 0 ? `🏷️ DISC ${skuMatch.discPct}%` : "🏷️ PROMO"}</span>
             </div>
           </div>
-          <h2 class="scan-title">${match.title}</h2>
+          <h2 class="scan-title">${skuMatch.title}</h2>
           <div class="scan-price-grid">
-            <div>
-              <span class="sp-lbl">Harga Before (Normal)</span>
-              <span class="sp-old">${formatRp(match.normalPrice)}</span>
-            </div>
-            <div>
-              <span class="sp-lbl">Hemat</span>
-              <strong style="font-size:15px; color:var(--green-text);">-${formatRp(saving)}</strong>
-            </div>
-            <div style="text-align:right;">
-              <span class="sp-lbl">Harga After (Net Promo)</span>
-              <span class="sp-new">${formatRp(match.altPrice)}</span>
-            </div>
-          </div>
-        </div>`;
-      return;
-    }
-
-    let exMatch = exPromoList.find(x => x.generic === q || x.skus.includes(q))
-      || exPromoList.find(x => x.generic.includes(q) || x.title.includes(q) || x.skus.some(s => s.includes(q)));
-
-    if (exMatch) {
-      const hasExCut = exMatch.normalPrice > 0 && exMatch.altPrice > 0 && exMatch.altPrice < exMatch.normalPrice;
-      const exDisc = exMatch.discPct > 0 ? exMatch.discPct : (hasExCut ? Math.round(((exMatch.normalPrice - exMatch.altPrice) / exMatch.normalPrice) * 100) : 0);
-      const exBadge = exDisc > 0 ? `🏷️ EX-DISC ${exDisc}% → BALIK NORMAL` : `🏷️ EX-BERTINGKAT → BALIK NORMAL`;
-
-      scanResultWrap.style.display = "block";
-      scanResultWrap.innerHTML = `
-        <div class="scan-card" style="border-left-color: #7e22ce;">
-          <div class="scan-head">
-            <span class="scan-code">GENERIC: ${exMatch.generic} • ${exMatch.skuCount} SKU • Stok: ${exMatch.totalQty} pcs</span>
-            <div class="scan-badges">
-              <span class="badge-chip">${exMatch.mc3}</span>
-              <span class="badge-chip badge-expromo">${exBadge}</span>
-            </div>
-          </div>
-          <h2 class="scan-title">${exMatch.title}</h2>
-          <div class="scan-price-grid">
-            <div>
-              <span class="sp-lbl">Harga Promo Desember (Before)</span>
-              <strong style="font-size:14px; color:var(--purple-text);">${exDisc > 0 ? `Disc ${exDisc}% (${formatRp(exMatch.altPrice)})` : "Promo Bertingkat Des"}</strong>
-            </div>
-            <div>
-              <span class="sp-lbl">Lokasi Bin Display</span>
-              <strong style="font-size:12.5px;">${exMatch.dispBins || "Tidak di Display"}</strong>
-            </div>
-            <div style="text-align:right;">
-              <span class="sp-lbl">Harga Berlaku Sekarang (After)</span>
-              <span class="sp-new" style="color:var(--text-primary);">${formatRp(exMatch.normalPrice)}</span>
-            </div>
-          </div>
-        </div>`;
-      return;
-    }
-
-    const regMatch = allMasterList.find(m => m.sku === q || m.generic === q || m.barcode === q || m.title.includes(q));
-    if (regMatch) {
-      scanResultWrap.style.display = "block";
-      scanResultWrap.innerHTML = `
-        <div class="scan-card" style="border-left-color: var(--green-text);">
-          <div class="scan-head">
-            <span class="scan-code">${regMatch.sku} • GEN: ${regMatch.generic}</span>
-            <div class="scan-badges">
-              <span class="badge-chip">${regMatch.mc3}</span>
-              <span class="badge-chip badge-reg">HARGA NORMAL</span>
-            </div>
-          </div>
-          <h2 class="scan-title">${regMatch.title}</h2>
-          <div class="scan-price-grid">
-            <div>
-              <span class="sp-lbl">Harga Normal / Reguler</span>
-              <span class="sp-new" style="color:var(--text-primary);">${formatRp(regMatch.price)}</span>
-            </div>
-            <div style="text-align:right;">
-              <span class="sp-lbl">Stok Toko</span>
-              <strong style="font-size:16px;">${regMatch.stockQty} pcs (Display: ${regMatch.dispQty})</strong>
-            </div>
+            <div><span class="sp-lbl">Harga Normal</span><span class="sp-old">${formatRp(skuMatch.normalPrice)}</span></div>
+            <div><span class="sp-lbl">Hemat</span><strong style="font-size:15px; color:var(--green-text);">-${formatRp(saving)}</strong></div>
+            <div style="text-align:right;"><span class="sp-lbl">Harga Netto</span><span class="sp-new">${formatRp(skuMatch.altPrice)}</span></div>
           </div>
         </div>`;
       return;
     }
 
     scanResultWrap.style.display = "block";
-    scanResultWrap.innerHTML = `
-      <div class="scan-card" style="border-left-color: var(--text-secondary);">
-        <div class="scan-title" style="margin:0; font-size:14.5px;">Artikel "<strong>${q}</strong>" tidak ditemukan di daftar promo aktif maupun ex-promo.</div>
-      </div>`;
-  }
-
-  function getFilteredItems() {
-    const q = searchInput.value.trim().toUpperCase();
-    const pool = getCurrentPool();
-    return pool.filter(g => {
-      if (activeMc3 !== "SEMUA" && g.mc3 !== activeMc3) return false;
-      if (onlyInStock && g.totalQty <= 0) return false;
-      if (!q) return true;
-      return g.generic.includes(q)
-        || g.title.includes(q)
-        || g.mc3.includes(q)
-        || g.dispBins.toUpperCase().includes(q)
-        || g.skus.some(s => s.includes(q));
-    });
+    scanResultWrap.innerHTML = `<div class="scan-card" style="border-left-color:var(--text-secondary);"><div class="scan-title" style="margin:0;font-size:14.5px;">Artikel "<strong>${q}</strong>" tidak ditemukan.</div></div>`;
   }
 
   function renderCatalog() {
@@ -619,94 +634,88 @@
     clearBtn.style.display = q ? "inline-block" : "none";
 
     const filtered = getFilteredItems();
-    const totalPcs = filtered.reduce((acc, g) => acc + g.totalQty, 0);
-    itemCount.textContent = `${filtered.length} Generic`;
-    summaryPill.textContent = `${filtered.length} Generic • ${totalPcs.toLocaleString("id-ID")} pcs`;
+    const totalPcs = filtered.reduce((acc, x) => acc + (Number(x.totalQty) || 0), 0);
+    const unitLabel = viewMode === "sku" ? "SKU" : "Generic";
+    itemCount.textContent = `${filtered.length} ${unitLabel}`;
+    summaryPill.textContent = `${filtered.length} ${unitLabel} • ${totalPcs.toLocaleString("id-ID")} pcs`;
 
     if (filtered.length === 0) {
       catalogContainer.innerHTML = "";
-      emptyState.innerHTML = q
-        ? `Tidak ditemukan artikel untuk "<strong>${q}</strong>" pada filter ini.`
-        : (onlyInStock
-            ? `Tidak ada artikel dengan stok > 0 pada kategori ini. Klik tombol <strong>Ada Stok</strong> untuk melihat semua katalog.`
-            : "Belum ada data artikel pada kategori MC 3 ini.");
+      emptyState.innerHTML = q ? `Tidak ditemukan data untuk "<strong>${q}</strong>".` : "Tidak ada data pada filter ini.";
       emptyState.style.display = "block";
       return;
     }
-
     emptyState.style.display = "none";
 
     const byMc3 = new Map();
-    filtered.forEach(g => {
-      if (!byMc3.has(g.mc3)) byMc3.set(g.mc3, []);
-      byMc3.get(g.mc3).push(g);
+    filtered.forEach(item => {
+      if (!byMc3.has(item.mc3)) byMc3.set(item.mc3, []);
+      byMc3.get(item.mc3).push(item);
     });
 
     let globalIdx = 0;
     let html = "";
 
     byMc3.forEach((items, mc3Name) => {
-      const cardsHtml = items.map(g => {
+      const cardsHtml = items.map(item => {
         globalIdx++;
-        const stockLabel = g.totalQty > 0 ? `${g.totalQty} pcs` : "Kosong";
-        const stockClass = g.totalQty > 0 ? "in-stock" : "empty";
+        const stockLabel = item.totalQty > 0 ? `${item.totalQty} pcs` : "Kosong";
+        const stockClass = item.totalQty > 0 ? "in-stock" : "empty";
+        const codeTag = viewMode === "sku" ? item.code : item.generic;
+        const metaLine = viewMode === "sku"
+          ? `GEN ${item.generic}${item.color ? ` • ${item.color}` : ""}${item.size ? ` • ${item.size}` : ""}`
+          : `${item.skuCount} SKU`;
 
         if (currentTab === "active") {
-          const hasPriceCut = g.normalPrice > 0 && g.altPrice > 0 && g.altPrice < g.normalPrice;
-          const effDisc = g.discPct > 0 ? g.discPct : (hasPriceCut ? Math.round(((g.normalPrice - g.altPrice) / g.normalPrice) * 100) : 0);
-          const badgeTxt = effDisc > 0 ? `🏷️ DISC ${effDisc}%` : `🏷️ BERTINGKAT`;
-
+          const hasCut = item.normalPrice > 0 && item.altPrice > 0 && item.altPrice < item.normalPrice;
+          const badgeTxt = item.discPct > 0 ? `🏷️ DISC ${item.discPct}%` : "🏷️ BERTINGKAT";
           return `
-            <div class="cat-card" onclick="inspectArticle('${g.generic}')">
+            <div class="cat-card" onclick="inspectArticle('${codeTag}')">
               <div>
                 <div class="cc-top">
-                  <span class="cc-gen">#${globalIdx} • ${g.generic}</span>
-                  <span class="cc-disc-pill ${effDisc > 0 ? 'hot' : ''}">${badgeTxt}</span>
+                  <span class="cc-gen">#${globalIdx} • ${codeTag}</span>
+                  <span class="cc-disc-pill ${item.discPct > 0 ? 'hot' : ''}">${badgeTxt}</span>
                 </div>
-                <h3 class="cc-title">${g.title}</h3>
+                <h3 class="cc-title">${item.title}</h3>
+                <div class="cc-sub">${metaLine}</div>
                 <div class="cc-price-row">
-                  ${hasPriceCut ? `<span class="cc-old">${formatRp(g.normalPrice)}</span>` : ""}
-                  <span class="cc-new">${formatRp(g.altPrice)}</span>
+                  ${hasCut ? `<span class="cc-old">${formatRp(item.normalPrice)}</span>` : ""}
+                  <span class="cc-new">${formatRp(item.altPrice)}</span>
                 </div>
               </div>
               <div class="cc-foot">
-                <span>${g.skuCount} SKU</span>
-                <span class="qty-pill ${stockClass}">${stockLabel}</span>
-              </div>
-            </div>`;
-        } else {
-          const hasExCut = g.normalPrice > 0 && g.altPrice > 0 && g.altPrice < g.normalPrice;
-          const exDisc = g.discPct > 0 ? g.discPct : (hasExCut ? Math.round(((g.normalPrice - g.altPrice) / g.normalPrice) * 100) : 0);
-          const exLabel = exDisc > 0 ? `🏷️ EX-DISC ${exDisc}% → NORMAL` : `🏷️ EX-BERTINGKAT → NORMAL`;
-
-          return `
-            <div class="cat-card" onclick="inspectArticle('${g.generic}')">
-              <div>
-                <div class="cc-top">
-                  <span class="cc-gen">#${globalIdx} • ${g.generic}</span>
-                  <span class="cc-disc-pill exp">${exLabel}</span>
-                </div>
-                <h3 class="cc-title">${g.title}</h3>
-                ${g.dispBins ? `<div class="cc-bin-note">📍 ${g.dispBins}</div>` : ""}
-                <div class="cc-price-row">
-                  ${hasExCut ? `<span class="cc-old">${formatRp(g.altPrice)}</span>` : ""}
-                  <span class="cc-new" style="color:var(--text-primary);">${formatRp(g.normalPrice)}</span>
-                </div>
-              </div>
-              <div class="cc-foot">
-                <span>${g.skuCount} SKU ${g.discBinQty > 0 ? `• Rak Disc: ${g.discBinQty} pcs` : ''}</span>
+                <span>${item.dispBins || mc3Name}</span>
                 <span class="qty-pill ${stockClass}">${stockLabel}</span>
               </div>
             </div>`;
         }
+
+        const hasExCut = item.normalPrice > 0 && item.altPrice > 0 && item.altPrice < item.normalPrice;
+        return `
+          <div class="cat-card" onclick="inspectArticle('${codeTag}')">
+            <div>
+              <div class="cc-top">
+                <span class="cc-gen">#${globalIdx} • ${codeTag}</span>
+                <span class="cc-disc-pill exp">${item.discPct > 0 ? `EX-DISC ${item.discPct}% → NORMAL` : "EX-PROMO → NORMAL"}</span>
+              </div>
+              <h3 class="cc-title">${item.title}</h3>
+              <div class="cc-sub">${metaLine}</div>
+              ${item.dispBins ? `<div class="cc-bin-note">📍 ${item.dispBins}</div>` : ""}
+              <div class="cc-price-row">
+                ${hasExCut ? `<span class="cc-old">${formatRp(item.altPrice)}</span>` : ""}
+                <span class="cc-new" style="color:var(--text-primary);">${formatRp(item.normalPrice)}</span>
+              </div>
+            </div>
+            <div class="cc-foot">
+              <span>${mc3Name}</span>
+              <span class="qty-pill ${stockClass}">${stockLabel}</span>
+            </div>
+          </div>`;
       }).join("");
 
       html += `
         <section class="sec-group">
-          <div class="sec-head">
-            <h2>${mc3Name}</h2>
-            <span>${items.length} Generic</span>
-          </div>
+          <div class="sec-head"><h2>${mc3Name}</h2><span>${items.length} ${unitLabel}</span></div>
           <div class="grid-3">${cardsHtml}</div>
         </section>`;
     });
@@ -715,60 +724,49 @@
   }
 
   function printA4() {
-    const list = getFilteredItems().slice().sort((a, b) => {
-      const c = a.mc3.localeCompare(b.mc3);
-      return c !== 0 ? c : a.generic.localeCompare(b.generic);
-    });
-
+    const list = getFilteredItems();
     const isEx = currentTab === "expromo";
-    const totalPcs = list.reduce((acc, g) => acc + (Number(g.totalQty) || 0), 0);
+    const totalPcs = list.reduce((acc, x) => acc + (Number(x.totalQty) || 0), 0);
     const now = new Date();
     const stamp = `${now.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })} • ${now.toTimeString().slice(0, 5)}`;
 
-    const rowsHtml = list.map((g, i) => {
-      const hasCut = g.normalPrice > 0 && g.altPrice > 0 && g.altPrice < g.normalPrice;
-      const disc = g.discPct > 0 ? g.discPct : (hasCut ? Math.round(((g.normalPrice - g.altPrice) / g.normalPrice) * 100) : 0);
-      const promoInfo = disc > 0 ? `Disc ${disc}%` : "Bertingkat";
-      const hrgBefore = isEx
-        ? (hasCut ? `<span class="old-strike">${formatRp(g.altPrice)}</span>` : promoInfo)
-        : `<span class="old-strike">${formatRp(g.normalPrice)}</span>`;
-      const hrgAfter = isEx
-        ? `<strong>${formatRp(g.normalPrice)}</strong>`
-        : `<strong>${formatRp(g.altPrice)}</strong> (${promoInfo})`;
-
+    const rowsHtml = list.map((item, i) => {
+      const code = viewMode === "sku" ? item.code : item.generic;
+      const discTxt = item.discPct > 0 ? `Disc ${item.discPct}%` : "Bertingkat";
+      const before = isEx ? `<span class="old-strike">${formatRp(item.altPrice)}</span>` : `<span class="old-strike">${formatRp(item.normalPrice)}</span>`;
+      const after = isEx ? `<strong>${formatRp(item.normalPrice)}</strong>` : `<strong>${formatRp(item.altPrice)}</strong> (${discTxt})`;
       return `
         <tr>
           <td style="text-align:center;"><span class="chk"></span></td>
           <td style="text-align:right;">${i + 1}</td>
-          <td style="font-family:monospace;">${g.generic}</td>
-          <td>${g.title}</td>
-          <td>${g.mc3}</td>
-          <td style="font-family:monospace;">${g.dispBins || "-"}</td>
-          <td style="text-align:center;">${g.totalQty}</td>
-          <td style="text-align:right;">${hrgBefore}</td>
-          <td style="text-align:right;">${hrgAfter}</td>
+          <td style="font-family:monospace;">${code}</td>
+          <td>${item.title}</td>
+          <td>${item.mc3}</td>
+          <td style="font-family:monospace;">${item.dispBins || "-"}</td>
+          <td style="text-align:center;">${item.totalQty}</td>
+          <td style="text-align:right;">${before}</td>
+          <td style="text-align:right;">${after}</td>
         </tr>`;
     }).join("");
 
     document.getElementById("printSheet").innerHTML = `
       <div class="ps-head">
         <div>
-          <div style="font-size:11pt;font-weight:800;">CHECKLIST ${isEx ? "EX-PROMO (BALIK NORMAL)" : "KATALOG PROMO AKTIF"} — MC 3</div>
-          <div style="font-size:7.5pt;">Filter MC 3: ${activeMc3} • Stok: ${onlyInStock ? "Ada Stok" : "Semua"}</div>
+          <div style="font-size:11pt;font-weight:800;">CHECKLIST ${isEx ? "EX-PROMO" : "PROMO AKTIF"} (${viewMode === "sku" ? "PER SKU" : "GENERIC"})</div>
+          <div style="font-size:7.5pt;">MC 3: ${activeMc3} • Stok: ${onlyInStock ? "Ada Stok" : "Semua"}</div>
         </div>
         <div style="text-align:right;font-size:7.5pt;">
           <div>Cetak: ${stamp}</div>
-          <div><strong>Total: ${list.length} Generic • ${totalPcs.toLocaleString("id-ID")} pcs</strong></div>
+          <div><strong>Total: ${list.length} • ${totalPcs.toLocaleString("id-ID")} pcs</strong></div>
         </div>
       </div>
-      <div class="ps-sec">${activeMc3} — ${list.length} GENERIC (${totalPcs.toLocaleString("id-ID")} PCS)</div>
       <table class="ps-tbl">
         <thead>
           <tr>
             <th style="width:24px;text-align:center;">✓</th>
             <th style="width:32px;text-align:right;">No</th>
-            <th style="width:88px;">Generic</th>
-            <th>Nama Artikel</th>
+            <th style="width:108px;">${viewMode === "sku" ? "SKU" : "Generic"}</th>
+            <th>Deskripsi</th>
             <th style="width:92px;">MC 3</th>
             <th style="width:118px;">Bin Display</th>
             <th style="width:42px;text-align:center;">Stok</th>
@@ -776,9 +774,8 @@
             <th style="width:138px;text-align:right;">After / Promo</th>
           </tr>
         </thead>
-        <tbody>${rowsHtml || `<tr><td colspan="9" style="text-align:center;">Tidak ada data untuk dicetak.</td></tr>`}</tbody>
+        <tbody>${rowsHtml || `<tr><td colspan="9" style="text-align:center;">Tidak ada data.</td></tr>`}</tbody>
       </table>`;
-
     window.print();
   }
 
@@ -788,8 +785,8 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.active)) {
-          applyPayload(parsed);
           if (Array.isArray(parsed.master)) allMasterList = parsed.master;
+          applyPayload(parsed);
           syncBtn.textContent = parsed.updatedAt || "Siap";
           return true;
         }
@@ -799,9 +796,7 @@
   }
 
   async function syncAllData(manual = false) {
-    if (manual || activePromoList.length === 0) {
-      syncBtn.textContent = "Syncing...";
-    }
+    if (manual || activePromoList.length === 0) syncBtn.textContent = "Syncing...";
     try {
       const ref = manual ? "&refresh=1" : "";
       const resPromo = await fetch(`${API_URL}?mode=diskonmc3${ref}`);
@@ -822,7 +817,6 @@
           : allMasterList;
 
         allMasterList = masterRows;
-
         try {
           localStorage.setItem(CACHE_KEY, JSON.stringify({
             updatedAt: jsonPromo.updatedAt,
@@ -844,22 +838,9 @@
   syncAllData(false);
 
   searchInput.addEventListener("input", () => {
-    const val = searchInput.value;
-    if (val.trim()) {
-      showScanDetail(val);
-    } else {
-      scanResultWrap.style.display = "none";
-    }
+    if (searchInput.value.trim()) showScanDetail(searchInput.value);
+    else scanResultWrap.style.display = "none";
     renderCatalog();
-  });
-
-  searchInput.addEventListener("keypress", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      showScanDetail(searchInput.value);
-      renderCatalog();
-      searchInput.select();
-    }
   });
 </script>
 </body>
