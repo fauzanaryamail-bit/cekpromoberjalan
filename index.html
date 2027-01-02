@@ -121,7 +121,7 @@
     .topbar-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .topbar-title h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
     .topbar-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--bg-pill); color: var(--text-tertiary); white-space: nowrap; }
-    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill-btn { border: none; background: var(--bg-pill); color: var(--text-primary); font-size: 12.5px; font-weight: 600; padding: 7px 13px; border-radius: var(--radius-pill); cursor: pointer; white-space: nowrap; transition: 0.15s ease; }
     .pill-btn.primary { background: var(--accent); color: #fff; }
     .pill-btn.orange { background: var(--eiger-orange); color: #fff; }
@@ -163,7 +163,9 @@
     .sp-old { font-size: 15px; font-weight: 600; color: var(--text-secondary); text-decoration: line-through; }
     .sp-new { font-size: 22px; font-weight: 800; color: var(--eiger-orange); letter-spacing: -0.02em; }
 
-    .chips-scroll { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: none; }
+    .filter-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .filter-lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); white-space: nowrap; }
+    .chips-scroll { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; flex: 1; }
     .chips-scroll::-webkit-scrollbar { display: none; }
     .chip-pill { border: none; background: var(--bg-elevated); color: var(--text-tertiary); box-shadow: 0 1px 4px rgba(0,0,0,0.04); font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: var(--radius-pill); cursor: pointer; white-space: nowrap; }
     .chip-pill.active { background: var(--text-primary); color: var(--bg-elevated); }
@@ -215,6 +217,21 @@
     .qty-pill.empty { background: var(--red-bg); color: var(--red-text); }
 
     .empty-box { background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 40px 20px; text-align: center; color: var(--text-secondary); font-size: 14px; display: none; }
+
+    .print-sheet { display: none; }
+    @media print {
+      @page { size: A4 landscape; margin: 7mm; }
+      .mobile-bar, .sidebar, .glass-topbar, .workspace, .sb-overlay { display: none !important; }
+      body { display: block; background: #fff; color: #000; }
+      .print-sheet { display: block !important; font-family: Arial, sans-serif; font-size: 7.5pt; }
+      .ps-head { display: flex; justify-content: space-between; border-bottom: 1.5px solid #000; padding-bottom: 4px; margin-bottom: 6px; }
+      .ps-sec { font-size: 8.5pt; font-weight: 800; background: #efefef; border: 1px solid #000; padding: 3px 6px; margin: 6px 0 3px; }
+      table.ps-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+      table.ps-tbl th, table.ps-tbl td { border: 0.75px solid #444; padding: 2.5px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      table.ps-tbl th { background: #e5e5e5; }
+      .chk { display: inline-block; width: 9px; height: 9px; border: 1px solid #000; }
+      .old-strike { text-decoration: line-through; color: #555; }
+    }
   </style>
 </head>
 <body>
@@ -270,6 +287,7 @@
       <span id="itemCount" class="topbar-badge">0 Generic</span>
     </div>
     <div class="topbar-actions">
+      <button type="button" class="pill-btn orange" onclick="printA4()">Cetak A4</button>
       <button id="themeBtn" type="button" class="pill-btn" onclick="toggleTheme()">Dark</button>
       <button id="syncBtn" type="button" class="pill-btn primary" onclick="syncAllData(true)">Sync</button>
     </div>
@@ -291,7 +309,11 @@
     </div>
 
     <div id="scanResultWrap" class="scan-result-wrap"></div>
-    <div id="mc3Bar" class="chips-scroll"></div>
+
+    <div class="filter-row">
+      <span class="filter-lbl">Filter MC 3</span>
+      <div id="mc3Bar" class="chips-scroll"></div>
+    </div>
 
     <div id="infoBanner" class="info-banner">
       <span><strong>Katalog Artikel Diskon per MC 3:</strong> Menampilkan artikel promo yang memiliki stok di toko (klik <strong>Ada Stok</strong> untuk tampilkan semua katalog).</span>
@@ -301,6 +323,8 @@
     <div id="catalogContainer"></div>
   </main>
 </div>
+
+<div id="printSheet" class="print-sheet"></div>
 
 <script>
   function applySavedTheme() {
@@ -575,12 +599,10 @@
       </div>`;
   }
 
-  function renderCatalog() {
+  function getFilteredItems() {
     const q = searchInput.value.trim().toUpperCase();
-    clearBtn.style.display = q ? "inline-block" : "none";
-
     const pool = getCurrentPool();
-    const filtered = pool.filter(g => {
+    return pool.filter(g => {
       if (activeMc3 !== "SEMUA" && g.mc3 !== activeMc3) return false;
       if (onlyInStock && g.totalQty <= 0) return false;
       if (!q) return true;
@@ -590,7 +612,13 @@
         || g.dispBins.toUpperCase().includes(q)
         || g.skus.some(s => s.includes(q));
     });
+  }
 
+  function renderCatalog() {
+    const q = searchInput.value.trim().toUpperCase();
+    clearBtn.style.display = q ? "inline-block" : "none";
+
+    const filtered = getFilteredItems();
     const totalPcs = filtered.reduce((acc, g) => acc + g.totalQty, 0);
     itemCount.textContent = `${filtered.length} Generic`;
     summaryPill.textContent = `${filtered.length} Generic • ${totalPcs.toLocaleString("id-ID")} pcs`;
@@ -684,6 +712,74 @@
     });
 
     catalogContainer.innerHTML = html;
+  }
+
+  function printA4() {
+    const list = getFilteredItems().slice().sort((a, b) => {
+      const c = a.mc3.localeCompare(b.mc3);
+      return c !== 0 ? c : a.generic.localeCompare(b.generic);
+    });
+
+    const isEx = currentTab === "expromo";
+    const totalPcs = list.reduce((acc, g) => acc + (Number(g.totalQty) || 0), 0);
+    const now = new Date();
+    const stamp = `${now.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })} • ${now.toTimeString().slice(0, 5)}`;
+
+    const rowsHtml = list.map((g, i) => {
+      const hasCut = g.normalPrice > 0 && g.altPrice > 0 && g.altPrice < g.normalPrice;
+      const disc = g.discPct > 0 ? g.discPct : (hasCut ? Math.round(((g.normalPrice - g.altPrice) / g.normalPrice) * 100) : 0);
+      const promoInfo = disc > 0 ? `Disc ${disc}%` : "Bertingkat";
+      const hrgBefore = isEx
+        ? (hasCut ? `<span class="old-strike">${formatRp(g.altPrice)}</span>` : promoInfo)
+        : `<span class="old-strike">${formatRp(g.normalPrice)}</span>`;
+      const hrgAfter = isEx
+        ? `<strong>${formatRp(g.normalPrice)}</strong>`
+        : `<strong>${formatRp(g.altPrice)}</strong> (${promoInfo})`;
+
+      return `
+        <tr>
+          <td style="text-align:center;"><span class="chk"></span></td>
+          <td style="text-align:right;">${i + 1}</td>
+          <td style="font-family:monospace;">${g.generic}</td>
+          <td>${g.title}</td>
+          <td>${g.mc3}</td>
+          <td style="font-family:monospace;">${g.dispBins || "-"}</td>
+          <td style="text-align:center;">${g.totalQty}</td>
+          <td style="text-align:right;">${hrgBefore}</td>
+          <td style="text-align:right;">${hrgAfter}</td>
+        </tr>`;
+    }).join("");
+
+    document.getElementById("printSheet").innerHTML = `
+      <div class="ps-head">
+        <div>
+          <div style="font-size:11pt;font-weight:800;">CHECKLIST ${isEx ? "EX-PROMO (BALIK NORMAL)" : "KATALOG PROMO AKTIF"} — MC 3</div>
+          <div style="font-size:7.5pt;">Filter MC 3: ${activeMc3} • Stok: ${onlyInStock ? "Ada Stok" : "Semua"}</div>
+        </div>
+        <div style="text-align:right;font-size:7.5pt;">
+          <div>Cetak: ${stamp}</div>
+          <div><strong>Total: ${list.length} Generic • ${totalPcs.toLocaleString("id-ID")} pcs</strong></div>
+        </div>
+      </div>
+      <div class="ps-sec">${activeMc3} — ${list.length} GENERIC (${totalPcs.toLocaleString("id-ID")} PCS)</div>
+      <table class="ps-tbl">
+        <thead>
+          <tr>
+            <th style="width:24px;text-align:center;">✓</th>
+            <th style="width:32px;text-align:right;">No</th>
+            <th style="width:88px;">Generic</th>
+            <th>Nama Artikel</th>
+            <th style="width:92px;">MC 3</th>
+            <th style="width:118px;">Bin Display</th>
+            <th style="width:42px;text-align:center;">Stok</th>
+            <th style="width:86px;text-align:right;">Before</th>
+            <th style="width:138px;text-align:right;">After / Promo</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml || `<tr><td colspan="9" style="text-align:center;">Tidak ada data untuk dicetak.</td></tr>`}</tbody>
+      </table>`;
+
+    window.print();
   }
 
   function loadCache() {
