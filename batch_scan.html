@@ -10,61 +10,37 @@
       --sidebar-bg: #1c2229;
       --sidebar-hover: rgba(255, 255, 255, 0.07);
       --sidebar-border: rgba(255, 255, 255, 0.08);
-      --bg-canvas: #f5f5f7;
-      --bg-elevated: #ffffff;
-      --bg-glass: rgba(245, 245, 247, 0.82);
-      --bg-pill: rgba(118, 118, 128, 0.12);
-      --bg-subtle: #f5f5f7;
-      --text-primary: #1d1d1f;
-      --text-secondary: #86868b;
-      --text-tertiary: #6e6e73;
-      --accent: #0071e3;
-      --green-text: #16a34a;
-      --green-bg: rgba(34, 197, 94, 0.14);
-      --purple-text: #7e22ce;
-      --purple-bg: rgba(168, 85, 247, 0.14);
-      --red-text: #d70015;
-      --red-bg: rgba(255, 59, 48, 0.14);
-      --divider: rgba(0, 0, 0, 0.06);
-      --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.04);
+      --bg-canvas: #0b0d10;
+      --bg-card: #16191f;
+      --bg-box: #1e222a;
+      --bg-glass: rgba(11, 13, 16, 0.86);
+      --bg-pill: rgba(118, 118, 128, 0.22);
+      --text-primary: #f5f5f7;
+      --text-secondary: #98989d;
+      --green-text: #4ade80;
+      --red-text: #ff6961;
+      --red-bg: rgba(255, 69, 58, 0.18);
+      --divider: rgba(255, 255, 255, 0.08);
       --radius-card: 18px;
       --radius-pill: 980px;
     }
 
-    body.theme-dark {
-      --bg-canvas: #0b0d10;
-      --bg-elevated: #181a1f;
-      --bg-glass: rgba(11, 13, 16, 0.82);
-      --bg-pill: rgba(118, 118, 128, 0.24);
-      --bg-subtle: #22252c;
-      --text-primary: #f5f5f7;
-      --text-secondary: #98989d;
-      --text-tertiary: #8e8e93;
-      --accent: #2997ff;
-      --green-text: #4ade80;
-      --green-bg: rgba(34, 197, 94, 0.16);
-      --purple-text: #d8b4fe;
-      --purple-bg: rgba(168, 85, 247, 0.2);
-      --red-text: #ff453a;
-      --red-bg: rgba(255, 69, 58, 0.16);
-      --divider: rgba(255, 255, 255, 0.08);
-      --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.35);
+    body.theme-light {
+      --bg-canvas: #f5f5f7;
+      --bg-card: #ffffff;
+      --bg-box: #f2f2f7;
+      --bg-glass: rgba(245, 245, 247, 0.88);
+      --bg-pill: rgba(118, 118, 128, 0.12);
+      --text-primary: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --green-text: #16a34a;
+      --red-text: #d70015;
+      --red-bg: rgba(255, 59, 48, 0.14);
+      --divider: rgba(0, 0, 0, 0.08);
     }
 
-    * {
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg-canvas);
-      color: var(--text-primary);
-      display: flex;
-      min-height: 100vh;
-      transition: 0.2s ease;
-    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg-canvas); color: var(--text-primary); display: flex; min-height: 100vh; }
 
     .sidebar {
       width: 248px; background: var(--sidebar-bg); border-right: 1px solid var(--sidebar-border);
@@ -72,33 +48,19 @@
     }
     .sidebar.collapsed { width: 70px; }
     .sb-top { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; height: 60px; border-bottom: 1px solid var(--sidebar-border); }
-    .brand-logo { font-size: 18px; font-weight: 700; color: #fff; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; text-decoration: none; white-space: nowrap; }
-    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--eiger-orange); flex-shrink: 0; }
+    .brand-logo { font-size: 18px; font-weight: 700; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--eiger-orange); }
     .brand-logo sup { font-size: 9.5px; font-weight: 800; color: var(--eiger-orange); }
     .sidebar.collapsed .brand-logo { display: none; }
     .btn-collapse { background: rgba(255,255,255,0.08); border: none; color: #cbd5e1; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-weight: 700; }
-
-    .sb-nav { padding: 14px 10px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
-    .nav-parent { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 10px; background: transparent; border: none; color: #cbd5e1; font-size: 13px; font-weight: 600; cursor: pointer; width: 100%; text-align: left; }
-    .nav-parent:hover { background: var(--sidebar-hover); color: #fff; }
-    .nav-parent.open { color: #fff; }
-    .nav-left { display: flex; align-items: center; gap: 11px; white-space: nowrap; overflow: hidden; }
-    .nav-icon { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; flex-shrink: 0; color: #94a3b8; }
-    .nav-parent.open .nav-icon { color: var(--eiger-orange); }
-    .chevron { font-size: 10px; color: #64748b; transition: transform 0.2s; }
-    .nav-parent.open .chevron { transform: rotate(180deg); color: #cbd5e1; }
-    .sidebar.collapsed .nav-label, .sidebar.collapsed .chevron { display: none; }
-    .sub-menu { display: none; flex-direction: column; gap: 3px; padding: 2px 0 4px 28px; }
-    .sub-menu.show { display: flex; }
-    .sidebar.collapsed .sub-menu { padding-left: 0; align-items: center; }
-    .sub-link { display: flex; align-items: center; gap: 9px; padding: 8px 12px; border-radius: 9px; text-decoration: none; color: #94a3b8; font-size: 13px; font-weight: 500; white-space: nowrap; }
-    .sub-link:hover { background: var(--sidebar-hover); color: #fff; }
-    .sub-link.active { background: var(--eiger-orange); color: #fff; font-weight: 600; }
-    .sidebar.collapsed .sub-text { display: none; }
-    .sb-divider { height: 1px; background: var(--sidebar-border); margin: 8px 6px; }
+    .sb-nav { padding: 14px 10px; display: flex; flex-direction: column; gap: 4px; }
+    .sb-link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: #cbd5e1; text-decoration: none; font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .sb-link:hover { background: var(--sidebar-hover); color: #fff; }
+    .sb-link.active { background: var(--eiger-orange); color: #fff; }
+    .sidebar.collapsed .sb-text { display: none; }
 
     .mobile-bar { display: none; align-items: center; justify-content: space-between; background: var(--sidebar-bg); padding: 12px 16px; }
-    .btn-burger { background: rgba(255,255,255,0.1); border: none; color: #fff; padding: 7px 12px; border-radius: 8px; font-size: 15px; cursor: pointer; }
+    .btn-burger { background: rgba(255,255,255,0.1); border: none; color: #fff; padding: 7px 12px; border-radius: 8px; font-size: 14px; cursor: pointer; }
     .sb-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 50; }
     @media screen and (max-width: 820px) {
       body { flex-direction: column; }
@@ -111,391 +73,336 @@
     .main-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .glass-topbar {
       position: sticky; top: 0; z-index: 40; height: 60px; padding: 0 24px;
-      background: var(--bg-glass); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+      background: var(--bg-glass); backdrop-filter: saturate(180%) blur(20px);
       border-bottom: 1px solid var(--divider); display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .topbar-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .topbar-title h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
-    .topbar-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--bg-pill); color: var(--text-tertiary); white-space: nowrap; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-left h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--bg-pill); color: var(--text-secondary); }
     .topbar-actions { display: flex; align-items: center; gap: 8px; }
-    .pill-btn { border: none; background: var(--bg-pill); color: var(--text-primary); font-size: 12.5px; font-weight: 600; padding: 7px 13px; border-radius: var(--radius-pill); cursor: pointer; white-space: nowrap; }
-    .pill-btn.primary { background: var(--accent); color: #fff; }
-    .pill-btn.orange { background: var(--eiger-orange); color: #fff; }
+    .pill-btn { border: none; border-radius: var(--radius-pill); padding: 7px 13px; font-size: 12px; font-weight: 700; cursor: pointer; background: var(--bg-pill); color: var(--text-primary); }
+    .pill-btn.primary { background: #0a84ff; color: #fff; }
     .pill-btn.danger { background: var(--red-bg); color: var(--red-text); }
 
-    .workspace { width: 100%; max-width: 1100px; margin: 0 auto; padding: 24px 24px 60px; }
+    .workspace { width: 100%; max-width: 1040px; margin: 0 auto; padding: 22px 24px 80px; }
 
-    .scan-box {
-      background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
-      padding: 8px 10px; display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+    .scan-bar {
+      background: var(--bg-card); border: 1px solid var(--divider); border-radius: var(--radius-card);
+      padding: 8px 10px 8px 18px; display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
     }
-    .scan-input {
+    .scan-bar input {
       flex: 1; border: none; background: transparent; color: var(--text-primary);
-      font-size: 16px; font-weight: 600; padding: 12px 14px; outline: none; min-width: 0;
+      font-size: 15.5px; font-weight: 500; outline: none; min-width: 0; padding: 10px 0;
     }
-    .scan-input::placeholder { color: var(--text-secondary); font-weight: 400; }
+    .scan-bar input::placeholder { color: var(--text-secondary); }
+    .btn-add {
+      border: none; background: var(--eiger-orange); color: #fff; font-size: 13.5px; font-weight: 800;
+      padding: 11px 20px; border-radius: var(--radius-pill); cursor: pointer; white-space: nowrap;
+    }
 
-    .summary-strip {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px;
+    .empty-scan {
+      background: var(--bg-card); border: 1px solid var(--divider); border-radius: var(--radius-card);
+      padding: 46px 24px; text-align: center; color: var(--text-secondary); font-size: 14.5px;
     }
-    @media screen and (max-width: 760px) {
-      .summary-strip { grid-template-columns: repeat(2, 1fr); }
-      .workspace { padding: 18px 16px 48px; }
-      .glass-topbar { padding: 0 16px; }
-    }
-    .sum-card {
-      background: var(--bg-elevated); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow-card);
-    }
-    .sum-lbl { font-size: 11px; color: var(--text-secondary); font-weight: 600; display: block; margin-bottom: 4px; }
-    .sum-val { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
 
-    .batch-list { display: flex; flex-direction: column; gap: 10px; }
-    .batch-row {
-      background: var(--bg-elevated); border-radius: 16px; box-shadow: var(--shadow-card);
-      padding: 15px 18px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+    .item-card {
+      background: var(--bg-card); border: 1px solid var(--divider); border-radius: 20px;
+      padding: 20px 22px; margin-bottom: 14px;
     }
-    .br-left { flex: 1; min-width: 240px; }
-    .br-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
-    .br-sku { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; color: var(--eiger-orange); }
-    .br-badge { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: var(--radius-pill); }
-    .br-badge.promo { background: var(--red-bg); color: var(--red-text); }
-    .br-badge.expromo { background: var(--purple-bg); color: var(--purple-text); }
-    .br-badge.normal { background: var(--green-bg); color: var(--green-text); }
-    .br-badge.unknown { background: var(--bg-pill); color: var(--text-secondary); }
-    .br-title { font-size: 14.5px; font-weight: 700; margin: 0 0 4px; }
-    .br-meta { font-size: 11.5px; color: var(--text-secondary); font-weight: 500; }
+    .ic-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+    .ic-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ic-sku { font-family: ui-monospace, monospace; font-size: 13px; font-weight: 800; color: var(--eiger-orange); }
+    .ic-disc { font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--red-bg); color: var(--red-text); }
+    .ic-mc3 { font-size: 11.5px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; }
+    .ic-title { margin: 0 0 6px; font-size: 18px; font-weight: 800; line-height: 1.3; }
+    .ic-stock { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; margin-bottom: 14px; }
 
-    .br-right { display: flex; align-items: center; gap: 16px; }
-    .br-prices { text-align: right; }
-    .br-old { font-size: 11.5px; color: var(--text-secondary); text-decoration: line-through; display: block; }
-    .br-net { font-size: 16px; font-weight: 800; color: var(--eiger-orange); }
-    .qty-ctrl { display: flex; align-items: center; gap: 6px; background: var(--bg-subtle); padding: 4px 8px; border-radius: var(--radius-pill); }
-    .qty-btn { border: none; background: var(--bg-elevated); color: var(--text-primary); width: 24px; height: 24px; border-radius: 50%; font-weight: 800; cursor: pointer; }
-    .qty-num { font-size: 13px; font-weight: 700; min-width: 22px; text-align: center; }
+    .ic-bottom {
+      display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center;
+      background: var(--bg-box); border-radius: 16px; padding: 14px 18px;
+    }
+    @media screen and (max-width: 680px) { .ic-bottom { grid-template-columns: 1fr; } }
 
-    .empty-box {
-      background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
-      padding: 44px 20px; text-align: center; color: var(--text-secondary); font-size: 14px;
+    .price-cols { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .p-lbl { font-size: 11px; color: var(--text-secondary); margin-bottom: 2px; }
+    .p-before { font-size: 16px; font-weight: 700; color: var(--text-secondary); text-decoration: line-through; }
+    .p-after { font-size: 24px; font-weight: 900; color: var(--eiger-orange); letter-spacing: -0.02em; }
+    .p-save { font-size: 17px; font-weight: 800; color: var(--green-text); }
+
+    .qty-box {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--bg-card); border: 1px solid var(--divider); border-radius: var(--radius-pill); padding: 4px;
+    }
+    .qty-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: var(--bg-pill); color: var(--text-primary); font-size: 18px; font-weight: 800; cursor: pointer;
+    }
+    .qty-val { min-width: 34px; text-align: center; font-size: 16px; font-weight: 900; }
+    .btn-del {
+      border: none; background: transparent; color: var(--red-text); font-size: 12px; font-weight: 700;
+      padding: 6px 10px; border-radius: 999px; cursor: pointer;
     }
   </style>
 </head>
 <body>
-
-<div class="mobile-bar">
-  <button class="btn-burger" type="button" onclick="toggleMobileSidebar()">☰ Menu</button>
-  <span class="brand-logo"><span class="brand-dot"></span>Eigerindo<sup>MPI</sup></span>
-  <span style="width:44px;"></span>
-</div>
-<div id="sbOverlay" class="sb-overlay" onclick="toggleMobileSidebar()"></div>
-
-<aside id="sidebar" class="sidebar">
-  <div class="sb-top">
+  <div class="mobile-bar">
+    <button class="btn-burger" type="button" onclick="toggleMobileSidebar()">☰ Menu</button>
     <a href="index.html" class="brand-logo"><span class="brand-dot"></span>Eigerindo<sup>MPI</sup></a>
-    <button class="btn-collapse" type="button" id="collapseBtn" onclick="toggleSidebar()">←</button>
+    <span style="width:44px;"></span>
   </div>
-  <nav class="sb-nav">
-    <div>
-      <button class="nav-parent open" type="button" onclick="toggleDropdown('dd-promo', this)">
-        <span class="nav-left">
-          <svg class="nav-icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          <span class="nav-label">Cek Promo & Harga</span>
-        </span>
-        <span class="chevron">▼</span>
-      </button>
-      <div id="dd-promo" class="sub-menu show">
-        <a href="index.html" class="sub-link"><span>🔍</span><span class="sub-text">Cek Satuan</span></a>
-        <a href="batch_scan.html" class="sub-link active"><span>📦</span><span class="sub-text">Cek Banyak</span></a>
-        <a href="max_10.html" class="sub-link"><span>🏷️</span><span class="sub-text">Max Disc 10%</span></a>
-        <a href="naik_harga.html" class="sub-link"><span>📈</span><span class="sub-text">Naik Harga</span></a>
+  <div id="sbOverlay" class="sb-overlay" onclick="toggleMobileSidebar()"></div>
+
+  <aside id="sidebar" class="sidebar">
+    <div class="sb-top">
+      <a href="index.html" class="brand-logo"><span class="brand-dot"></span>Eigerindo<sup>MPI</sup></a>
+      <button class="btn-collapse" type="button" id="collapseBtn" onclick="toggleSidebar()">←</button>
+    </div>
+    <nav class="sb-nav">
+      <a href="index.html" class="sb-link">🔍 <span class="sb-text">Cek Satuan</span></a>
+      <a href="batch_scan.html" class="sb-link active">📦 <span class="sb-text">Cek Banyak</span></a>
+      <a href="max_10.html" class="sb-link">🏷️ <span class="sb-text">Max Disc 10%</span></a>
+      <a href="naik_harga.html" class="sb-link">📈 <span class="sb-text">Naik Harga</span></a>
+      <a href="display_check.html" class="sb-link">🧩 <span class="sb-text">Cek Display</span></a>
+    </nav>
+  </aside>
+
+  <div class="main-stage">
+    <header class="glass-topbar">
+      <div class="topbar-left">
+        <h1>Cek Banyak (Batch Scan)</h1>
+        <span id="countBadge" class="badge">0 Item</span>
       </div>
-    </div>
-    <div>
-      <button class="nav-parent" type="button" onclick="toggleDropdown('dd-inv', this)">
-        <span class="nav-left">
-          <svg class="nav-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-          <span class="nav-label">Inventory & Bin</span>
-        </span>
-        <span class="chevron">▼</span>
-      </button>
-      <div id="dd-inv" class="sub-menu">
-        <a href="display_check.html" class="sub-link"><span>🧩</span><span class="sub-text">Cek Display</span></a>
+      <div class="topbar-actions">
+        <button type="button" class="pill-btn danger" onclick="clearBatch()">Hapus Semua</button>
+        <button type="button" class="pill-btn" id="themeBtn" onclick="toggleTheme()">Light</button>
+        <button type="button" class="pill-btn primary" id="syncBtn" onclick="syncMaster(true)">Sync</button>
       </div>
-    </div>
-    <div class="sb-divider"></div>
-  </nav>
-</aside>
+    </header>
 
-<div class="main-stage">
-  <header class="glass-topbar">
-    <div class="topbar-title">
-      <h1>Cek Banyak (Batch Scan)</h1>
-      <span id="dbBadge" class="topbar-badge">0 SKU DB</span>
-    </div>
-    <div class="topbar-actions">
-      <button type="button" class="pill-btn danger" onclick="clearBatch()">Hapus Semua</button>
-      <button id="themeBtn" type="button" class="pill-btn" onclick="toggleTheme()">Dark</button>
-      <button id="syncBtn" type="button" class="pill-btn primary" onclick="syncMaster(true)">Sync</button>
-    </div>
-  </header>
-
-  <main class="workspace">
-    <div class="scan-box">
-      <input type="text" id="scanInput" class="scan-input" placeholder="Scan barcode beruntun atau ketik SKU / Generic lalu tekan Enter..." autofocus autocomplete="off" spellcheck="false">
-      <button type="button" class="pill-btn orange" onclick="handleScanEnter()">Tambah</button>
-    </div>
-
-    <div class="summary-strip">
-      <div class="sum-card">
-        <span class="sum-lbl">Total Item (Qty)</span>
-        <span id="sumQty" class="sum-val">0 pcs</span>
+    <main class="workspace">
+      <div class="scan-bar">
+        <input id="scanInput" type="text" placeholder="Scan barcode beruntun atau ketik SKU / Generic lalu tekan Enter..." autocomplete="off" autofocus>
+        <button type="button" class="btn-add" onclick="addFromInput()">Tambah</button>
       </div>
-      <div class="sum-card">
-        <span class="sum-lbl">Total Harga Before (Normal)</span>
-        <span id="sumNormal" class="sum-val">Rp 0</span>
+
+      <div id="listContainer">
+        <div class="empty-scan">Arahkan kursor ke kolom scan di atas, lalu scan beberapa barcode sekaligus.</div>
       </div>
-      <div class="sum-card">
-        <span class="sum-lbl">Total Hemat Promo</span>
-        <span id="sumSaving" class="sum-val" style="color:var(--green-text);">Rp 0</span>
-      </div>
-      <div class="sum-card">
-        <span class="sum-lbl">Total Harga After (Net Bayar)</span>
-        <span id="sumNet" class="sum-val" style="color:var(--eiger-orange);">Rp 0</span>
-      </div>
-    </div>
+    </main>
+  </div>
 
-    <div id="batchContainer" class="batch-list">
-      <div class="empty-box">Arahkan kursor ke kolom scan di atas, lalu scan beberapa barcode sekaligus.</div>
-    </div>
-  </main>
-</div>
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzHNxWkAuNfgJKR1dlSHKEyB_4C88kfULZFr7svrwTkLBM9s2mJJl7NtN-uTb2RtwLK/exec";
+    const MASTER_CACHE_KEY = "EIGER_BATCH_MASTER_V33";
 
-<script>
-  function applySavedTheme() {
-    const saved = localStorage.getItem("EIGER_UI_THEME") || "light";
-    document.body.className = saved === "dark" ? "theme-dark" : "";
-    document.getElementById("themeBtn").textContent = saved === "dark" ? "Light" : "Dark";
-  }
-  function toggleTheme() {
-    const isDark = document.body.classList.contains("theme-dark");
-    localStorage.setItem("EIGER_UI_THEME", isDark ? "light" : "dark");
-    applySavedTheme();
-  }
-  applySavedTheme();
+    let masterList = [];
+    let promoMap = new Map();
+    let batchItems = [];
 
-  function toggleDropdown(id, btn) { const el = document.getElementById(id); btn.classList.toggle("open", el.classList.toggle("show")); }
-  function toggleSidebar() { const collapsed = document.getElementById("sidebar").classList.toggle("collapsed"); document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←"; }
-  function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
+    const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
 
-  const API_URL = "https://script.google.com/macros/s/AKfycbzHNxWkAuNfgJKR1dlSHKEyB_4C88kfULZFr7svrwTkLBM9s2mJJl7NtN-uTb2RtwLK/exec";
-  const CACHE_KEY = "EIGER_BATCH_MASTER_V33";
-
-  let masterLookup = new Map();
-  let batchItems = [];
-
-  const scanInput = document.getElementById("scanInput");
-  const batchContainer = document.getElementById("batchContainer");
-  const dbBadge = document.getElementById("dbBadge");
-  const syncBtn = document.getElementById("syncBtn");
-
-  function formatRp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
-
-  function buildLookupMap(rows) {
-    masterLookup.clear();
-    let uniqueSku = 0;
-
-    rows.forEach(r => {
-      const sku = String(r[0] || "").trim().toUpperCase();
-      if (!sku) return;
-      uniqueSku++;
-
-      const generic = String(r[1] || sku.slice(0, 9)).trim().toUpperCase();
-      const title = String(r[2] || sku).trim().toUpperCase();
-      const price = Number(r[3]) || 0;
-      const mc2 = String(r[4] || "-").trim().toUpperCase();
-      const mc3 = String(r[5] || "-").trim().toUpperCase();
-      const barcode = String(r[6] || "").trim().toUpperCase();
-      const stockQty = Number(r[7]) || 0;
-      const dispQty = Number(r[8]) || 0;
-      const promoStatus = String(r[9] || "NORMAL").trim().toUpperCase();
-      let activeDisc = Number(r[10]) || 0;
-      if (activeDisc > 0 && activeDisc < 1) activeDisc = Math.round(activeDisc * 100);
-      const netPrice = Number(r[11]) || price;
-      const dispBins = String(r[12] || "").trim();
-
-      if (activeDisc <= 0 && price > 0 && netPrice > 0 && netPrice < price) {
-        activeDisc = Math.round(((price - netPrice) / price) * 100);
-      }
-
-      const obj = {
-        sku, generic, title, price, mc2, mc3, barcode,
-        stockQty, dispQty, promoStatus, activeDisc, netPrice, dispBins
-      };
-
-      masterLookup.set(sku, obj);
-      if (barcode) masterLookup.set(barcode, obj);
-      if (!masterLookup.has(generic)) masterLookup.set(generic, obj);
-    });
-
-    dbBadge.textContent = `${uniqueSku.toLocaleString("id-ID")} SKU DB`;
-  }
-
-  function loadCache() {
-    try {
-      const raw = localStorage.getItem(CACHE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.data)) {
-          buildLookupMap(parsed.data);
-          syncBtn.textContent = parsed.updatedAt || "Siap";
-          return true;
-        }
-      }
-    } catch (e) {}
-    return false;
-  }
-
-  async function syncMaster(manual = false) {
-    if (manual || masterLookup.size === 0) syncBtn.textContent = "Syncing...";
-    try {
-      const ref = manual ? "&refresh=1" : "";
-      const res = await fetch(`${API_URL}?mode=all${ref}`);
-      const json = await res.json();
-      if (json.status === "success" && Array.isArray(json.data)) {
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ updatedAt: json.updatedAt, data: json.data })); } catch (e) {}
-        buildLookupMap(json.data);
-        syncBtn.textContent = json.updatedAt || "Synced";
-      }
-    } catch (err) {
-      syncBtn.textContent = "Retry";
+    function applyTheme() {
+      const saved = localStorage.getItem("EIGER_UI_THEME") || "dark";
+      document.body.classList.toggle("theme-light", saved === "light");
+      document.getElementById("themeBtn").textContent = saved === "light" ? "Dark" : "Light";
     }
-  }
+    function toggleTheme() {
+      const next = document.body.classList.contains("theme-light") ? "dark" : "light";
+      localStorage.setItem("EIGER_UI_THEME", next);
+      applyTheme();
+    }
+    applyTheme();
 
-  loadCache();
-  syncMaster(false);
-
-  function handleScanEnter() {
-    const code = scanInput.value.trim().toUpperCase();
-    if (!code) return;
-
-    const found = masterLookup.get(code) || null;
-    const key = found ? found.sku : code;
-
-    const existing = batchItems.find(x => x.key === key);
-    if (existing) {
-      existing.qty += 1;
-    } else {
-      batchItems.unshift({ key, scannedCode: code, item: found, qty: 1 });
+    function toggleSidebar() {
+      const collapsed = document.getElementById("sidebar").classList.toggle("collapsed");
+      document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←";
+    }
+    function toggleMobileSidebar() {
+      document.getElementById("sidebar").classList.toggle("mobile-open");
+      document.getElementById("sbOverlay").classList.toggle("show");
     }
 
-    scanInput.value = "";
-    scanInput.focus();
-    renderBatch();
-  }
-
-  scanInput.addEventListener("keypress", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      handleScanEnter();
+    function indexPromoRows(rows) {
+      promoMap.clear();
+      (rows || []).forEach(r => {
+        const generic = String(r[0] || "").trim().toUpperCase();
+        const normalPrice = Number(r[4]) || 0;
+        let discPct = Number(r[5]) || 0;
+        if (discPct > 0 && discPct < 1) discPct = Math.round(discPct * 100);
+        const netPrice = Number(r[6]) || (discPct > 0 ? Math.round(normalPrice * (1 - discPct / 100)) : normalPrice);
+        const skus = Array.isArray(r[9]) ? r[9] : [];
+        const entry = { normalPrice, netPrice, discPct };
+        if (generic) promoMap.set(generic, entry);
+        skus.forEach(s => promoMap.set(String(s).trim().toUpperCase(), entry));
+      });
     }
-  });
 
-  function updateQty(idx, delta) {
-    batchItems[idx].qty += delta;
-    if (batchItems[idx].qty <= 0) batchItems.splice(idx, 1);
-    renderBatch();
-  }
+    function findItem(code) {
+      const q = String(code || "").trim().toUpperCase();
+      if (!q) return null;
+      const m = masterList.find(x => x.sku === q || x.barcode === q || x.generic === q)
+        || masterList.find(x => x.sku.includes(q) || x.generic.includes(q));
+      const p = promoMap.get(q) || (m ? (promoMap.get(m.sku) || promoMap.get(m.generic)) : null);
 
-  function clearBatch() {
-    batchItems = [];
-    renderBatch();
-    scanInput.focus();
-  }
+      if (!m && !p) return null;
+      const sku = (m && m.sku) || q;
+      const generic = (m && m.generic) || q.slice(0, 9);
+      const title = (m && m.title) || sku;
+      const mc3 = (m && m.mc3) || "LAINNYA";
+      const stockQty = m ? Number(m.stockQty) || 0 : 0;
+      const dispQty = m ? Number(m.dispQty) || 0 : 0;
+      const normalPrice = (p && p.normalPrice) || (m && m.price) || 0;
+      const netPrice = p ? p.netPrice : normalPrice;
+      const discPct = p ? p.discPct : (normalPrice > 0 && netPrice < normalPrice ? Math.round(((normalPrice - netPrice) / normalPrice) * 100) : 0);
 
-  function renderBatch() {
-    let totalQty = 0;
-    let totalNormal = 0;
-    let totalNet = 0;
+      return { sku, generic, title, mc3, stockQty, dispQty, normalPrice, netPrice, discPct };
+    }
 
-    batchItems.forEach(entry => {
-      totalQty += entry.qty;
-      if (entry.item) {
-        totalNormal += entry.item.price * entry.qty;
-        totalNet += entry.item.netPrice * entry.qty;
+    function addFromInput() {
+      const inp = document.getElementById("scanInput");
+      const raw = inp.value.trim().toUpperCase();
+      if (!raw) return;
+
+      const found = findItem(raw);
+      if (!found) {
+        alert(`Artikel "${raw}" tidak ditemukan.`);
+        inp.select();
+        return;
       }
-    });
 
-    document.getElementById("sumQty").textContent = `${totalQty} pcs`;
-    document.getElementById("sumNormal").textContent = formatRp(totalNormal);
-    document.getElementById("sumSaving").textContent = formatRp(totalNormal - totalNet);
-    document.getElementById("sumNet").textContent = formatRp(totalNet);
+      const existing = batchItems.find(x => x.sku === found.sku);
+      if (existing) existing.qty += 1;
+      else batchItems.push({ ...found, qty: 1 });
 
-    if (batchItems.length === 0) {
-      batchContainer.innerHTML = `<div class="empty-box">Arahkan kursor ke kolom scan di atas, lalu scan beberapa barcode sekaligus.</div>`;
-      return;
+      inp.value = "";
+      inp.focus();
+      renderBatch();
     }
 
-    batchContainer.innerHTML = batchItems.map((entry, idx) => {
-      const it = entry.item;
-      if (!it) {
+    function changeQty(sku, delta) {
+      const idx = batchItems.findIndex(x => x.sku === sku);
+      if (idx === -1) return;
+      batchItems[idx].qty += delta;
+      if (batchItems[idx].qty <= 0) batchItems.splice(idx, 1);
+      renderBatch();
+    }
+
+    function removeItem(sku) {
+      batchItems = batchItems.filter(x => x.sku !== sku);
+      renderBatch();
+    }
+
+    function clearBatch() {
+      batchItems = [];
+      renderBatch();
+    }
+
+    function renderBatch() {
+      const totalQty = batchItems.reduce((a, b) => a + b.qty, 0);
+      document.getElementById("countBadge").textContent = `${batchItems.length} SKU • ${totalQty} pcs`;
+
+      const container = document.getElementById("listContainer");
+      if (!batchItems.length) {
+        container.innerHTML = `<div class="empty-scan">Arahkan kursor ke kolom scan di atas, lalu scan beberapa barcode sekaligus.</div>`;
+        return;
+      }
+
+      container.innerHTML = batchItems.map(it => {
+        const beforeTotal = it.normalPrice * it.qty;
+        const afterTotal = it.netPrice * it.qty;
+        const saveTotal = Math.max(0, beforeTotal - afterTotal);
+        const discBadge = it.discPct > 0 ? `<span class="ic-disc">🏷️ DISC ${it.discPct}%</span>` : "";
+
         return `
-          <div class="batch-row">
-            <div class="br-left">
-              <div class="br-top">
-                <span class="br-sku">${entry.scannedCode}</span>
-                <span class="br-badge unknown">TIDAK DITEMUKAN</span>
+          <article class="item-card">
+            <div class="ic-top">
+              <div class="ic-meta">
+                <span class="ic-sku">${it.sku}</span>
+                ${discBadge}
+                <span class="ic-mc3">${it.mc3}</span>
               </div>
-              <div class="br-title">Kode barcode / SKU belum terdaftar di Rekap Aktif</div>
+              <button type="button" class="btn-del" onclick="removeItem('${it.sku}')">Hapus</button>
             </div>
-            <div class="br-right">
-              <div class="qty-ctrl">
-                <button type="button" class="qty-btn" onclick="updateQty(${idx}, -1)">-</button>
-                <span class="qty-num">${entry.qty}</span>
-                <button type="button" class="qty-btn" onclick="updateQty(${idx}, 1)">+</button>
+            <h2 class="ic-title">${it.title}</h2>
+            <div class="ic-stock">Stok: ${it.stockQty} pcs (Disp: ${it.dispQty}) • Qty Scan: ${it.qty} pcs</div>
+            <div class="ic-bottom">
+              <div class="price-cols">
+                <div>
+                  <div class="p-lbl">Before (Normal)</div>
+                  <div class="p-before">${rp(beforeTotal)}</div>
+                </div>
+                <div>
+                  <div class="p-lbl">After (Netto)</div>
+                  <div class="p-after">${rp(afterTotal)}</div>
+                </div>
+                <div>
+                  <div class="p-lbl">Total Diskon / Hemat</div>
+                  <div class="p-save">-${rp(saveTotal)}</div>
+                </div>
+              </div>
+              <div class="qty-box">
+                <button type="button" class="qty-btn" onclick="changeQty('${it.sku}', -1)">−</button>
+                <span class="qty-val">${it.qty}</span>
+                <button type="button" class="qty-btn" onclick="changeQty('${it.sku}', 1)">+</button>
               </div>
             </div>
-          </div>`;
+          </article>`;
+      }).join("");
+    }
+
+    function loadCachedMaster() {
+      try {
+        const raw = localStorage.getItem(MASTER_CACHE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.master)) masterList = parsed.master;
+        if (Array.isArray(parsed.active)) indexPromoRows(parsed.active);
+        document.getElementById("syncBtn").textContent = parsed.updatedAt || "Siap";
+      } catch (e) {}
+    }
+
+    async function syncMaster(manual = false) {
+      const btn = document.getElementById("syncBtn");
+      btn.textContent = "Syncing...";
+      try {
+        const res = await fetch(`${API_URL}?mode=diskonmc3${manual ? "&refresh=1" : ""}`);
+        const json = await res.json();
+        if (json.status === "success") {
+          masterList = Array.isArray(json.quick)
+            ? json.quick.map(r => ({
+                sku: String(r[0] || "").trim().toUpperCase(),
+                generic: String(r[1] || "").trim().toUpperCase(),
+                title: String(r[2] || "").trim().toUpperCase(),
+                price: Number(r[3]) || 0,
+                mc3: String(r[4] || "").trim().toUpperCase(),
+                barcode: String(r[5] || "").trim().toUpperCase(),
+                stockQty: Number(r[6]) || 0,
+                dispQty: Number(r[7]) || 0
+              }))
+            : masterList;
+          indexPromoRows(json.active || []);
+          localStorage.setItem(MASTER_CACHE_KEY, JSON.stringify({
+            updatedAt: json.updatedAt,
+            active: json.active || [],
+            expromo: json.expromo || [],
+            master: masterList
+          }));
+          btn.textContent = json.updatedAt || "Synced";
+        }
+      } catch (e) {
+        btn.textContent = "Retry";
       }
+    }
 
-      const hasCut = it.price > 0 && it.netPrice > 0 && it.netPrice < it.price;
-      const effDisc = it.activeDisc > 0 ? it.activeDisc : (hasCut ? Math.round(((it.price - it.netPrice) / it.price) * 100) : 0);
-
-      let badgeHtml = `<span class="br-badge normal">HARGA NORMAL</span>`;
-      let priceHtml = `<span class="br-net" style="color:var(--text-primary);">${formatRp(it.price * entry.qty)}</span>`;
-
-      if (it.promoStatus === "PROMO" || hasCut) {
-        const promoLbl = effDisc > 0 ? `🏷️ DISC ${effDisc}%` : `🏷️ BERTINGKAT`;
-        badgeHtml = `<span class="br-badge promo">${promoLbl}</span>`;
-        priceHtml = `
-          ${hasCut ? `<span class="br-old">${formatRp(it.price * entry.qty)}</span>` : ""}
-          <span class="br-net">${formatRp(it.netPrice * entry.qty)}</span>`;
-      } else if (it.promoStatus === "EX_PROMO") {
-        const exText = effDisc > 0 ? `🏷️ EX-DISC ${effDisc}% → NORMAL` : `🏷️ EX-BERTINGKAT → NORMAL`;
-        badgeHtml = `<span class="br-badge expromo">${exText}</span>`;
-        priceHtml = `<span class="br-net" style="color:var(--text-primary);">${formatRp(it.price * entry.qty)}</span>`;
+    document.getElementById("scanInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addFromInput();
       }
+    });
 
-      return `
-        <div class="batch-row">
-          <div class="br-left">
-            <div class="br-top">
-              <span class="br-sku">${it.sku}</span>
-              ${badgeHtml}
-              <span style="font-size:11px; color:var(--text-secondary); font-weight:600;">${it.mc3}</span>
-            </div>
-            <div class="br-title">${it.title}</div>
-            <div class="br-meta">Stok: ${it.stockQty} pcs (Disp: ${it.dispQty}) ${it.dispBins ? `• Bin: ${it.dispBins}` : ''}</div>
-          </div>
-          <div class="br-right">
-            <div class="br-prices">${priceHtml}</div>
-            <div class="qty-ctrl">
-              <button type="button" class="qty-btn" onclick="updateQty(${idx}, -1)">-</button>
-              <span class="qty-num">${entry.qty}</span>
-              <button type="button" class="qty-btn" onclick="updateQty(${idx}, 1)">+</button>
-            </div>
-          </div>
-        </div>`;
-    }).join("");
-  }
-</script>
+    loadCachedMaster();
+    syncMaster(false);
+  </script>
 </body>
 </html>
