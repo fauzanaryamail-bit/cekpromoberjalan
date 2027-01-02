@@ -352,16 +352,21 @@
   function toggleSidebar() { const collapsed = document.getElementById("sidebar").classList.toggle("collapsed"); document.getElementById("collapseBtn").textContent = collapsed ? "→" : "←"; }
   function toggleMobileSidebar() { document.getElementById("sidebar").classList.toggle("mobile-open"); document.getElementById("sbOverlay").classList.toggle("show"); }
 
-  const API_URL = "https://script.google.com/macros/s/AKfycbzHNxWkAuNfgJKR1dlSHKEyB_4C88kfULZFr7svrwTkLBM9s2mJJl7NtN-uTb2RtwLK/exec";
-  const CACHE_KEY = "EIGER_CEK_SATUAN_SKU_V1";
+  const API_URL = "https://script.google.com/macros/s/AKfycbwLQtjmqd4z-uY9ujILWTzZ-zeC3lhlqfAxfRXEKliqkpEWUditHdmKa2EjMPxdFhK8/exec";
+  const CACHE_KEY = "EIGER_CEK_SATUAN_SKU_V3";
+  ["EIGER_CEK_SATUAN_V33", "EIGER_CEK_SATUAN_SKU_V1", "EIGER_CEK_SATUAN_SKU_V2"].forEach(k => {
+    try { localStorage.removeItem(k); } catch (e) {}
+  });
 
   let activePromoList = [];
   let exPromoList = [];
   let allMasterList = [];
+  let skuIndexMap = {};
   let currentTab = "active";
-  let viewMode = "sku"; // "sku" | "generic"
+  let viewMode = "sku";
   let activeMc3 = "SEMUA";
   let onlyInStock = true;
+  let isSyncing = false;
 
   const searchInput = document.getElementById("searchInput");
   const clearBtn = document.getElementById("clearBtn");
@@ -374,7 +379,7 @@
   const infoBanner = document.getElementById("infoBanner");
   const syncBtn = document.getElementById("syncBtn");
 
-  function formatRp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
+  const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
 
   function parseDiscPct(val, normalPrice, netPrice) {
     let d = Number(val) || 0;
@@ -429,26 +434,26 @@
       const dispQty = Number(r[11]) || 0;
       const discBinQty = Number(r[12]) || 0;
 
-      // Dukungan opsional bila backend mengirim skuDetails di r[13]
       const rawSkuDetails = Array.isArray(r[13]) ? r[13] : [];
       const skuDetails = rawSkuDetails.length > 0
         ? rawSkuDetails.map(d => {
-            const skuCode = String(d.sku || d[0] || "").trim().toUpperCase();
-            const dTitle = String(d.title || d[1] || title).trim().toUpperCase();
-            const dNorm = Number(d.normalPrice ?? d[2] ?? normalPrice) || 0;
-            const dNet = Number(d.netPrice ?? d[3] ?? altPrice) || 0;
-            const dDisc = parseDiscPct(d.discPct ?? d[4] ?? discPct, dNorm, dNet);
-            const dQty = Number(d.qty ?? d[5] ?? 0) || 0;
-            const dBin = String(d.bin ?? d[6] ?? dispBins).trim();
+            const skuCode = String(d.sku || "").trim().toUpperCase();
+            const idx = skuIndexMap[skuCode];
+            const dTitle = String((idx && idx.title) || d.title || title).trim().toUpperCase();
+            const dNorm = Number((idx && idx.normalPrice) ?? d.normalPrice ?? normalPrice) || 0;
+            const dNet = Number((idx && idx.netPrice) ?? d.netPrice ?? altPrice) || 0;
+            const dDisc = parseDiscPct((idx && idx.discPct) ?? d.discPct ?? discPct, dNorm, dNet);
+            const dQty = Number((idx && idx.stockQty) ?? d.qty ?? 0) || 0;
+            const dBin = String((idx && idx.bin) || d.bin || dispBins).trim();
             const cs = parseColorSizeFromDesc(dTitle);
             return {
               code: skuCode,
               generic,
               title: dTitle,
-              color: String(d.color || cs.color || "").trim().toUpperCase(),
-              size: String(d.size || cs.size || "").trim().toUpperCase(),
-              mc2,
-              mc3,
+              color: cs.color,
+              size: cs.size,
+              mc2: String((idx && idx.mc2) || d.mc2 || mc2).trim().toUpperCase(),
+              mc3: String((idx && idx.mc3) || d.mc3 || mc3).trim().toUpperCase(),
               normalPrice: dNorm,
               altPrice: dNet,
               discPct: dDisc,
@@ -458,22 +463,22 @@
             };
           })
         : skus.map(skuCode => {
+            const idx = skuIndexMap[skuCode];
             const master = allMasterList.find(m => m.sku === skuCode);
-            const mNorm = (master && master.price) || normalPrice;
-            const mQty = master ? master.stockQty : (skus.length === 1 ? totalQty : 0);
-            const cs = parseColorSizeFromDesc((master && master.title) || title);
+            const dTitle = String((idx && idx.title) || (master && master.title) || title).trim().toUpperCase();
+            const cs = parseColorSizeFromDesc(dTitle);
             return {
               code: skuCode,
               generic,
-              title: (master && master.title) || title,
+              title: dTitle,
               color: cs.color,
               size: cs.size,
-              mc2,
-              mc3,
-              normalPrice: mNorm,
-              altPrice,
-              discPct,
-              totalQty: mQty,
+              mc2: String((idx && idx.mc2) || (master && master.mc2) || mc2).trim().toUpperCase(),
+              mc3: String((idx && idx.mc3) || (master && master.mc3) || mc3).trim().toUpperCase(),
+              normalPrice: Number((idx && idx.normalPrice) ?? (master && master.price) ?? normalPrice) || 0,
+              altPrice: Number((idx && idx.netPrice) ?? altPrice) || 0,
+              discPct: parseDiscPct((idx && idx.discPct) ?? discPct, normalPrice, altPrice),
+              totalQty: Number((idx && idx.stockQty) ?? (master && master.stockQty) ?? 0) || 0,
               dispBins,
               discBinQty
             };
@@ -484,6 +489,7 @@
   }
 
   function applyPayload(json) {
+    skuIndexMap = (json && json.skuIndex && typeof json.skuIndex === "object") ? json.skuIndex : {};
     activePromoList = normalizeGenericList(json.active || []);
     exPromoList = normalizeGenericList(json.expromo || []);
     renderMc3Chips();
@@ -508,15 +514,10 @@
     renderCatalog();
   }
 
-  function getCurrentGenericPool() {
-    return currentTab === "active" ? activePromoList : exPromoList;
-  }
-
+  function getCurrentGenericPool() { return currentTab === "active" ? activePromoList : exPromoList; }
   function getCurrentSkuPool() {
     const out = [];
-    getCurrentGenericPool().forEach(g => {
-      (g.skuDetails || []).forEach(s => out.push(s));
-    });
+    getCurrentGenericPool().forEach(g => (g.skuDetails || []).forEach(s => out.push(s)));
     return out;
   }
 
@@ -528,12 +529,8 @@
           if (activeMc3 !== "SEMUA" && s.mc3 !== activeMc3) return false;
           if (onlyInStock && s.totalQty <= 0) return false;
           if (!q) return true;
-          return s.code.includes(q)
-            || s.generic.includes(q)
-            || s.title.includes(q)
-            || s.color.includes(q)
-            || s.size.includes(q)
-            || s.mc3.includes(q)
+          return s.code.includes(q) || s.generic.includes(q) || s.title.includes(q)
+            || s.color.includes(q) || s.size.includes(q) || s.mc3.includes(q)
             || s.dispBins.toUpperCase().includes(q);
         })
         .sort((a, b) => a.mc3.localeCompare(b.mc3) || a.code.localeCompare(b.code));
@@ -544,11 +541,8 @@
         if (activeMc3 !== "SEMUA" && g.mc3 !== activeMc3) return false;
         if (onlyInStock && g.totalQty <= 0) return false;
         if (!q) return true;
-        return g.generic.includes(q)
-          || g.title.includes(q)
-          || g.mc3.includes(q)
-          || g.dispBins.toUpperCase().includes(q)
-          || g.skus.some(s => s.includes(q));
+        return g.generic.includes(q) || g.title.includes(q) || g.mc3.includes(q)
+          || g.dispBins.toUpperCase().includes(q) || g.skus.some(s => s.includes(q));
       })
       .sort((a, b) => a.mc3.localeCompare(b.mc3) || a.title.localeCompare(b.title));
   }
@@ -565,74 +559,45 @@
     ).join("");
   }
 
-  function selectMc3(mc3) {
-    activeMc3 = mc3;
-    renderMc3Chips();
-    renderCatalog();
-  }
-
-  function toggleOnlyStock() {
-    onlyInStock = !onlyInStock;
-    updateStockButtonUI();
-    renderMc3Chips();
-    renderCatalog();
-  }
-
-  function clearSearch() {
-    searchInput.value = "";
-    clearBtn.style.display = "none";
-    scanResultWrap.style.display = "none";
-    scanResultWrap.innerHTML = "";
-    renderCatalog();
-    searchInput.focus();
-  }
-
-  function inspectArticle(code) {
-    searchInput.value = code;
-    clearBtn.style.display = "inline-block";
-    showScanDetail(code);
-    renderCatalog();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+  function selectMc3(mc3) { activeMc3 = mc3; renderMc3Chips(); renderCatalog(); }
+  function toggleOnlyStock() { onlyInStock = !onlyInStock; updateStockButtonUI(); renderMc3Chips(); renderCatalog(); }
+  function clearSearch() { searchInput.value = ""; clearBtn.style.display = "none"; scanResultWrap.style.display = "none"; renderCatalog(); searchInput.focus(); }
+  function inspectArticle(code) { searchInput.value = code; clearBtn.style.display = "inline-block"; showScanDetail(code); renderCatalog(); window.scrollTo({ top: 0, behavior: "smooth" }); }
 
   function showScanDetail(query) {
-    const q = query.trim().toUpperCase();
+    const q = String(query || "").trim().toUpperCase();
     if (!q) { scanResultWrap.style.display = "none"; return; }
 
-    const skuMatch = activePromoList.flatMap(g => g.skuDetails || []).find(s => s.code === q || s.generic === q)
-      || activePromoList.flatMap(g => g.skuDetails || []).find(s => s.code.includes(q) || s.title.includes(q));
-
-    if (skuMatch) {
-      const hasCut = skuMatch.normalPrice > 0 && skuMatch.altPrice > 0 && skuMatch.altPrice < skuMatch.normalPrice;
-      const saving = Math.max(0, skuMatch.normalPrice - skuMatch.altPrice);
+    const exactSku = skuIndexMap[q] || Object.values(skuIndexMap).find(s => s.sku === q);
+    if (exactSku) {
+      const saving = Math.max(0, (exactSku.normalPrice || 0) - (exactSku.netPrice || 0));
       scanResultWrap.style.display = "block";
       scanResultWrap.innerHTML = `
         <div class="scan-card">
           <div class="scan-head">
-            <span class="scan-code">SKU: ${skuMatch.code} • GEN: ${skuMatch.generic} • Stok: ${skuMatch.totalQty} pcs</span>
+            <span class="scan-code">SKU: ${exactSku.sku} • GEN: ${exactSku.generic} • Stok: ${exactSku.stockQty || 0} pcs</span>
             <div class="scan-badges">
-              <span class="badge-chip">${skuMatch.mc3}</span>
-              <span class="badge-chip badge-disc">${skuMatch.discPct > 0 ? `🏷️ DISC ${skuMatch.discPct}%` : "🏷️ PROMO"}</span>
+              <span class="badge-chip">${exactSku.mc3 || "LAINNYA"}</span>
+              <span class="badge-chip badge-disc">${exactSku.discPct > 0 ? `🏷️ DISC ${exactSku.discPct}%` : "🏷️ PROMO"}</span>
             </div>
           </div>
-          <h2 class="scan-title">${skuMatch.title}</h2>
+          <h2 class="scan-title">${exactSku.title}</h2>
           <div class="scan-price-grid">
-            <div><span class="sp-lbl">Harga Normal</span><span class="sp-old">${formatRp(skuMatch.normalPrice)}</span></div>
-            <div><span class="sp-lbl">Hemat</span><strong style="font-size:15px; color:var(--green-text);">-${formatRp(saving)}</strong></div>
-            <div style="text-align:right;"><span class="sp-lbl">Harga Netto</span><span class="sp-new">${formatRp(skuMatch.altPrice)}</span></div>
+            <div><span class="sp-lbl">Harga Normal</span><span class="sp-old">${rp(exactSku.normalPrice)}</span></div>
+            <div><span class="sp-lbl">Hemat</span><strong style="font-size:15px; color:var(--green-text);">-${rp(saving)}</strong></div>
+            <div style="text-align:right;"><span class="sp-lbl">Harga Netto</span><span class="sp-new">${rp(exactSku.netPrice)}</span></div>
           </div>
         </div>`;
       return;
     }
 
     scanResultWrap.style.display = "block";
-    scanResultWrap.innerHTML = `<div class="scan-card" style="border-left-color:var(--text-secondary);"><div class="scan-title" style="margin:0;font-size:14.5px;">Artikel "<strong>${q}</strong>" tidak ditemukan.</div></div>`;
+    scanResultWrap.innerHTML = `<div class="scan-card" style="border-left-color:var(--text-secondary);"><div class="scan-title" style="margin:0;font-size:14.5px;">SKU "<strong>${q}</strong>" tidak ditemukan di skuIndex.</div></div>`;
   }
 
   function renderCatalog() {
     const q = searchInput.value.trim().toUpperCase();
     clearBtn.style.display = q ? "inline-block" : "none";
-
     const filtered = getFilteredItems();
     const totalPcs = filtered.reduce((acc, x) => acc + (Number(x.totalQty) || 0), 0);
     const unitLabel = viewMode === "sku" ? "SKU" : "Generic";
@@ -662,25 +627,22 @@
         const stockLabel = item.totalQty > 0 ? `${item.totalQty} pcs` : "Kosong";
         const stockClass = item.totalQty > 0 ? "in-stock" : "empty";
         const codeTag = viewMode === "sku" ? item.code : item.generic;
-        const metaLine = viewMode === "sku"
-          ? `GEN ${item.generic}${item.color ? ` • ${item.color}` : ""}${item.size ? ` • ${item.size}` : ""}`
-          : `${item.skuCount} SKU`;
+        const metaLine = viewMode === "sku" ? `GEN ${item.generic} • ${item.mc2}` : `${item.skuCount} SKU`;
+        const hasCut = item.normalPrice > 0 && item.altPrice > 0 && item.altPrice < item.normalPrice;
 
         if (currentTab === "active") {
-          const hasCut = item.normalPrice > 0 && item.altPrice > 0 && item.altPrice < item.normalPrice;
-          const badgeTxt = item.discPct > 0 ? `🏷️ DISC ${item.discPct}%` : "🏷️ BERTINGKAT";
           return `
             <div class="cat-card" onclick="inspectArticle('${codeTag}')">
               <div>
                 <div class="cc-top">
                   <span class="cc-gen">#${globalIdx} • ${codeTag}</span>
-                  <span class="cc-disc-pill ${item.discPct > 0 ? 'hot' : ''}">${badgeTxt}</span>
+                  <span class="cc-disc-pill ${item.discPct > 0 ? 'hot' : ''}">${item.discPct > 0 ? `🏷️ DISC ${item.discPct}%` : "🏷️ BERTINGKAT"}</span>
                 </div>
                 <h3 class="cc-title">${item.title}</h3>
                 <div class="cc-sub">${metaLine}</div>
                 <div class="cc-price-row">
-                  ${hasCut ? `<span class="cc-old">${formatRp(item.normalPrice)}</span>` : ""}
-                  <span class="cc-new">${formatRp(item.altPrice)}</span>
+                  ${hasCut ? `<span class="cc-old">${rp(item.normalPrice)}</span>` : ""}
+                  <span class="cc-new">${rp(item.altPrice)}</span>
                 </div>
               </div>
               <div class="cc-foot">
@@ -690,7 +652,6 @@
             </div>`;
         }
 
-        const hasExCut = item.normalPrice > 0 && item.altPrice > 0 && item.altPrice < item.normalPrice;
         return `
           <div class="cat-card" onclick="inspectArticle('${codeTag}')">
             <div>
@@ -702,8 +663,8 @@
               <div class="cc-sub">${metaLine}</div>
               ${item.dispBins ? `<div class="cc-bin-note">📍 ${item.dispBins}</div>` : ""}
               <div class="cc-price-row">
-                ${hasExCut ? `<span class="cc-old">${formatRp(item.altPrice)}</span>` : ""}
-                <span class="cc-new" style="color:var(--text-primary);">${formatRp(item.normalPrice)}</span>
+                ${hasCut ? `<span class="cc-old">${rp(item.altPrice)}</span>` : ""}
+                <span class="cc-new" style="color:var(--text-primary);">${rp(item.normalPrice)}</span>
               </div>
             </div>
             <div class="cc-foot">
@@ -713,11 +674,7 @@
           </div>`;
       }).join("");
 
-      html += `
-        <section class="sec-group">
-          <div class="sec-head"><h2>${mc3Name}</h2><span>${items.length} ${unitLabel}</span></div>
-          <div class="grid-3">${cardsHtml}</div>
-        </section>`;
+      html += `<section class="sec-group"><div class="sec-head"><h2>${mc3Name}</h2><span>${items.length} ${unitLabel}</span></div><div class="grid-3">${cardsHtml}</div></section>`;
     });
 
     catalogContainer.innerHTML = html;
@@ -733,77 +690,49 @@
     const rowsHtml = list.map((item, i) => {
       const code = viewMode === "sku" ? item.code : item.generic;
       const discTxt = item.discPct > 0 ? `Disc ${item.discPct}%` : "Bertingkat";
-      const before = isEx ? `<span class="old-strike">${formatRp(item.altPrice)}</span>` : `<span class="old-strike">${formatRp(item.normalPrice)}</span>`;
-      const after = isEx ? `<strong>${formatRp(item.normalPrice)}</strong>` : `<strong>${formatRp(item.altPrice)}</strong> (${discTxt})`;
-      return `
-        <tr>
-          <td style="text-align:center;"><span class="chk"></span></td>
-          <td style="text-align:right;">${i + 1}</td>
-          <td style="font-family:monospace;">${code}</td>
-          <td>${item.title}</td>
-          <td>${item.mc3}</td>
-          <td style="font-family:monospace;">${item.dispBins || "-"}</td>
-          <td style="text-align:center;">${item.totalQty}</td>
-          <td style="text-align:right;">${before}</td>
-          <td style="text-align:right;">${after}</td>
-        </tr>`;
+      const before = isEx ? `<span class="old-strike">${rp(item.altPrice)}</span>` : `<span class="old-strike">${rp(item.normalPrice)}</span>`;
+      const after = isEx ? `<strong>${rp(item.normalPrice)}</strong>` : `<strong>${rp(item.altPrice)}</strong> (${discTxt})`;
+      return `<tr><td style="text-align:center;"><span class="chk"></span></td><td style="text-align:right;">${i + 1}</td><td style="font-family:monospace;">${code}</td><td>${item.title}</td><td>${item.mc3}</td><td style="font-family:monospace;">${item.dispBins || "-"}</td><td style="text-align:center;">${item.totalQty}</td><td style="text-align:right;">${before}</td><td style="text-align:right;">${after}</td></tr>`;
     }).join("");
 
     document.getElementById("printSheet").innerHTML = `
       <div class="ps-head">
-        <div>
-          <div style="font-size:11pt;font-weight:800;">CHECKLIST ${isEx ? "EX-PROMO" : "PROMO AKTIF"} (${viewMode === "sku" ? "PER SKU" : "GENERIC"})</div>
-          <div style="font-size:7.5pt;">MC 3: ${activeMc3} • Stok: ${onlyInStock ? "Ada Stok" : "Semua"}</div>
-        </div>
-        <div style="text-align:right;font-size:7.5pt;">
-          <div>Cetak: ${stamp}</div>
-          <div><strong>Total: ${list.length} • ${totalPcs.toLocaleString("id-ID")} pcs</strong></div>
-        </div>
+        <div><div style="font-size:11pt;font-weight:800;">CHECKLIST ${isEx ? "EX-PROMO" : "PROMO AKTIF"} (${viewMode === "sku" ? "PER SKU" : "GENERIC"})</div><div style="font-size:7.5pt;">MC 3: ${activeMc3} • Stok: ${onlyInStock ? "Ada Stok" : "Semua"}</div></div>
+        <div style="text-align:right;font-size:7.5pt;"><div>Cetak: ${stamp}</div><div><strong>Total: ${list.length} • ${totalPcs.toLocaleString("id-ID")} pcs</strong></div></div>
       </div>
-      <table class="ps-tbl">
-        <thead>
-          <tr>
-            <th style="width:24px;text-align:center;">✓</th>
-            <th style="width:32px;text-align:right;">No</th>
-            <th style="width:108px;">${viewMode === "sku" ? "SKU" : "Generic"}</th>
-            <th>Deskripsi</th>
-            <th style="width:92px;">MC 3</th>
-            <th style="width:118px;">Bin Display</th>
-            <th style="width:42px;text-align:center;">Stok</th>
-            <th style="width:86px;text-align:right;">Before</th>
-            <th style="width:138px;text-align:right;">After / Promo</th>
-          </tr>
-        </thead>
-        <tbody>${rowsHtml || `<tr><td colspan="9" style="text-align:center;">Tidak ada data.</td></tr>`}</tbody>
-      </table>`;
+      <table class="ps-tbl"><thead><tr><th style="width:24px;text-align:center;">✓</th><th style="width:32px;text-align:right;">No</th><th style="width:108px;">${viewMode === "sku" ? "SKU" : "Generic"}</th><th>Deskripsi</th><th style="width:92px;">MC 3</th><th style="width:118px;">Bin Display</th><th style="width:42px;text-align:center;">Stok</th><th style="width:86px;text-align:right;">Before</th><th style="width:138px;text-align:right;">After / Promo</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="9" style="text-align:center;">Tidak ada data.</td></tr>`}</tbody></table>`;
     window.print();
   }
 
   function loadCache() {
     try {
       const raw = localStorage.getItem(CACHE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.active)) {
-          if (Array.isArray(parsed.master)) allMasterList = parsed.master;
-          applyPayload(parsed);
-          syncBtn.textContent = parsed.updatedAt || "Siap";
-          return true;
-        }
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.active)) {
+        if (Array.isArray(parsed.master)) allMasterList = parsed.master;
+        applyPayload(parsed);
+        syncBtn.textContent = parsed.updatedAt || "Siap";
+        return true;
       }
     } catch (e) {}
     return false;
   }
 
   async function syncAllData(manual = false) {
-    if (manual || activePromoList.length === 0) syncBtn.textContent = "Syncing...";
-    try {
-      const ref = manual ? "&refresh=1" : "";
-      const resPromo = await fetch(`${API_URL}?mode=diskonmc3${ref}`);
-      const jsonPromo = await resPromo.json();
+    if (isSyncing) return;
+    isSyncing = true;
+    syncBtn.disabled = true;
+    syncBtn.textContent = "Syncing...";
 
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 45000);
+
+    try {
+      const resPromo = await fetch(`${API_URL}?mode=diskonmc3${manual ? "&refresh=1" : ""}`, { signal: controller.signal });
+      const jsonPromo = await resPromo.json();
       if (jsonPromo.status === "success") {
-        const masterRows = Array.isArray(jsonPromo.quick)
+        allMasterList = Array.isArray(jsonPromo.quick)
           ? jsonPromo.quick.map(r => ({
               sku: String(r[0] || "").trim().toUpperCase(),
               generic: String(r[1] || "").trim().toUpperCase(),
@@ -812,25 +741,33 @@
               mc3: String(r[4] || "").trim().toUpperCase(),
               barcode: String(r[5] || "").trim().toUpperCase(),
               stockQty: Number(r[6]) || 0,
-              dispQty: Number(r[7]) || 0
+              dispQty: Number(r[7]) || 0,
+              mc2: String(r[8] || "").trim().toUpperCase()
             }))
           : allMasterList;
 
-        allMasterList = masterRows;
         try {
           localStorage.setItem(CACHE_KEY, JSON.stringify({
+            savedAt: Date.now(),
             updatedAt: jsonPromo.updatedAt,
             active: jsonPromo.active || [],
             expromo: jsonPromo.expromo || [],
-            master: masterRows
+            skuIndex: jsonPromo.skuIndex || {},
+            master: allMasterList
           }));
         } catch (e) {}
 
         applyPayload(jsonPromo);
         syncBtn.textContent = jsonPromo.updatedAt || "Synced";
+      } else {
+        syncBtn.textContent = "Gagal";
       }
     } catch (err) {
-      syncBtn.textContent = "Retry";
+      syncBtn.textContent = err.name === "AbortError" ? "Timeout" : "Retry";
+    } finally {
+      clearTimeout(timer);
+      isSyncing = false;
+      syncBtn.disabled = false;
     }
   }
 
